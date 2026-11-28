@@ -1,11 +1,11 @@
-"""Optional CuPy backend for large scalar metrics."""
+"""Optional CuPy backend for large array operations."""
 
 
 def try_cuda(function, *args):
     try:
         import cupy as cp
         device_errors = (ImportError, OSError, cp.cuda.runtime.CUDARuntimeError, cp.cuda.memory.OutOfMemoryError,
-                         cp.cuda.cublas.CUBLASError, cp.cuda.cufft.CuFFTError)
+                         cp.cuda.cublas.CUBLASError, cp.cuda.cufft.CuFFTError, cp.cuda.cusolver.CUSOLVERError)
     except (ImportError, OSError):
         return None
     try:

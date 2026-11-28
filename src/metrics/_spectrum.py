@@ -3,7 +3,7 @@
 import numpy as np
 from scipy import fft
 
-from ._cuda import device_matrix, try_cuda
+from ..utils.cuda import device_matrix, try_cuda
 
 
 def _gpu_power(cp, x):

@@ -16,7 +16,7 @@ from src.api import load_api
 from src.core import load_brain_neuron_data
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
 from src.metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
-from src.operations import OPERATIONS, sample_node_indices
+from src.operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, sample_node_indices
 from src.search import DataProcessorEvolver, build_processor
 from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
@@ -54,6 +54,8 @@ def get_parser():
                         metavar="OP", help="允许模型组合的操作")
     parser.add_argument("--evaluator", choices=["KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
                         default="KaplanGlassEvaluator", help="评分器")
+    parser.add_argument("--operation-timeout", type=timeout_seconds, default=DEFAULT_OPERATION_TIMEOUT,
+                        help="每个预处理步骤独立的时限（秒），超时后继续评估下一个候选")
     parser.add_argument("--metric-timeout", type=timeout_seconds, default=DEFAULT_METRIC_TIMEOUT,
                         help="每个指标在每个连续片段的独立时限（秒），也用于最佳方案报告与模型评审")
     parser.add_argument("--bins", type=int, default=4, help="Kaplan–Glass 每个维度的分箱数")
@@ -100,7 +102,7 @@ def make_evaluator(args, data, api):
     return evaluator
 
 
-def load_start(spec, callable_path, operations):
+def load_start(spec, callable_path, operations, operation_timeout=DEFAULT_OPERATION_TIMEOUT):
     steps = None
     if spec is not None:
         text = Path(spec).read_text(encoding="utf-8") if spec.lower().endswith(".json") else spec
@@ -115,7 +117,7 @@ def load_start(spec, callable_path, operations):
     function = getattr(import_module(module), name)
     if not callable(function):
         raise ValueError(f"{callable_path} 不是可调用的函数")
-    start = function if steps is None else build_processor(steps, operations, start=function)
+    start = function if steps is None else build_processor(steps, operations, start=function, operation_timeout=operation_timeout)
     return start, steps
 
 
@@ -132,7 +134,7 @@ def main(args):
         write_json(run_dir / "config.json", config)
         data, config["input"] = load_segment(args)
         operations = {name: OPERATIONS[name] for name in args.operations}
-        start, config["start_steps"] = load_start(args.start, args.start_callable, operations)
+        start, config["start_steps"] = load_start(args.start, args.start_callable, operations, args.operation_timeout)
         write_json(run_dir / "config.json", config)
         start_frame, stop_frame = config["input"]["frames"]
         frame_count, node_count = data.shape
@@ -142,7 +144,7 @@ def main(args):
         if args.rounds > 0 or args.evaluator == "LLMEvaluator":
             api = client_class(model=args.model, thinking_mode=args.thinking_mode)
         evaluator = make_evaluator(args, data, api)
-        search = DataProcessorEvolver(data, api, evaluator, operations=operations)
+        search = DataProcessorEvolver(data, api, evaluator, operations=operations, operation_timeout=args.operation_timeout)
         search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round, top_k=args.top_k)
     except KeyboardInterrupt:
         status = "interrupted"

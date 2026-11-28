@@ -1,5 +1,6 @@
 """Composable preprocessing for activity matrices with shape (time, nodes)."""
 
+from ._timeout import DEFAULT_OPERATION_TIMEOUT, OperationTimeout, run_operation
 from ._discovery import discover_operations, operation_helper
 from .spatial import (
     activity_group_mean, activity_groups, group_mean, node_mean, pca,

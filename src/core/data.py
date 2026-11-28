@@ -87,9 +87,13 @@ class BrainNeuronData:
 
     def select_nodes(self, key):
         """Select node columns and their annotation rows by position."""
-        if not isinstance(key, slice):
+        if isinstance(key, slice):
+            values = self.data[:, key]
+        else:
             key = np.atleast_1d(np.arange(self.node_num)[key])
-        return replace(self, data=self.data[:, key], node_info=self.node_info.iloc[key])
+            # Gather along contiguous input rows and keep those rows contiguous for scoring.
+            values = np.take(self.data, key, axis=1) if self.data.flags.c_contiguous else self.data[:, key]
+        return replace(self, data=values, node_info=self.node_info.iloc[key])
 
     def map_segments(self, transform, *, node_info=None):
         """Apply a frame-count-preserving transform to each continuous slice."""

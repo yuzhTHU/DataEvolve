@@ -5,6 +5,8 @@ import pandas as pd
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
+from ..utils.cuda import try_cuda
+from ._accelerated import gaussian
 from .utils import activity_matrix, metadata_columns, recording_operation
 
 
@@ -28,7 +30,16 @@ def smooth(data, sigma):
     """
     if not np.isfinite(sigma) or sigma <= 0:
         raise ValueError("sigma must be positive and finite")
-    return data.map_segments(lambda s: gaussian_filter1d(activity_matrix(data.data[s]), sigma, axis=0, mode="reflect"))
+
+    def filter_segment(segment):
+        x = activity_matrix(data.data[segment])
+        if x.size >= 8_000_000 and x.dtype in (np.float32, np.float64):
+            result = try_cuda(gaussian, x, sigma)
+            if result is not None:
+                return result
+        return gaussian_filter1d(x, sigma, axis=0, mode="reflect")
+
+    return data.map_segments(filter_segment)
 
 
 @recording_operation

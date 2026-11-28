@@ -15,7 +15,8 @@ from ..core import BrainNeuronData
 from ..evaluator import BaseEvaluator, KaplanGlassEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
-from ..operations import OPERATIONS
+from ..operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, OperationTimeout
+from ..utils.deadline import timeout_seconds
 from .pipeline import build_processor, start_name
 
 
@@ -78,12 +79,14 @@ class DataProcessorEvolver:
     Supply operations={name: function} to choose the available matrix transforms.
     """
 
-    def __init__(self, data, api: BaseAPI, evaluator: BaseEvaluator, *, operations=None):
+    def __init__(self, data, api: BaseAPI, evaluator: BaseEvaluator, *, operations=None,
+                 operation_timeout=DEFAULT_OPERATION_TIMEOUT):
         if np.shape(data) != evaluator.data.shape:
             raise ValueError("data and the evaluator's input must have the same shape")
         self.data = evaluator.data
         self.api = api
         self.evaluator = evaluator
+        self.operation_timeout = timeout_seconds(operation_timeout)
         self.operations = dict(OPERATIONS if operations is None else operations)
         self.history: list[Solution] = []
         self.failures: list[dict] = []
@@ -194,11 +197,15 @@ class DataProcessorEvolver:
                     if key in self._tried:
                         raise ValueError("this pipeline was already tried")
                     self._tried[key] = None
-                    processor = build_processor(steps, self.operations, start=callable_start)
+                    processor = build_processor(steps, self.operations, start=callable_start,
+                                                operation_timeout=self.operation_timeout)
                     score, details, report = self.evaluator(processor)
                     if not math.isfinite(score):
                         feedback.append({"steps": steps, "error": f"undefined score: {report}"})
                         continue
+                except OperationTimeout as exc:
+                    feedback.append({"steps": steps, "error": str(exc)})
+                    continue
                 except (ValueError, TypeError, ArithmeticError, LookupError) as exc:
                     if generation == 0 and start is not None:
                         raise ValueError(f"invalid search start: {exc}") from exc

@@ -4,7 +4,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from threadpoolctl import threadpool_limits
 
-from ._cuda import device_matrix, try_cuda
+from ..utils.cuda import device_matrix, try_cuda
 
 
 GPU_MIN_PRODUCTS = 75_000_000_000

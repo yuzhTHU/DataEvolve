@@ -24,12 +24,15 @@ class WeightedEvaluator(BaseEvaluator):
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
         return self.score_segments(data_processor, self._score_segment)
 
+    def _measure_metric(self, name, metric, x):
+        raw = run_metric(scalar_input, metric, x, name=name, timeout=self.metric_timeout)
+        return self._value(raw, name)
+
     def _score_segment(self, x):
         values, errors = {}, {}
         for name, metric in self.metrics.items():
             try:
-                raw = run_metric(scalar_input, metric, x, name=name, timeout=self.metric_timeout)
-                values[name] = self._value(raw, name)
+                values[name] = self._measure_metric(name, metric, x)
             except (MetricTimeout, MetricWorkerError) as exc:
                 values[name] = None
                 errors[name] = str(exc)
