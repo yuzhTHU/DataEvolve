@@ -31,6 +31,8 @@ class InternAPI(BaseAPI):
         self.model = model
         self.base_url = base_url
         self.api_key = api_key.strip()
+        self._timeout = timeout
+        self._pid = os.getpid()
         self.client = OpenAI(api_key=self.api_key, base_url=base_url, timeout=timeout)
         self._options = {}
         if temperature is not None:
@@ -52,6 +54,10 @@ class InternAPI(BaseAPI):
     def _complete(self, messages, **options) -> str:
         if not messages:
             raise ValueError("messages must contain at least one chat message")
+        if self._pid != os.getpid():
+            # Metric workers must open their own HTTP connection pool after fork.
+            self.client = OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=self._timeout)
+            self._pid = os.getpid()
         reply = self.client.chat.completions.create(
             model=self.model, messages=messages, **self._options, **options
         )

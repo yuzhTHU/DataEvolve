@@ -1,1 +1,1 @@
-python "./scripts/261128搜索.py"
+python "./scripts/261128搜索.py" "$@"

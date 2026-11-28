@@ -1,5 +1,6 @@
 """Dynamics and information metrics on continuous (time, variables) segments."""
 
+from ._timeout import MetricTimeout, run_metric
 from .geometry import (
     correlation_dimension,
     correlation_sum,

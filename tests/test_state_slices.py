@@ -104,7 +104,7 @@ class StateSlicesTest(unittest.TestCase):
 
         api = Mock()
         api.ask.return_value = '{"score":0.5,"reason":"逐段计算"}'
-        report = metric_report(evaluator.process(winner.processor), processor=steps, evaluation=winner.details, api=api)
+        report = metric_report(evaluator.process(winner.processor), processor=steps, evaluation=winner.details, api=api, metric_timeout=None)
         self.assertEqual(report["full_shape"], [6, 1])
         self.assertEqual([part["window_shape"] for part in report["segments"]], [[2, 1], [4, 1]])
         entropy = [part["full"]["spectral_entropy"] for part in report["segments"]]

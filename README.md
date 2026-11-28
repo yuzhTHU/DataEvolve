@@ -14,6 +14,8 @@ Set `INTERN_API_KEY` in the environment or in the project's `.env` file, then ru
 venv/bin/python scripts/261128搜索.py
 ```
 
+Search scoring and the winner report allow 60 seconds per metric by default. Add `--metric-timeout 10` for a 10-second limit. The run records which metrics timed out.
+
 Each run creates a directory under `results/scripts/261128搜索/`. `best.json` contains the steps of the highest-scoring pipeline, and `result.json` lists the candidates and their scores.
 
 ## Code structure

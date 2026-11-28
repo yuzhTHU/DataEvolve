@@ -4,6 +4,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from ._discovery import report_scope
+from ._kaplan_glass import crossing as _crossing, wide_score as _wide_score
 from .utils import grid, centers, integer, lagged, positive, series, time_neighbors
 
 
@@ -111,13 +112,6 @@ def recurrence_stats(data, epsilon, *, theiler=1, min_line=2):
     return {"rate": recurrent / eligible, "determinism": on_lines / recurrent if recurrent else np.nan}
 
 
-def _crossing(inside, outside, lower, width):
-    step = outside - inside
-    face = np.where(step > 0, lower + width, lower)
-    fraction = np.divide(face - inside, step, out=np.full_like(step, np.inf), where=step != 0)
-    return inside + np.clip(fraction.min(axis=1), 0, 1)[:, None] * step
-
-
 @report_scope("full")
 def kaplan_glass(data, *, bins=8, min_visits=2):
     """Visit-weighted mean direction length in revisited boxes (0..1, or NaN).
@@ -125,8 +119,12 @@ def kaplan_glass(data, *, bins=8, min_visits=2):
     Entry/exit points of complete sampled visits are linearly interpolated.
     Consecutive frames in one box count as one visit.
     """
-    x = series(data)
+    x = np.asarray(data)
     integer(min_visits, "min_visits", 2)
+    integer(bins, "bins", 2)
+    if x.ndim == 2 and x.dtype.kind in "biuf" and x.shape[1] >= 128 and x.size >= 1_000_000:
+        return _wide_score(x, bins, min_visits)
+    x = series(x)
     boxes, origin, width = grid(x, bins)
     switches = np.flatnonzero(np.any(boxes[1:] != boxes[:-1], axis=1)) + 1
     start, end = switches[:-1], switches[1:] - 1
@@ -143,3 +141,6 @@ def kaplan_glass(data, *, bins=8, min_visits=2):
     if not repeated.any():
         return np.nan
     return float(np.linalg.norm(sums[repeated], axis=1).sum() / visits[repeated].sum())
+
+
+kaplan_glass.accepts_native_matrix = True

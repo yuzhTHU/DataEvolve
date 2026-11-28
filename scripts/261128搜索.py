@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from src.api import load_api
 from src.core import load_brain_neuron_data
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
+from src.metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
 from src.operations import OPERATIONS, sample_node_indices
 from src.search import DataProcessorEvolver, build_processor
 from src.search.report import metric_report, scoring_metrics
@@ -53,6 +54,8 @@ def get_parser():
                         metavar="OP", help="允许模型组合的操作")
     parser.add_argument("--evaluator", choices=["KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
                         default="KaplanGlassEvaluator", help="评分器")
+    parser.add_argument("--metric-timeout", type=timeout_seconds, default=DEFAULT_METRIC_TIMEOUT,
+                        help="每个指标在每个连续片段的独立时限（秒），也用于最佳方案报告与模型评审")
     parser.add_argument("--bins", type=int, default=4, help="Kaplan–Glass 每个维度的分箱数")
     parser.add_argument("--weights", type=json.loads, help='WeightedEvaluator 的权重，如 {"kaplan_glass":1,"spectral_entropy":0.2}，也可使用 wayland 或 increment_r2')
     parser.add_argument("--diagnostic-frames", type=count_or_all, default=2048, help="补充指标取输出的前多少帧，all 表示全部")
@@ -90,8 +93,8 @@ def make_evaluator(args, data, api):
         weights = {"kaplan_glass": 1.0} if args.weights is None else args.weights
         if not isinstance(weights, dict) or not weights or weights.keys() - metrics.keys():
             raise ValueError(f"--weights 应包含以下指标及其权重：{', '.join(metrics)}")
-        return WeightedEvaluator(data, {key: metrics[key] for key in weights}, weights=weights)
-    evaluator = KaplanGlassEvaluator(data, bins=args.bins)
+        return WeightedEvaluator(data, {key: metrics[key] for key in weights}, weights=weights, metric_timeout=args.metric_timeout)
+    evaluator = KaplanGlassEvaluator(data, bins=args.bins, metric_timeout=args.metric_timeout)
     if args.evaluator == "LLMEvaluator":
         return LLMEvaluator(evaluator, api, weight=args.review_weight or 0.0)
     return evaluator
@@ -170,7 +173,7 @@ def main(args):
     if winner is not None and status != "interrupted":
         try:
             logging.info("正在重放最佳方案，计算 best_metrics.json")
-            output = search.evaluator.process(winner.processor)
+            output = search.evaluator.process(winner.processor, validate=False)
             api_error = None
             if api is None:
                 try:
@@ -181,7 +184,8 @@ def main(args):
             if args.start_callable and winner.steps[:1] == marker:
                 processor = {"steps": processor, "start_callable": args.start_callable}
             report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames,
-                                   variables=args.diagnostic_variables, processor=processor, evaluation=winner.details, api=api)
+                                   variables=args.diagnostic_variables, processor=processor, evaluation=winner.details, api=api,
+                                   metric_timeout=args.metric_timeout)
             if api_error is not None:
                 report["errors"]["llm_review"] = api_error
             write_json(run_dir / "best_metrics.json", report)

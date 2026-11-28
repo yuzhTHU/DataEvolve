@@ -31,7 +31,7 @@ class MetricReportTest(unittest.TestCase):
             Path(tmp, "unavailable_metric.py").write_text("raise ImportError('optional dependency unavailable')\n")
             self.addCleanup(sys.modules.pop, "src.metrics.example_metrics", None)
             report = metric_report(self.data, frames=40, variables=1, processor=self.steps,
-                                   evaluation={"score": 0.5}, api=self.api)
+                                   evaluation={"score": 0.5}, api=self.api, metric_timeout=None)
 
         self.assertEqual(report["window"]["window_length"], 40)
         self.assertIsNone(report["window"]["needs_reference"])
@@ -51,6 +51,17 @@ class MetricReportTest(unittest.TestCase):
         report = metric_report(self.data, evaluation=evaluation, api=self.api)
         self.assertEqual(report["llm_review"], self.review)
         self.api.ask.assert_not_called()
+
+    def test_residual_correlations_preserve_gaps_from_singular_covariances(self):
+        def innovation_residuals(train, test):
+            return np.array([[np.nan], [1.0], [2.0], [3.0]])
+        registry = {"full": {}, "review": {}, "window": {
+            "innovation_residuals": innovation_residuals,
+            "residual_correlations": metrics.residual_correlations}}
+        with patch("src.search.report.discover_metrics", return_value=registry):
+            report = metric_report(self.data)
+        self.assertAlmostEqual(report["window"]["residual_correlations"]["linear"][0], 1.0)
+        self.assertEqual(report["errors"], {})
 
     def test_unavailable_review_preserves_numerical_results(self):
         self.api.ask.side_effect = RuntimeError("service unavailable")

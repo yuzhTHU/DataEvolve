@@ -12,7 +12,8 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from ..core import BrainNeuronData
-from ..metrics.utils import series
+from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
+from ..metrics.utils import matrix, series
 
 DataProcessor = Callable[[np.ndarray | BrainNeuronData], ArrayLike | BrainNeuronData]
 Evaluation = tuple[float, dict[str, Any]]
@@ -21,7 +22,8 @@ Evaluation = tuple[float, dict[str, Any]]
 class BaseEvaluator(ABC):
     """Bind an input recording and format the score and details of each candidate."""
 
-    def __init__(self, data: ArrayLike | BrainNeuronData):
+    def __init__(self, data: ArrayLike | BrainNeuronData, *, metric_timeout=DEFAULT_METRIC_TIMEOUT):
+        self.metric_timeout = timeout_seconds(metric_timeout)
         x = data.data if isinstance(data, BrainNeuronData) else np.asarray(data)
         if x.ndim not in (1, 2) or 0 in x.shape or x.dtype.kind not in "biuf":
             raise ValueError("data must be a nonempty real time series or (time, nodes) matrix")
@@ -49,7 +51,7 @@ class BaseEvaluator(ABC):
             return False
         return True
 
-    def process(self, data_processor: DataProcessor) -> np.ndarray | BrainNeuronData:
+    def process(self, data_processor: DataProcessor, *, validate=True) -> np.ndarray | BrainNeuronData:
         """Apply h once and preserve run boundaries for scoring and winner replay."""
         if isinstance(self.data, BrainNeuronData):
             source = replace(self.data, data=self.data.data.view(), node_info=self.data.node_info.copy(),
@@ -61,13 +63,15 @@ class BaseEvaluator(ABC):
             raise TypeError("a recording processor must return BrainNeuronData with aligned metadata")
         if isinstance(output, BrainNeuronData) and not output.time_num:
             raise ValueError("the processor selected no frames for evaluation")
-        processed = series(output.data if isinstance(output, BrainNeuronData) else output).view()
+        values = output.data if isinstance(output, BrainNeuronData) else output
+        # The scoring path performs the full scan and conversion under the metric deadline.
+        processed = (series(values) if validate else matrix(values)).view()
         processed.flags.writeable = False
         return replace(output, data=processed) if isinstance(output, BrainNeuronData) else processed
 
     def score_segments(self, data_processor, score_segment):
         """Evaluate each continuous trajectory and weight its score by its frame count."""
-        output = self.process(data_processor)
+        output = self.process(data_processor, validate=False)
         if not isinstance(output, BrainNeuronData):
             return score_segment(output)
         if not output.breaks:

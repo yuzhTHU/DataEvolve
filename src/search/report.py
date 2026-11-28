@@ -8,8 +8,9 @@ import numpy as np
 
 from ..core import BrainNeuronData
 from ..metrics._discovery import discover_metrics
+from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, run_metric, timeout_seconds
 from ..metrics.neighbors import wayland
-from ..metrics.utils import integer, series
+from ..metrics.utils import integer, matrix, scalar_input, series
 
 
 def _with_bins(metric, bins):
@@ -46,14 +47,24 @@ def _measure(metrics, calculate, errors):
     return values
 
 
-def _segment_report(data, bins, frames, variables, metrics):
-    full = series(data)
+def _radii(window):
+    x = series(window)
+    return np.sqrt(np.var(x - x[0], axis=0).sum()) * np.array([0.1, 0.2, 0.4])
+
+
+def _segment_report(data, bins, frames, variables, metrics, timeout):
+    full = matrix(data)
     frames = None if frames is None else integer(frames, "frames")
     variables = None if variables is None else integer(variables, "variables")
     x = full[:frames, :variables]
     cut = int(0.7 * len(x))
     train, test = x[:cut], x[cut:]
-    radii = np.sqrt(np.var(x - x[0], axis=0).sum()) * np.array([0.1, 0.2, 0.4])
+    errors = {}
+    try:
+        radii = run_metric(_radii, x, name="diagnostic_radii", timeout=timeout)
+    except Exception as exc:
+        errors["diagnostic_radii"] = str(exc)
+        radii = [None, None, None]
     surrogate_options = {"alternative": "less", "method": "ft", "n_surrogates": 19, "seed": 0}
     inputs = {
         "train": train, "test": test, "points": test[:1], "bins": bins, "dt": 1,
@@ -61,17 +72,27 @@ def _segment_report(data, bins, frames, variables, metrics):
         "fit": (2, 8), "lags": (1, 2, 4), "dimension": 3,
         "statistic": wayland, "alternative": surrogate_options["alternative"],
     }
-    errors = {}
 
     @cache
     def window_value(metric):
         first, *others = signature(metric).parameters
         source = inputs.get(first, x)
         if first == "residuals":
+            if "innovation_residuals" in errors:
+                raise ValueError("innovation_residuals: " + errors["innovation_residuals"])
             source = window_value(metrics["window"]["innovation_residuals"])
-        return metric(source, **{key: inputs[key] for key in others if key in inputs})
+        if "diagnostic_radii" in errors and {"radii", "epsilon", "separation"}.intersection(others):
+            raise ValueError(errors["diagnostic_radii"])
+        kwargs = {key: inputs[key] for key in others if key in inputs}
+        def calculate():
+            # Residuals may contain intentional gaps from singular local covariances.
+            return metric(source if first == "residuals" else series(source), **kwargs)
+        return run_metric(calculate, name=metric.__name__, timeout=timeout)
 
-    full_values = _measure(metrics["full"], lambda metric: _with_bins(metric, bins)(full), errors)
+    def full_value(metric):
+        return run_metric(scalar_input, _with_bins(metric, bins), full, name=metric.__name__, timeout=timeout)
+
+    full_values = _measure(metrics["full"], full_value, errors)
     window_values = _measure(metrics["window"], window_value, errors)
     return {
         "full_shape": list(full.shape), "window_shape": list(x.shape),
@@ -86,12 +107,14 @@ def _segment_report(data, bins, frames, variables, metrics):
     }
 
 
-def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None):
+def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None,
+                  metric_timeout=DEFAULT_METRIC_TIMEOUT):
     """Compute diagnostics within each run and request one review for the winning pipeline."""
     errors = {}
+    timeout = timeout_seconds(metric_timeout)
     metrics = discover_metrics(errors)
     if isinstance(data, BrainNeuronData) and data.breaks:
-        segments = [_segment_report(data.data[s], bins, frames, variables, metrics) for s in data.segments]
+        segments = [_segment_report(data.data[s], bins, frames, variables, metrics, timeout) for s in data.segments]
         lengths = [segment["full_shape"][0] for segment in segments]
         full = {}
         for name in metrics["full"]:
@@ -101,7 +124,7 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
                   "full": full, "segments": segments, "errors": {}}
     else:
         values = data.data if isinstance(data, BrainNeuronData) else data
-        report = _segment_report(values, bins, frames, variables, metrics)
+        report = _segment_report(values, bins, frames, variables, metrics, timeout)
 
     if isinstance(data, BrainNeuronData):
         report["recording"] = data.summary()
@@ -118,7 +141,7 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
         if "segments" in report:
             evidence["aggregation"] = report["aggregation"]
             evidence["segment_lengths"] = lengths
-        return metric(processor, evidence, api=api)
+        return run_metric(metric, processor, evidence, api=api, timeout=timeout)
 
     report.update(_measure(metrics["review"], review_value, errors))
     report["errors"].update(errors)

@@ -1,16 +1,31 @@
 """Array, grid and time-separated neighbor utilities for the metrics package."""
 
+from functools import partial
+
 import numpy as np
 from scipy.spatial import cKDTree
 
 
-def series(data):
+def matrix(data):
     x = np.asarray(data)
     if x.ndim == 1:
         x = x[:, None]
-    if x.ndim != 2 or 0 in x.shape or x.dtype.kind not in "biuf" or not np.isfinite(x).all():
+    if x.ndim != 2 or 0 in x.shape or x.dtype.kind not in "biuf":
+        raise ValueError("expected finite data of shape (time, variables)")
+    return x
+
+
+def series(data):
+    x = matrix(data)
+    if not np.isfinite(x).all():
         raise ValueError("expected finite data of shape (time, variables)")
     return np.asarray(x, dtype=float)
+
+
+def scalar_input(metric, data):
+    """Keep native dtype for metrics that validate it directly; otherwise use float64."""
+    base = metric.func if isinstance(metric, partial) else metric
+    return metric(data if getattr(base, "accepts_native_matrix", False) else series(data))
 
 
 def integer(value, name, minimum=1):

@@ -4,14 +4,17 @@ import math
 import numpy as np
 from collections.abc import Callable, Mapping
 
+from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, run_metric
+from ..metrics.utils import scalar_input
 from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
 
 
 class WeightedEvaluator(BaseEvaluator):
     """Evaluate all named metrics on the same processed segment, once per metric."""
 
-    def __init__(self, data, metrics: Mapping[str, Callable[[np.ndarray], float]], *, weights=None):
-        super().__init__(data)
+    def __init__(self, data, metrics: Mapping[str, Callable[[np.ndarray], float]], *, weights=None,
+                 metric_timeout=DEFAULT_METRIC_TIMEOUT):
+        super().__init__(data, metric_timeout=metric_timeout)
         self.metrics = dict(metrics)
         names_ok = all(isinstance(name, str) and name for name in self.metrics)
         if not self.metrics or not names_ok or not all(map(callable, self.metrics.values())):
@@ -22,10 +25,17 @@ class WeightedEvaluator(BaseEvaluator):
         return self.score_segments(data_processor, self._score_segment)
 
     def _score_segment(self, x):
-        values = {name: self._value(metric(x), name) for name, metric in self.metrics.items()}
+        values, errors = {}, {}
+        for name, metric in self.metrics.items():
+            try:
+                raw = run_metric(scalar_input, metric, x, name=name, timeout=self.metric_timeout)
+                values[name] = self._value(raw, name)
+            except (MetricTimeout, MetricWorkerError) as exc:
+                values[name] = None
+                errors[name] = str(exc)
         score = self.weighted_score(values, self.weights)
         return self.result(score, metric="weighted_sum", shape=list(x.shape),
-                           values=values, weights=self.weights.copy())
+                           values=values, weights=self.weights.copy(), errors=errors)
 
     @staticmethod
     def _weights(values, weights):

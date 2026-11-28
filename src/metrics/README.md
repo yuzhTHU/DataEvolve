@@ -20,6 +20,12 @@ control = surrogate_test(x, lambda y: wayland(y, lag=4, theiler=10),
 
 `forecast["skill"]` 大于零表示类比预测优于“保持当前值”。`information` 衡量功率分散在多少频率上，常量和能量集中在单个傅里叶频点的周期信号均接近零。两项可分别用于候选排序和筛选。对独立测试块做预测时，PCA、标准化等需要拟合的操作也应只在训练块估计参数。
 
+## 运行时限
+
+搜索和最佳方案报告在 Linux 子进程中运行每个指标。每个连续片段上的每项指标独享 `--metric-timeout` 指定的秒数（默认 60），整个方案的模型评审也有一次独立时限。超时会终止并回收工作进程。报告将该项记为 `null`，并在 `errors` 中记录原因，继续计算其余指标。参与目标计算的项超时会使候选分数未定义，权重为零的项超时仍保留数值目标。时限从指标启动开始，候选的预处理在此之前执行。
+
+在 Python 中可向 evaluator 或 `metric_report` 传入 `metric_timeout=10`。直接调用单项指标时可用 `run_metric(kaplan_glass, x, bins=4, timeout=10)`，超时抛出 `MetricTimeout`。这两个名字均从 `src.metrics` 导入。
+
 ## 指标接口
 
 | 笔记项目 | 函数与读数 |

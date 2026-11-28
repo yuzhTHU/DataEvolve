@@ -14,6 +14,8 @@ DataEvolve 为神经活动数据搜索预处理方案，目标是找到更易预
 venv/bin/python scripts/261128搜索.py
 ```
 
+搜索评分和最佳方案报告默认给每个指标 60 秒。追加 `--metric-timeout 10` 可改为每项 10 秒，超时原因会写入运行结果。
+
 每次运行在 `results/scripts/261128搜索/` 下新建目录。`best.json` 保存最佳方案的步骤，`result.json` 保存候选方案及其评分。
 
 ## 代码结构
