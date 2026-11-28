@@ -40,9 +40,14 @@ def _start_steps(start, operations):
     return json.loads(start) if isinstance(start, str) else deepcopy(start)
 
 
-def _catalog_entry(header, operation):
-    docstring = inspect.getdoc(operation)
-    return f"{header}\n{docstring}" if docstring else header
+def _catalog_entry(name, operation, *, signature=None):
+    if signature is None:
+        signature = inspect.signature(operation)
+    return {
+        "name": name,
+        "signature": f"{name}{signature}",
+        "docstring": inspect.getdoc(operation) or "",
+    }
 
 
 def _candidates(reply):
@@ -78,10 +83,7 @@ class DataProcessorEvolver:
         score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
         logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}")
 
-        catalog = [
-            _catalog_entry(f"{name}{inspect.signature(operation)}", operation)
-            for name, operation in self.operations.items()
-        ]
+        catalog = [_catalog_entry(name, operation) for name, operation in self.operations.items()]
         system_lines = [
             "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。",
             "第 0 轮是搜索起点。",
@@ -97,13 +99,14 @@ class DataProcessorEvolver:
             "按 candidates_requested 给出候选。",
             '只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。',
             "每个候选是有序步骤列表。",
-            "使用 operations 中的真实操作名和参数名。",
+            "op 使用 available_operations 中的 name。",
+            "参数名与对应的 signature 一致。",
             "data 由系统传入。",
         ]
         if callable(start):
             name = start_name(self.operations)
             function_name = getattr(start, "__name__", type(start).__name__)
-            catalog.append(_catalog_entry(f"{name}(data)", start))
+            catalog.append(_catalog_entry(name, start, signature="(data)"))
             first_step = json.dumps({"op": name})
             system_lines.append(f"要沿用用户的起点函数 {function_name}，请以 {first_step} 作为第一步，再追加其他操作。")
 
@@ -128,8 +131,7 @@ class DataProcessorEvolver:
             "last_round_failures:",
             json.dumps(feedback, ensure_ascii=False, indent=2, default=str),
             "",
-            "operations:",
-            "\n\n".join(catalog),
+            "available_operations: " + json.dumps(catalog, ensure_ascii=False, indent=2),
         ]
         return [{"role": "system", "content": "\n".join(system_lines)},
                 {"role": "user", "content": "\n".join(user_lines)}]

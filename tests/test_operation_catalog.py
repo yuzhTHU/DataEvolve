@@ -21,7 +21,7 @@ class OperationCatalogTest(unittest.TestCase):
         operations = {**OPERATIONS, "start": identity}
         evolver = DataProcessorEvolver(data, None, evaluator, operations=operations)
         messages = evolver.get_prompt([], start=node_mean)
-        context, catalog = messages[-1]["content"].split("\n\noperations:\n", 1)
+        context, catalog = messages[-1]["content"].split("\n\navailable_operations: ", 1)
 
         self.assertEqual(context.split("\n\n"), [
             "shape: [3, 2]\nevaluator: WeightedEvaluator\ncandidates_requested: 3",
@@ -29,14 +29,22 @@ class OperationCatalogTest(unittest.TestCase):
             "last_round_failures:\n[]",
         ])
         entries = [
-            f"{name}{inspect.signature(operation)}\n{inspect.getdoc(operation)}"
+            {
+                "name": name,
+                "signature": f"{name}{inspect.signature(operation)}",
+                "docstring": inspect.getdoc(operation) or "",
+            }
             for name, operation in OPERATIONS.items()
         ]
-        entries.extend(["start(data)", f"_start(data)\n{inspect.getdoc(node_mean)}"])
-        self.assertEqual(catalog, "\n\n".join(entries))
+        entries.extend([
+            {"name": "start", "signature": "start(data)", "docstring": ""},
+            {"name": "_start", "signature": "_start(data)", "docstring": inspect.getdoc(node_mean)},
+        ])
+        self.assertEqual(json.loads(catalog), entries)
         rules = messages[0]["content"].splitlines()
         self.assertIn("从左到右组合操作。", rules)
         self.assertIn("同轮候选也要互不相同。", rules)
+        self.assertIn("op 使用 available_operations 中的 name。", rules)
         self.assertEqual(rules[-1], '要沿用用户的起点函数 node_mean，请以 {"op": "_start"} 作为第一步，再追加其他操作。')
 
     def test_lists_solutions_and_failures_in_separate_sections(self):
