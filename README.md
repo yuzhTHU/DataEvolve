@@ -12,6 +12,16 @@ Set `INTERN_API_KEY` in the environment or in the project's `.env` file, then ru
 venv/bin/python scripts/261128搜索.py
 ```
 
-By default, the search uses the first 2,048 frames and 16 sampled nodes from `data/processed/data.npy` (time × nodes). Use `--rounds 0` to score only the starting point or `--help` to see all options.
+Each run creates a directory under `results/scripts/261128搜索/`. `best.json` contains the steps of the highest-scoring pipeline, and `result.json` lists the candidates and their scores.
 
-Each run creates a directory under `results/scripts/261128搜索/`. Open `best.json` for the winning steps and `result.json` for the scores of all evaluated candidates.
+## Code structure
+
+```mermaid
+flowchart TD
+    A["scripts/*.sh<br/>(launch scripts)"] --> B["scripts/*.py<br/>(experiment scripts)"]
+    B --> C["src/search/evolve.py<br/>(search loop)"]
+    C --> D["src/api/<br/>(LLM API)"]
+    C --> E["src/operations/<br/>(preprocessing primitives)"]
+    C --> F["src/evaluator/<br/>(evaluators)"]
+    F --> G["src/metrics/<br/>(metrics)"]
+```
