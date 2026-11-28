@@ -18,6 +18,7 @@ from .information import (
 from .neighbors import (
     delay_embed,
     false_nearest_neighbors,
+    increment_r2,
     pecora_continuity,
     prediction_errors,
     wayland

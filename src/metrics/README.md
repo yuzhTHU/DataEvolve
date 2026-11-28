@@ -28,6 +28,7 @@ control = surrogate_test(x, lambda y: wayland(y, lag=4, theiler=10),
 | 2 平移误差 | `wayland(x, lag=2)` 返回各中心的相对位移离散度中位数，越小表示相邻状态的位移越接近。平均位移为零且有分散时误差为无穷大。[Wayland 等](https://doi.org/10.1103/PhysRevLett.70.580) |
 | 3 连续性 | `pecora_continuity(x, epsilon=0.2, delta=0.3)` 固定未来状态的半径，将当前邻域缩至所有邻点的未来都在球内。返回二项基准校正后的平均置信统计量，范围为 0 到 1。`delta` 是可选的输入半径上限。[Pecora 等](https://doi.org/10.1103/PhysRevE.52.3420) |
 | 4 样本外预测 | `prediction_errors(train, test, lag=2)` 返回近邻 RMSE、持续性基线 RMSE 和相对技能 `1 − MSE/MSE_persistence`。只传一个片段时，前 70% 训练，后 30% 测试。 |
+| 4 一步增量预测 | `increment_r2(x)` 在同一连续段用当前状态匹配近邻，平均近邻的一帧增量。以评分时刻各坐标自己的平均增量为基准，汇总计算 R²。默认最多 3,072 个候选、768 个评分时刻、8 个近邻，原点排除 96 帧，近邻两两相隔超过 40 帧。`max_points=None` 使用全部有后继的时刻。 |
 | 5 延迟嵌入 | `delay_embed(x, dimension=3, delay=2)` 将当前和过去的状态并排。`false_nearest_neighbors(x, dimension=3)` 返回再加一层延迟后被判为假近邻的比例。 |
 | 6 替代检验 | `surrogate(x, method="ft")` 采用多通道共享随机相位，保留各通道频谱和通道间交叉谱。`"aaft"`、`"iaaft"` 精确保留各通道取值分布，频谱为近似匹配。`surrogate_test` 对任一标量统计量给出有方向的秩检验和所有对照值，相对浮点舍入误差内的结果计为并列。[Schreiber 与 Schmitz](https://www3.fi.mdp.edu.ar/fc3/SisDin2009/books/tisean/docs/surropaper/Surrogates.html) |
 | 7 轨迹分离 | `divergence_curve(x, max_lag=20)` 返回逐帧平均对数距离。`lyapunov_exponent(x, fit=(2, 8), dt=...)` 在指定闭区间拟合斜率。`finite_size_lyapunov(x, (low, high), max_lag=...)` 跟踪初距在该范围内的点对，报告首次达到起始距离指定倍数的指数、点对数和越界数。观察期内仍有点对未越界时指数为 `NaN`。[Rosenstein 等](https://doi.org/10.1016/0167-2789%2893%2990009-P) |

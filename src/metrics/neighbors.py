@@ -1,6 +1,7 @@
 """Predictability and embedding diagnostics using Euclidean neighborhoods."""
 
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.stats import binom
 
 from .utils import centers, integer, lagged, library_neighbors, positive, series, time_neighbors
@@ -63,6 +64,55 @@ def prediction_errors(train, test=None, *, lag=1, neighbors=5):
     baseline = np.mean((now - future) ** 2)
     return {"rmse": float(np.sqrt(error)), "persistence_rmse": float(np.sqrt(baseline)),
             "skill": float(1 - error / baseline) if baseline > 0 else np.nan}
+
+
+def increment_r2(data, *, neighbors=8, theiler=96, spacing=40, library_size=3072, max_points=768):
+    """Predict one-frame increments from current-state analogues on one continuous segment.
+
+    Library and scoring origins are uniformly spaced over frames with a successor.
+    Exclude neighbors within theiler frames of the query or spacing frames of
+    previously selected neighbors. Pool errors over coordinates after centering
+    each coordinate's true increments on the scoring origins. None scores all origins.
+    """
+    x = series(data)
+    n = len(x) - 1
+    k = integer(neighbors, "neighbors")
+    gap = integer(theiler, "theiler", 0)
+    separation = integer(spacing, "spacing", 0)
+    if n <= k:
+        raise ValueError("too few one-step origins for the requested neighbors")
+
+    def origins(limit):
+        count = n if limit is None else min(n, integer(limit, "origin count"))
+        return np.rint(np.linspace(0, n - 1, count)).astype(int)
+
+    library, queries = origins(library_size), origins(max_points)
+    if len(library) < k:
+        raise ValueError("library contains fewer than the requested neighbors")
+    tree = cKDTree(x[library])
+    observed = x[queries+1] - x[queries]
+    denominator = np.square(observed - observed.mean(axis=0)).sum()
+    if denominator == 0:
+        return np.nan
+    library_delta = x[library+1] - x[library]
+    error = 0.0
+    for t, delta in zip(queries, observed):
+        count = min(len(library), max(32, 4*k))
+        while True:
+            positions = np.atleast_1d(tree.query(x[t], k=count)[1])
+            selected = []
+            for j in positions:
+                if abs(library[j]-t) > gap and all(abs(library[j]-library[s]) > separation for s in selected):
+                    selected.append(j)
+                    if len(selected) == k:
+                        break
+            if len(selected) == k:
+                break
+            if count == len(library):
+                raise ValueError("too few time-separated analogues for the requested parameters")
+            count = min(2*count, len(library))
+        error += np.square(delta - library_delta[selected].mean(axis=0)).sum()
+    return float(1 - error / denominator)
 
 
 def delay_embed(data, dimension, *, delay=1):

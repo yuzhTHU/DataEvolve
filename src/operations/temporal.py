@@ -2,6 +2,7 @@
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
+from scipy.signal import lfilter
 
 from .utils import activity_matrix
 
@@ -18,6 +19,42 @@ def smooth(data, sigma):
     if not np.isfinite(sigma) or sigma <= 0:
         raise ValueError("sigma must be positive and finite")
     return gaussian_filter1d(activity_matrix(data), sigma, axis=0, mode="reflect")
+
+
+def causal_narrowband(data, period, half_life, *, stages=1):
+    """Causal narrowband real/imaginary output. Vary period and half_life (frames) and stages (1, 2, 3, ...); more stages narrow the band.
+
+    Each stage uses z[t] = a*z[t-1] + b*u[t], with a = 2**(-1/half_life)
+    * exp(2πi/period) and b = 1 - abs(a). A later stage receives the complex
+    output of the preceding stage. Column order is [all real, all imaginary].
+    Initialize at the steady state of the first observation in the segment.
+    """
+    if not np.isfinite(period) or period <= 2:
+        raise ValueError("period must be finite and greater than two frames")
+    if not np.isfinite(half_life) or half_life <= 0:
+        raise ValueError("half_life must be finite and positive")
+    if isinstance(stages, (bool, np.bool_)) or not isinstance(stages, (int, np.integer)) or stages < 1:
+        raise ValueError("stages must be a positive integer")
+
+    x = activity_matrix(data)
+    decay = -np.log(2.0) / half_life
+    exponent = decay + 2j * np.pi / period
+    pole = np.exp(exponent)
+    gain = -np.expm1(decay)
+    dc_gain = gain / -np.expm1(exponent)
+    n = x.shape[1]
+    out = np.empty((len(x), 2*n), dtype=np.float64)
+    for first in range(0, n, 64):
+        stop = min(first + 64, n)
+        block = np.asarray(x[:, first:stop], dtype=np.float64)
+        # Filtering changes from the first frame keeps constant inputs exactly constant.
+        z = block - block[0]
+        for _ in range(stages):
+            z = lfilter([gain], [1, -pole], z, axis=0)
+        z += dc_gain**stages * block[0]
+        out[:, first:stop] = z.real
+        out[:, n+first:n+stop] = z.imag
+    return out
 
 
 def interpolate(data, time, new_time):

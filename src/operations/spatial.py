@@ -8,6 +8,11 @@ from .utils import activity_matrix
 from .temporal import zscore
 
 
+def node_mean(data):
+    """Average all input nodes equally at each frame, returning one time series (T, 1)."""
+    return activity_matrix(data).mean(axis=1, dtype=np.float64, keepdims=True)
+
+
 def pca(data, n_components, *, seed=0):
     """Return centered PCA scores of shape (time, components), in variance order."""
     model = PCA(n_components=n_components, random_state=seed)

@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.api import load_api
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
-from src.metrics import kaplan_glass, spectral_entropy, wayland
+from src.metrics import increment_r2, kaplan_glass, spectral_entropy, wayland
 from src.operations import sample_node_indices
 from src.search import DEFAULT_OPERATIONS, DataProcessorEvolver, build_processor
 from src.search.pipeline import start_name
@@ -47,12 +47,12 @@ def get_parser():
     parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件，默认为原样输入')
     parser.add_argument("--start-callable", metavar="MODULE:FUNCTION", help="用指定 Python 函数作为起点，或重放 JSON 中的起点函数")
     parser.add_argument("--operations", nargs="+", choices=sorted(DEFAULT_OPERATIONS),
-                        default=["pca", "sample_nodes", "activity_group_mean", "smooth", "detrend", "zscore"],
+                        default=["pca", "sample_nodes", "activity_group_mean", "node_mean", "smooth", "causal_narrowband", "detrend", "zscore"],
                         metavar="OP", help="允许模型组合的操作")
     parser.add_argument("--evaluator", choices=["KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
                         default="KaplanGlassEvaluator", help="评分器")
     parser.add_argument("--bins", type=int, default=4, help="Kaplan–Glass 每个维度的分箱数")
-    parser.add_argument("--weights", type=json.loads, help='WeightedEvaluator 的权重，如 {"kaplan_glass":1,"spectral_entropy":0.2}，也可使用 wayland')
+    parser.add_argument("--weights", type=json.loads, help='WeightedEvaluator 的权重，如 {"kaplan_glass":1,"spectral_entropy":0.2}，也可使用 wayland 或 increment_r2')
     parser.add_argument("--review-weight", type=float, help="LLMEvaluator 的模型评分权重，默认为 0（只记录评语）")
     parser.add_argument("--output-root", type=Path, default=ROOT / "results/scripts" / Path(__file__).stem,
                         help="每次运行在此目录下新建独立子目录")
@@ -81,7 +81,7 @@ def make_evaluator(args, data, api):
     if args.review_weight is not None and args.evaluator != "LLMEvaluator":
         raise ValueError("--review-weight 需要与 --evaluator LLMEvaluator 一起使用")
     if args.evaluator == "WeightedEvaluator":
-        metrics = {"kaplan_glass": partial(kaplan_glass, bins=args.bins),
+        metrics = {"increment_r2": increment_r2, "kaplan_glass": partial(kaplan_glass, bins=args.bins),
                    "spectral_entropy": spectral_entropy, "wayland": wayland}
         weights = {"kaplan_glass": 1.0} if args.weights is None else args.weights
         if not isinstance(weights, dict) or not weights or weights.keys() - metrics.keys():

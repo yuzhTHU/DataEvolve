@@ -10,7 +10,7 @@
 from pathlib import Path
 
 import numpy as np
-from src.operations import do_pca, group_mean, smooth, spatial_bins, state_slices, zscore
+from src.operations import pca, group_mean, smooth, spatial_bins, state_slices, zscore
 
 root = Path("data/processed")
 x = np.load(root / "data.npy", mmap_mode="r")
@@ -19,7 +19,7 @@ xy = np.loadtxt(root / "node_info.csv", delimiter=",", skiprows=1,
 states = np.loadtxt(root / "time_info.csv", delimiter=",", skiprows=1, usecols=1, dtype=str)
 
 groups = spatial_bins(xy, bins=(8, 8))
-pcs = do_pca(zscore(group_mean(x, groups)), n_components=3)
+pcs = pca(zscore(group_mean(x, groups)), n_components=3)
 rem = [smooth(pcs[s], sigma=2) for s in state_slices(states, "REM")]
 ```
 
@@ -31,3 +31,7 @@ rem = [smooth(pcs[s], sigma=2) for s in state_slices(states, "REM")]
 | 选时间或状态 | `x[start:stop]` 按帧取左闭右开区间。`state_slices(states, "Awake")` 为每个连续片段返回一个切片，滤波和插值可逐段进行。 |
 | 平滑与插值 | `smooth(x, sigma=2)` 的高斯核宽度以帧计。`interpolate(x, time, new_time)` 使用严格递增的时间坐标，在原时间范围内线性插值。 |
 | 标准化与去趋势 | `zscore(x)` 逐节点沿时间标准化。`detrend(x, time=t)` 拟合并减去线性趋势，`detrend(x, time=t, tau=30)` 拟合并减去常数加单指数衰减。`tau` 与 `t` 同单位，省略 `time` 时以帧计。 |
+| 全节点均值 | `node_mean(x)` 在每帧等权平均当前输入的所有节点，输出为 `(T, 1)`。 |
+| 因果窄带 | `causal_narrowband(x, period=32, half_life=16, stages=2)` 逐节点串联复数滤波级，周期和半衰期均以帧计。输出为 `(T, 2*N)`，先排实部，再排虚部。每个连续片段单独初始化。 |
+
+搜索时可串联 `node_mean` 与 `causal_narrowband`。用 `--evaluator WeightedEvaluator --weights '{"increment_r2":1}'` 按当前状态对下一帧增量的解释率排名。评分针对处理后输出的全部坐标。小规模搜索可指定 `--nodes 16 --frames 2048`，使用全记录时指定 `--nodes all --frames all`。
