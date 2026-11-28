@@ -13,7 +13,7 @@ from ..api import BaseAPI
 from ..evaluator import BaseEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
-from .pipeline import DEFAULT_OPERATIONS, build_processor, describe_start, start_name
+from .pipeline import DEFAULT_OPERATIONS, build_processor, start_name
 
 
 logger = logging.getLogger(__name__)
@@ -36,6 +36,11 @@ def _start_steps(start, operations):
     if isinstance(start, Path) or (isinstance(start, str) and start.lower().endswith(".json")):
         start = Path(start).read_text(encoding="utf-8")
     return json.loads(start) if isinstance(start, str) else deepcopy(start)
+
+
+def _catalog_entry(header, operation):
+    docstring = inspect.getdoc(operation)
+    return f"{header}\n{docstring}" if docstring else header
 
 
 def _candidates(reply):
@@ -71,10 +76,10 @@ class DataProcessorEvolver:
         score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
         logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}")
 
-        catalog = {}
-        for name, operation in self.operations.items():
-            summary = (inspect.getdoc(operation) or "").partition("\n")[0]
-            catalog[name] = f"{name}{inspect.signature(operation)} {summary}".rstrip()
+        catalog = {
+            name: _catalog_entry(f"{name}{inspect.signature(operation)}", operation)
+            for name, operation in self.operations.items()
+        }
         system_prompt = (
             "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。"
             "第 0 轮是搜索起点，空步骤列表 [] 表示原样输入。"
@@ -86,7 +91,8 @@ class DataProcessorEvolver:
         )
         if callable(start):
             name = start_name(self.operations)
-            catalog[name] = f"{name}(data) {describe_start(start)}"
+            function_name = getattr(start, "__name__", type(start).__name__)
+            catalog[name] = _catalog_entry(f"{name}(data) {function_name}", start)
             first_step = json.dumps({"op": name})
             system_prompt += f"要沿用用户的起点函数，请以 {first_step} 作为第一步，再追加其他操作。"
         request = {

@@ -9,12 +9,31 @@ from ..operations import activity_groups, group_mean, sample_node_indices, OPERA
 
 
 def sample_nodes(data, count, *, seed=0):
-    """Select count distinct columns in recording order."""
+    """Return a random subset of node columns in their original order.
+
+    Args:
+        data: Activity matrix of shape (time, nodes).
+        count: Number of distinct nodes to select, from 1 through the number of nodes.
+        seed: Random seed for uniform sampling without replacement.
+
+    Returns:
+        An activity matrix of shape (time, count) containing the selected columns.
+    """
     return data[:, sample_node_indices(data.shape[1], count, seed=seed)]
 
 
 def activity_group_mean(data, n_groups, *, seed=0):
-    """Cluster columns by activity and average each group."""
+    """Cluster nodes by their z-scored traces and return each cluster's mean time series.
+
+    Args:
+        data: Activity matrix of shape (time, nodes) with at least two frames.
+        n_groups: Number of clusters to fit, from 1 through the number of nodes.
+        seed: Random seed for mini-batch k-means.
+
+    Returns:
+        A (time, groups) matrix of mean activity in the original units, with
+        one column per occupied cluster in ascending label order.
+    """
     return group_mean(data, activity_groups(data, n_groups, seed=seed))
 
 
