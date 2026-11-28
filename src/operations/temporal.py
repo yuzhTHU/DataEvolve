@@ -15,19 +15,37 @@ def _time_grid(time):
 
 
 def smooth(data, sigma):
-    """Gaussian-smooth each node in time. Sigma is in frames, with reflected ends."""
+    """Smooth each node's time series with a centered Gaussian kernel (sigma in frames).
+
+    Args:
+        data: Activity matrix of shape (time, nodes).
+        sigma: Positive, finite standard deviation of the kernel in frames.
+
+    Returns:
+        Smoothed activity of shape (time, nodes), with reflection at both ends.
+    """
     if not np.isfinite(sigma) or sigma <= 0:
         raise ValueError("sigma must be positive and finite")
     return gaussian_filter1d(activity_matrix(data), sigma, axis=0, mode="reflect")
 
 
 def causal_narrowband(data, period, half_life, *, stages=1):
-    """Causal narrowband real/imaginary output. Vary period and half_life (frames) and stages (1, 2, 3, ...); more stages narrow the band.
+    """Causally filter each node near a target period and return real and imaginary traces.
 
-    Each stage uses z[t] = a*z[t-1] + b*u[t], with a = 2**(-1/half_life)
-    * exp(2πi/period) and b = 1 - abs(a). A later stage receives the complex
-    output of the preceding stage. Column order is [all real, all imaginary].
-    Initialize at the steady state of the first observation in the segment.
+    Each stage computes z[t] = a*z[t-1] + (1 - abs(a))*u[t], where
+    a = 2**(-1/half_life) * exp(2πi/period). The filter starts at steady
+    state for the segment's first observation.
+
+    Args:
+        data: Activity matrix of shape (time, nodes) for one continuous segment.
+        period: Center period in frames, finite and greater than two.
+        half_life: Positive, finite decay half-life of each stage in frames.
+        stages: Number of stages to cascade (a positive integer). More stages
+            narrow the band.
+
+    Returns:
+        A (time, 2 * nodes) matrix with all real columns followed by all
+        imaginary columns, each in the original node order.
     """
     if not np.isfinite(period) or period <= 2:
         raise ValueError("period must be finite and greater than two frames")
@@ -58,7 +76,17 @@ def causal_narrowband(data, period, half_life, *, stages=1):
 
 
 def interpolate(data, time, new_time):
-    """Linearly interpolate each node onto new_time within the input time range."""
+    """Linearly resample each node at new times within the original time range.
+
+    Args:
+        data: Activity matrix of shape (time, nodes) with at least two frames.
+        time: Strictly increasing, finite sample times, one per input frame.
+        new_time: Nonempty, strictly increasing finite target times within the
+            input time range.
+
+    Returns:
+        Interpolated activity of shape (len(new_time), nodes).
+    """
     x = activity_matrix(data)
     t, target = _time_grid(time), _time_grid(new_time)
     if len(t) != len(x) or len(t) < 2:
@@ -69,7 +97,15 @@ def interpolate(data, time, new_time):
 
 
 def zscore(data):
-    """Standardize each node across time (ddof=0). Constant traces become zero."""
+    """Z-score each node across time, mapping constant traces to zero.
+
+    Args:
+        data: Activity matrix of shape (time, nodes).
+
+    Returns:
+        A (time, nodes) matrix centered and scaled using each node's mean and
+        population standard deviation (ddof=0).
+    """
     x = activity_matrix(data)
     centered = x - x[0]  # Constant traces then center exactly, even in float32.
     centered -= centered.mean(axis=0, dtype=np.float64)
@@ -79,9 +115,18 @@ def zscore(data):
 
 
 def detrend(data, *, time=None, tau=None):
-    """Fit and subtract an offset plus a linear slope or exponential per node.
+    """Remove each node's linear trend, or its exponential decay when tau is set.
 
-    A supplied tau fixes the decay time. It uses the units of time (frames by default).
+    Args:
+        data: Activity matrix of shape (time, nodes).
+        time: Strictly increasing, finite sample times, one per frame. Defaults
+            to frame indices.
+        tau: Fixed positive, finite decay time in the units of time. None
+            selects a linear fit.
+
+    Returns:
+        A (time, nodes) matrix of residuals after fitting an offset and trend
+        to each node by least squares.
     """
     x = activity_matrix(data)
     t = np.arange(len(x), dtype=float) if time is None else _time_grid(time)
@@ -98,7 +143,15 @@ def detrend(data, *, time=None, tau=None):
 
 
 def state_slices(states, state):
-    """Return one half-open slice per contiguous occurrence of state, in time order."""
+    """Return a frame slice for each contiguous run of the requested state.
+
+    Args:
+        states: Sequence of state labels, one per frame in time order.
+        state: Label to match.
+
+    Returns:
+        A list of half-open slices in time order, empty if the state is absent.
+    """
     states = np.asarray(states)
     if states.ndim != 1:
         raise ValueError("states must have one label per frame")

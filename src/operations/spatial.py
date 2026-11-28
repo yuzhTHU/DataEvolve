@@ -9,25 +9,61 @@ from .temporal import zscore
 
 
 def node_mean(data):
-    """Average all input nodes equally at each frame, returning one time series (T, 1)."""
+    """Average all nodes equally at each frame to produce one population time series.
+
+    Args:
+        data: Activity matrix of shape (time, nodes).
+
+    Returns:
+        A float64 array of shape (time, 1).
+    """
     return activity_matrix(data).mean(axis=1, dtype=np.float64, keepdims=True)
 
 
 def pca(data, n_components, *, seed=0):
-    """Return centered PCA scores of shape (time, components), in variance order."""
+    """Project centered node activity onto principal components ranked by variance.
+
+    Args:
+        data: Activity matrix of shape (time, nodes).
+        n_components: Number of components or a scikit-learn PCA selection rule,
+            such as a target fraction of total variance.
+        seed: Random seed for PCA solvers that use randomness.
+
+    Returns:
+        A (time, components) matrix of scores in decreasing order of explained
+        variance.
+    """
     model = PCA(n_components=n_components, random_state=seed)
     return model.fit_transform(activity_matrix(data))
 
 
 def sample_node_indices(n_nodes, count, *, seed=0):
-    """Sample distinct columns and return their indices in recording order."""
+    """Return sorted indices of nodes sampled uniformly without replacement.
+
+    Args:
+        n_nodes: Total number of node columns.
+        count: Number of nodes to sample, from 1 through n_nodes.
+        seed: Random seed for sampling.
+
+    Returns:
+        An integer array of length count for indexing activity or node metadata.
+    """
     if not 1 <= count <= n_nodes:
         raise ValueError("count must be between 1 and n_nodes")
     return np.sort(np.random.default_rng(seed).choice(n_nodes, count, replace=False))
 
 
 def spatial_bins(xy, bins):
-    """Assign each (x, y) node to an equal-width grid. IDs are ix * ny + iy."""
+    """Bin node coordinates on an equal-width 2D grid and return one cell ID per node.
+
+    Args:
+        xy: Array of shape (nodes, 2) with finite (x, y) coordinates.
+        bins: Positive integer bin count for both axes or a pair (nx, ny).
+
+    Returns:
+        An integer array of shape (nodes,). Cell (ix, iy) has ID ix * ny + iy
+        for zero-based bin indices.
+    """
     xy = np.asarray(xy, dtype=float)
     if xy.ndim != 2 or xy.shape[1] != 2 or not len(xy) or not np.isfinite(xy).all():
         raise ValueError("xy must contain a finite (x, y) pair for each node")
@@ -43,7 +79,16 @@ def spatial_bins(xy, bins):
 
 
 def activity_groups(data, n_groups, *, seed=0):
-    """Cluster nodes by the shape of their time-z-scored traces on the given frames."""
+    """Cluster nodes by their z-scored time series and return one label per node.
+
+    Args:
+        data: Activity matrix of shape (time, nodes) with at least two frames.
+        n_groups: Number of clusters to fit, from 1 through the number of nodes.
+        seed: Random seed for mini-batch k-means.
+
+    Returns:
+        An integer array of shape (nodes,) that can be passed to group_mean.
+    """
     x = activity_matrix(data)
     if len(x) < 2 or not 1 <= n_groups <= x.shape[1]:
         raise ValueError("need at least two frames and 1 <= n_groups <= number of nodes")
@@ -52,7 +97,15 @@ def activity_groups(data, n_groups, *, seed=0):
 
 
 def group_mean(data, labels):
-    """Average nodes within each label. Output columns follow np.unique(labels)."""
+    """Average nodes that share a label to produce one time series per group.
+
+    Args:
+        data: Activity matrix of shape (time, nodes).
+        labels: One group label per node, in the same order as the columns.
+
+    Returns:
+        A (time, groups) matrix with columns ordered by np.unique(labels).
+    """
     x = activity_matrix(data)
     labels = np.asarray(labels)
     if labels.shape != (x.shape[1],):
