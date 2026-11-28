@@ -4,6 +4,8 @@
 
 DataEvolve 为神经活动数据搜索预处理方案，目标是找到更易预测、适合后续符号回归的动力学。搜索先给原始数据评分，再由 Intern-S2 组合平滑、PCA 等操作，根据每轮的 Kaplan–Glass 得分提出下一批候选。
 
+搜索从 `data/processed` 加载 `BrainNeuronData`。每一步都返回处理后的活动矩阵及与其对齐的帧、节点元数据。用法见[数据加载示例](data/README.md)。
+
 ## 运行搜索
 
 在环境变量或项目根目录的 `.env` 中设置 `INTERN_API_KEY`，从项目根目录启动搜索。

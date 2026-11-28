@@ -19,7 +19,9 @@ class WeightedEvaluator(BaseEvaluator):
         self.weights = self._weights(self.metrics, weights)
 
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
-        x = self.process(data_processor)
+        return self.score_segments(data_processor, self._score_segment)
+
+    def _score_segment(self, x):
         values = {name: self._value(metric(x), name) for name, metric in self.metrics.items()}
         score = self.weighted_score(values, self.weights)
         return self.result(score, metric="weighted_sum", shape=list(x.shape),

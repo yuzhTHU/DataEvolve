@@ -9,12 +9,11 @@ from datetime import datetime
 from importlib import import_module
 from pathlib import Path
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.api import load_api
+from src.core import load_brain_neuron_data
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
 from src.metrics.report import metric_report, scoring_metrics
 from src.operations import OPERATIONS, sample_node_indices
@@ -34,7 +33,9 @@ def count_or_all(value):
 
 def get_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument("--data-dir", "--data_dir", type=Path, default=ROOT / "data/processed", help="含 data.npy 的目录")
+    parser.add_argument("--data-dir", "--data_dir", type=Path, default=ROOT / "data/processed", help="含 data.npy 及可选 node_info.csv、time_info.csv 的目录")
+    parser.add_argument("--sampling-rate", type=float, help="输入记录采样率（Hz），可覆盖数据集的默认值")
+    parser.add_argument("--data-description", help="提供给搜索模型的记录说明")
     parser.add_argument("--start-frame", type=int, default=0, help="首帧的零基索引")
     parser.add_argument("--frames", type=count_or_all, default='all', help="最多取多少连续帧，all 表示取至末尾")
     parser.add_argument("--nodes", type=count_or_all, default='all', help="最多抽取多少节点，all 表示全部")
@@ -63,19 +64,20 @@ def get_parser():
 
 
 def load_segment(args):
-    path = args.data_dir.resolve() / "data.npy"
-    recording = np.load(path, mmap_mode="r")
-    if recording.ndim != 2 or not 0 <= args.start_frame < recording.shape[0] or recording.shape[1] == 0:
-        raise ValueError("data.npy 应为非空的（时间, 节点）矩阵，且 start-frame 应在记录范围内")
-    stop = recording.shape[0] if args.frames is None else min(args.start_frame + args.frames, recording.shape[0])
-    data = recording[args.start_frame:stop]
+    directory = args.data_dir.resolve()
+    recording = load_brain_neuron_data(directory, sampling_rate=args.sampling_rate, data_description=args.data_description)
+    if not 0 <= args.start_frame < recording.time_num:
+        raise ValueError("start-frame 应在记录范围内")
+    stop = recording.time_num if args.frames is None else min(args.start_frame + args.frames, recording.time_num)
+    segment = recording.select_frames(slice(args.start_frame, stop))
     indices = None
-    if args.nodes is not None and args.nodes < data.shape[1]:
-        indices = sample_node_indices(data.shape[1], args.nodes, seed=args.seed)
-        data = data[:, indices]
-    selection = {"file": str(path), "source_shape": list(recording.shape), "shape": list(data.shape),
-                 "frames": [args.start_frame, stop], "node_indices": "all" if indices is None else indices.tolist()}
-    return data, selection
+    if args.nodes is not None and args.nodes < recording.node_num:
+        indices = sample_node_indices(recording.node_num, args.nodes, seed=args.seed)
+        segment = segment.select_nodes(indices)
+    selection = {"file": str(directory / "data.npy"), "source_shape": list(recording.shape),
+                 "shape": list(segment.shape), "frames": [args.start_frame, stop],
+                 "node_indices": "all" if indices is None else indices.tolist(), **segment.summary()}
+    return segment, selection
 
 
 def make_evaluator(args, data, api):
@@ -183,12 +185,13 @@ def main(args):
             if api_error is not None:
                 report["errors"]["llm_review"] = api_error
             write_json(run_dir / "best_metrics.json", report)
-            for scope, label in (("full", "完整输出"), ("window", "诊断窗口")):
-                shape = report[f"{scope}_shape"]
-                logging.info(f"最佳方案指标（{label}，{shape}）")
-                for name, value in report[scope].items():
-                    reading = reprlib.repr(value) if value is not None else report["errors"].get(name, "未定义")
-                    logging.info(f"  {name} = {reading}")
+            for index, segment in enumerate(report.get("segments", [report]), start=1):
+                for scope, label in (("full", "完整输出"), ("window", "诊断窗口")):
+                    shape = segment[f"{scope}_shape"]
+                    logging.info(f"最佳方案指标（片段 {index}，{label}，{shape}）")
+                    for name, value in segment[scope].items():
+                        reading = reprlib.repr(value) if value is not None else segment["errors"].get(name, "未定义")
+                        logging.info(f"  {name} = {reading}")
             review = report["llm_review"]
             if review is None:
                 logging.warning(f"最佳方案模型评审失败：{report['errors']['llm_review']}")

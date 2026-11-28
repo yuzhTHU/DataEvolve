@@ -1,11 +1,11 @@
-"""Time-axis operations on a single continuous recording segment."""
+"""Time-axis operations respecting the continuous segments of a recording."""
 
 import numpy as np
+import pandas as pd
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
-from ._discovery import operation_helper
-from .utils import activity_matrix
+from .utils import activity_matrix, recording_operation
 
 
 def _time_grid(time):
@@ -15,21 +15,23 @@ def _time_grid(time):
     return t
 
 
+@recording_operation
 def smooth(data, sigma):
     """Smooth each node's time series with a centered Gaussian kernel (sigma in frames).
 
     Args:
-        data: Activity matrix of shape (time, nodes).
+        data: Activity matrix or annotated (time, nodes) recording.
         sigma: Positive, finite standard deviation of the kernel in frames.
 
     Returns:
-        Smoothed activity of shape (time, nodes), with reflection at both ends.
+        Smoothed activity of shape (time, nodes), with reflection at both ends of each run.
     """
     if not np.isfinite(sigma) or sigma <= 0:
         raise ValueError("sigma must be positive and finite")
-    return gaussian_filter1d(activity_matrix(data), sigma, axis=0, mode="reflect")
+    return data.map_segments(lambda s: gaussian_filter1d(activity_matrix(data.data[s]), sigma, axis=0, mode="reflect"))
 
 
+@recording_operation
 def causal_narrowband(data, period, half_life, *, stages=1):
     """Causally filter each node near a target period and return real and imaginary traces.
 
@@ -38,7 +40,7 @@ def causal_narrowband(data, period, half_life, *, stages=1):
     state for the segment's first observation.
 
     Args:
-        data: Activity matrix of shape (time, nodes) for one continuous segment.
+        data: Activity matrix or annotated recording. Each continuous run starts a fresh filter.
         period: Center period in frames, finite and greater than two.
         half_life: Positive, finite decay half-life of each stage in frames.
         stages: Number of stages to cascade (a positive integer). More stages
@@ -55,7 +57,12 @@ def causal_narrowband(data, period, half_life, *, stages=1):
     if isinstance(stages, (bool, np.bool_)) or not isinstance(stages, (int, np.integer)) or stages < 1:
         raise ValueError("stages must be a positive integer")
 
-    x = activity_matrix(data)
+    nodes = pd.concat([data.node_info, data.node_info], keys=["real", "imag"], names=["quadrature"])
+    return data.map_segments(lambda s: _filter_run(data.data[s], period, half_life, stages), node_info=nodes)
+
+
+def _filter_run(values, period, half_life, stages):
+    x = activity_matrix(values)
     decay = -np.log(2.0) / half_life
     exponent = decay + 2j * np.pi / period
     pole = np.exp(exponent)
@@ -76,29 +83,64 @@ def causal_narrowband(data, period, half_life, *, stages=1):
     return out
 
 
+@recording_operation
 def interpolate(data, time, new_time):
-    """Linearly resample each node at new times within the original time range.
+    """Linearly resample nodes within each continuous run.
 
     Args:
-        data: Activity matrix of shape (time, nodes) with at least two frames.
-        time: Strictly increasing, finite sample times, one per input frame.
-        new_time: Nonempty, strictly increasing finite target times within the
-            input time range.
+        data: Activity matrix or annotated recording.
+        time: Strictly increasing finite sample times, a time_info column name,
+            or None to use the numeric time_info index (frame indices on bare arrays).
+        new_time: Increasing finite target times inside the overall input range.
 
     Returns:
-        Interpolated activity of shape (len(new_time), nodes).
+        Activity at targets covered by a run. The time_info index records the
+        target times. Frame annotations follow the most recent source frame.
     """
-    x = activity_matrix(data)
-    t, target = _time_grid(time), _time_grid(new_time)
-    if len(t) != len(x) or len(t) < 2:
-        raise ValueError("time must match the data rows and contain at least two frames")
+    target = _time_grid(new_time)
+    if not data.time_num:
+        return data
+    if isinstance(time, str):
+        source = data.time_info[time]
+    else:
+        source = data.time_info.index if time is None else time
+    t = _time_grid(source)
+    if len(t) != data.time_num:
+        raise ValueError("time must match the data rows")
     if target[0] < t[0] or target[-1] > t[-1]:
         raise ValueError("new_time lies outside the input time range")
-    return np.column_stack([np.interp(target, t, trace) for trace in x.T])
+
+    parts, grids = [], []
+    for s in data.segments:
+        first = target.searchsorted(t[s.start])
+        stop = target.searchsorted(t[s.stop - 1], side="right")
+        grid = target[first:stop]
+        if len(grid):
+            parts.append(np.column_stack([np.interp(grid, t[s], trace) for trace in data.data[s].T]))
+            grids.append(grid)
+    times = np.concatenate(grids) if grids else target[:0]
+    values = np.concatenate(parts) if parts else np.empty((0, data.node_num))
+    frames = data.time_info.iloc[t.searchsorted(times, side="right") - 1].copy()
+    frames.index = pd.Index(times, name=time if isinstance(time, str) else data.time_info.index.name)
+    if isinstance(time, str):
+        frames[time] = times
+    breaks = tuple(np.cumsum([len(grid) for grid in grids[:-1]], dtype=int))
+    rate = data.sampling_rate
+    if rate is not None and not np.array_equal(t, times):
+        source_steps = np.concatenate([np.diff(t[s]) for s in data.segments])
+        target_steps = np.concatenate([np.diff(grid) for grid in grids]) if grids else np.array([])
+        if (source_steps.size and target_steps.size
+                and np.allclose(source_steps, source_steps[0], atol=0)
+                and np.allclose(target_steps, target_steps[0], atol=0)):
+            rate *= source_steps[0] / target_steps[0]
+        else:
+            rate = None
+    return data.with_data(values, time_info=frames, breaks=breaks, sampling_rate=rate)
 
 
+@recording_operation
 def zscore(data):
-    """Z-score each node across time, mapping constant traces to zero.
+    """Z-score each node within each continuous run, mapping constant traces to zero.
 
     Args:
         data: Activity matrix of shape (time, nodes).
@@ -107,7 +149,11 @@ def zscore(data):
         A (time, nodes) matrix centered and scaled using each node's mean and
         population standard deviation (ddof=0).
     """
-    x = activity_matrix(data)
+    return data.map_segments(lambda s: _zscore_run(data.data[s]))
+
+
+def _zscore_run(values):
+    x = activity_matrix(values)
     centered = x - x[0]  # Constant traces then center exactly, even in float32.
     centered -= centered.mean(axis=0, dtype=np.float64)
     rms = np.sqrt(np.einsum("tn,tn->n", centered, centered, dtype=np.float64) / len(x))
@@ -115,13 +161,14 @@ def zscore(data):
     return centered
 
 
+@recording_operation
 def detrend(data, *, time=None, tau=None):
     """Remove each node's linear trend, or its exponential decay when tau is set.
 
     Args:
         data: Activity matrix of shape (time, nodes).
-        time: Strictly increasing, finite sample times, one per frame. Defaults
-            to frame indices.
+        time: Strictly increasing, finite sample times or a time_info column name.
+            Defaults to frame positions. Each continuous run gets its own fit.
         tau: Fixed positive, finite decay time in the units of time. None
             selects a linear fit.
 
@@ -129,33 +176,40 @@ def detrend(data, *, time=None, tau=None):
         A (time, nodes) matrix of residuals after fitting an offset and trend
         to each node by least squares.
     """
-    x = activity_matrix(data)
-    t = np.arange(len(x), dtype=float) if time is None else _time_grid(time)
-    if len(t) != len(x):
+    if isinstance(time, str):
+        time = data.time_info[time]
+    t = np.arange(data.time_num, dtype=float) if time is None else _time_grid(time)
+    if len(t) != data.time_num:
         raise ValueError("time must match the data rows")
+    if tau is not None and (not np.isfinite(tau) or tau <= 0):
+        raise ValueError("tau must be positive and finite")
+    return data.map_segments(lambda s: _detrend_run(data.data[s], t[s], tau))
+
+
+def _detrend_run(values, t, tau):
+    x = activity_matrix(values)
     trend = t - t[0]
     if tau is not None:
-        if not np.isfinite(tau) or tau <= 0:
-            raise ValueError("tau must be positive and finite")
         trend = np.expm1(-trend / tau)  # The fitted offset absorbs the constant shift.
     design = np.column_stack((np.ones(len(t)), trend))
     coefficients = np.linalg.lstsq(design, x, rcond=None)[0]
     return x - design @ coefficients
 
 
-@operation_helper
-def state_slices(states, state):
-    """Return a frame slice for each contiguous run of the requested state.
+@recording_operation
+def state_slices(data, state, *, column="stimuli"):
+    """Select all continuous runs of a state and retain their boundaries.
 
     Args:
-        states: Sequence of state labels, one per frame in time order.
-        state: Label to match.
+        data: Recording with one row of time_info for each activity frame.
+        state: Label to keep, such as "REM", "NREM" or "Awake".
+        column: Name of the state label column in time_info.
 
     Returns:
-        A list of half-open slices in time order, empty if the state is absent.
+        A recording in acquisition order, with aligned metadata and one segment
+        per matching run. An absent label selects zero frames.
     """
-    states = np.asarray(states)
-    if states.ndim != 1:
-        raise ValueError("states must have one label per frame")
-    edges = np.flatnonzero(np.diff(states == state, prepend=False, append=False))
-    return [slice(start, stop) for start, stop in edges.reshape(-1, 2)]
+    if column not in data.time_info:
+        raise ValueError(f"state_slices requires time_info column {column!r}")
+    mask = data.time_info[column].eq(state).fillna(False).to_numpy(dtype=bool)
+    return data.select_frames(mask)

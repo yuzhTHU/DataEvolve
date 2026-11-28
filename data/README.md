@@ -22,6 +22,20 @@ data/
 
 ## 处理后数据
 
+从 Python 加载记录并同步抽取元数据：
+
+```python
+from src.core import load_brain_neuron_data
+from src.operations import group_mean, sample_nodes
+
+recording = load_brain_neuron_data("data/processed")
+sample = sample_nodes(recording.select_frames(slice(400, 900)), count=32, seed=7)
+by_region = group_mean(sample, labels="acs")
+print(by_region.shape, by_region.node_info, by_region.time_info.head())
+```
+
+`recording.data` 是只读内存映射上的活动矩阵。`time_num`、`node_num` 分别对应行数和列数。其他数据目录可通过 `sampling_rate=`（Hz）和 `data_description=` 提供采集信息；缺少 CSV 时以位置索引表示对应轴。命令行参数为 `--sampling-rate` 和 `--data-description`。
+
 ### `processed/data.npy`
 
 - NumPy float32 数组，形状 `(28801, 62130)`：时间 × 节点。

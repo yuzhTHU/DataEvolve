@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..api import BaseAPI
+from ..core import BrainNeuronData
 from ..evaluator import BaseEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
@@ -106,13 +107,18 @@ class DataProcessorEvolver:
             first_step = json.dumps({"op": name})
             system_lines.append(f"要沿用用户的起点函数 {function_name}，请以 {first_step} 作为第一步，再追加其他操作。")
 
-        shape = [len(self.data), 1] if self.data.ndim == 1 else list(self.data.shape)
+        shape = list(self.data.shape)
+        if len(shape) == 1:
+            shape.append(1)
         solutions = [
             {"round": s.round, "steps": s.steps, "score": s.score, "details": s.details}
             for s in topk_solutions
         ]
+        header = [f"shape: {shape}"]
+        if isinstance(self.data, BrainNeuronData):
+            header.append(f"recording: {json.dumps(self.data.summary(), ensure_ascii=False, default=str)}")
         user_lines = [
-            f"shape: {shape}",
+            *header,
             f"evaluator: {type(self.evaluator).__name__}",
             f"candidates_requested: {candidates_per_round}",
             "",

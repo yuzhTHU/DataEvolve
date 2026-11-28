@@ -1,41 +1,47 @@
 """Spatial projections, node selection and group averaging."""
 
 import numpy as np
+import pandas as pd
 from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import PCA
 
 from ._discovery import operation_helper
-from .utils import activity_matrix
+from .utils import activity_matrix, recording_operation
 from .temporal import zscore
 
 
+@recording_operation
 def node_mean(data):
     """Average all nodes equally at each frame to produce one population time series.
 
     Args:
-        data: Activity matrix of shape (time, nodes).
+        data: Recording or activity matrix of shape (time, nodes).
 
     Returns:
         A float64 array of shape (time, 1).
     """
-    return activity_matrix(data).mean(axis=1, dtype=np.float64, keepdims=True)
+    values = data.data.mean(axis=1, dtype=np.float64, keepdims=True)
+    return data.with_data(values, node_info=pd.DataFrame(index=pd.Index(["mean"], name="variable")))
 
 
+@recording_operation
 def pca(data, n_components, *, seed=0):
-    """Project centered node activity onto principal components ranked by variance.
+    """Project all retained frames onto a shared PCA basis ranked by variance.
 
     Args:
-        data: Activity matrix of shape (time, nodes).
+        data: Recording or activity matrix of shape (time, nodes).
         n_components: Number of components or a scikit-learn PCA selection rule,
             such as a target fraction of total variance.
         seed: Random seed for PCA solvers that use randomness.
 
     Returns:
         A (time, components) matrix of scores in decreasing order of explained
-        variance.
+        variance. On recordings, the node_info index gives the component number.
     """
     model = PCA(n_components=n_components, random_state=seed)
-    return model.fit_transform(activity_matrix(data))
+    scores = model.fit_transform(activity_matrix(data.data))
+    nodes = pd.DataFrame(index=pd.RangeIndex(1, scores.shape[1] + 1, name="component"))
+    return data.with_data(scores, node_info=nodes)
 
 
 @operation_helper
@@ -55,18 +61,19 @@ def sample_node_indices(n_nodes, count, *, seed=0):
     return np.sort(np.random.default_rng(seed).choice(n_nodes, count, replace=False))
 
 
+@recording_operation
 def sample_nodes(data, count, *, seed=0):
     """Return a random subset of node columns in their original order.
 
     Args:
-        data: Activity matrix of shape (time, nodes).
+        data: Recording or activity matrix of shape (time, nodes).
         count: Number of distinct nodes to select, from 1 through the number of nodes.
         seed: Random seed for uniform sampling without replacement.
 
     Returns:
-        An activity matrix of shape (time, count) containing the selected columns.
+        The selected columns and their corresponding node_info rows on a recording.
     """
-    return data[:, sample_node_indices(data.shape[1], count, seed=seed)]
+    return data.select_nodes(sample_node_indices(data.node_num, count, seed=seed))
 
 
 @operation_helper
@@ -114,27 +121,30 @@ def activity_groups(data, n_groups, *, seed=0):
     return model.fit_predict(zscore(x).T)
 
 
+@recording_operation
 def group_mean(data, labels):
     """Average nodes that share a label to produce one time series per group.
 
     Args:
-        data: Activity matrix of shape (time, nodes).
-        labels: One group label per node, in the same order as the columns.
+        data: Recording or activity matrix of shape (time, nodes).
+        labels: A node_info column name, or one group label per current node.
 
     Returns:
-        A (time, groups) matrix with columns ordered by np.unique(labels).
+        One output column per group, with its label in node_info for recordings.
     """
-    x = activity_matrix(data)
-    labels = np.asarray(labels)
+    x = activity_matrix(data.data)
+    name = labels if isinstance(labels, str) else "group"
+    labels = np.asarray(data.node_info[labels] if isinstance(labels, str) else labels)
     if labels.shape != (x.shape[1],):
         raise ValueError("labels must have one entry per data column")
-    _, group, counts = np.unique(labels, return_inverse=True, return_counts=True)
+    names, group, counts = np.unique(labels, return_inverse=True, return_counts=True)
     result = np.empty((len(x), len(counts)), dtype=x.dtype)
     for i, frame in enumerate(x):
         result[i] = np.bincount(group, weights=frame) / counts
-    return result
+    return data.with_data(result, node_info=pd.DataFrame({name: names}))
 
 
+@recording_operation
 def activity_group_mean(data, n_groups, *, seed=0):
     """Cluster nodes by their z-scored traces and return each cluster's mean time series.
 
@@ -147,4 +157,4 @@ def activity_group_mean(data, n_groups, *, seed=0):
         A (time, groups) matrix of mean activity in the original units, with
         one column per occupied cluster in ascending label order.
     """
-    return group_mean(data, activity_groups(data, n_groups, seed=seed))
+    return group_mean(data, activity_groups(data.data, n_groups, seed=seed))

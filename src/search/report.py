@@ -6,6 +6,7 @@ from math import isfinite
 
 import numpy as np
 
+from ..core import BrainNeuronData
 from ..metrics._discovery import discover_metrics
 from ..metrics.neighbors import wayland
 from ..metrics.utils import integer, series
@@ -45,8 +46,7 @@ def _measure(metrics, calculate, errors):
     return values
 
 
-def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None):
-    """Measure discovered metrics and review the winning method, reusing its evaluation when available."""
+def _segment_report(data, bins, frames, variables, metrics):
     full = series(data)
     frames = None if frames is None else integer(frames, "frames")
     variables = None if variables is None else integer(variables, "variables")
@@ -62,7 +62,6 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
         "statistic": wayland, "alternative": surrogate_options["alternative"],
     }
     errors = {}
-    metrics = discover_metrics(errors)
 
     @cache
     def window_value(metric):
@@ -74,17 +73,6 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
 
     full_values = _measure(metrics["full"], lambda metric: _with_bins(metric, bins)(full), errors)
     window_values = _measure(metrics["window"], window_value, errors)
-    evaluation = {} if evaluation is None else evaluation
-
-    def review_value(metric):
-        if evaluation.get("metric") == metric.__name__ and evaluation.get("review") is not None:
-            return evaluation["review"]
-        if api is None or processor is None:
-            raise ValueError("Model review requires a processor description and an API client")
-        evidence = {"objective": evaluation, "full_shape": list(full.shape), "full": full_values}
-        return metric(processor, evidence, api=api)
-
-    reviews = _measure(metrics["review"], review_value, errors)
     return {
         "full_shape": list(full.shape), "window_shape": list(x.shape),
         "parameters": {
@@ -94,5 +82,44 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
             "max_lag": inputs["max_lag"], "lyapunov_fit": inputs["fit"], "structure_lags": inputs["lags"],
             "embedding_dimension": inputs["dimension"], "surrogate_test": {"statistic": "wayland", **surrogate_options},
         },
-        "full": full_values, "window": window_values, **reviews, "errors": errors,
+        "full": full_values, "window": window_values, "errors": errors,
     }
+
+
+def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None):
+    """Compute diagnostics within each run and request one review for the winning pipeline."""
+    errors = {}
+    metrics = discover_metrics(errors)
+    if isinstance(data, BrainNeuronData) and data.breaks:
+        segments = [_segment_report(data.data[s], bins, frames, variables, metrics) for s in data.segments]
+        lengths = [segment["full_shape"][0] for segment in segments]
+        full = {}
+        for name in metrics["full"]:
+            values = [segment["full"][name] for segment in segments]
+            full[name] = None if None in values else float(np.average(values, weights=lengths))
+        report = {"full_shape": list(data.shape), "aggregation": "frame_weighted_mean",
+                  "full": full, "segments": segments, "errors": {}}
+    else:
+        values = data.data if isinstance(data, BrainNeuronData) else data
+        report = _segment_report(values, bins, frames, variables, metrics)
+
+    if isinstance(data, BrainNeuronData):
+        report["recording"] = data.summary()
+    evaluation = {} if evaluation is None else evaluation
+
+    def review_value(metric):
+        if evaluation.get("metric") == metric.__name__ and evaluation.get("review") is not None:
+            return evaluation["review"]
+        if api is None or processor is None:
+            raise ValueError("Model review requires a processor description and an API client")
+        evidence = {"objective": evaluation, "full_shape": report["full_shape"], "full": report["full"]}
+        if "recording" in report:
+            evidence["recording"] = report["recording"]
+        if "segments" in report:
+            evidence["aggregation"] = report["aggregation"]
+            evidence["segment_lengths"] = lengths
+        return metric(processor, evidence, api=api)
+
+    report.update(_measure(metrics["review"], review_value, errors))
+    report["errors"].update(errors)
+    return report

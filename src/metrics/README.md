@@ -1,6 +1,6 @@
 # 动力学与信息量指标
 
-每次传入一段等间隔、连续的活动记录，形状为 `(时间, 变量)`，单通道也可传一维数组。指标沿用输入的坐标与量纲。`lag`、`delay` 和 `theiler` 以帧计，`dt` 是单帧时长。按睡眠状态分析时，对 `src.operations.state_slices` 给出的每个片段分别计算。
+每次传入一段等间隔、连续的活动记录，形状为 `(时间, 变量)`，单通道也可传一维数组。指标沿用输入的坐标与量纲。`lag`、`delay` 和 `theiler` 以帧计，`dt` 是单帧时长。对 `selected = state_slices(recording, "REM")` 手动计算指标时，用 `metric(selected.data[s])` 分别处理 `selected.segments` 中的每个片段。搜索评分器自动逐段计算，按各段帧数加权平均。若某段的目标分数未定义，汇总分数也未定义。
 
 ## 组合示例
 
@@ -54,7 +54,7 @@ review = llm_review([{"op": "node_mean"}], {"kaplan_glass": 0.72}, api=api)
 
 ## 搜索结束后的指标报告
 
-搜索脚本重放最佳方案一次。运行目录的 `best_metrics.json` 中，`full` 包含完整输出上的四个原始指标值，`window` 包含其余诊断的标量、曲线和矩阵。窗口从首帧、首列开始，默认最多取 2048 帧和 16 个输出变量。`--diagnostic-frames` 和 `--diagnostic-variables` 均支持 `all`。`full_shape`、`window_shape` 记录实际形状。
+搜索脚本重放最佳方案一次。运行目录的 `best_metrics.json` 中，`full` 包含完整输出上的四个原始指标值，`window` 包含其余诊断的标量、曲线和矩阵。窗口从首帧、首列开始，默认最多取 2048 帧和 16 个输出变量。`--diagnostic-frames` 和 `--diagnostic-variables` 均支持 `all`。`full_shape`、`window_shape` 记录实际形状。多个连续片段的报告在 `segments` 中分别记录每段的指标、诊断窗口和错误。顶层 `full` 按各段帧数汇总标量指标，模型对整个方案评审一次。
 
 半径按窗口内各变量的方差之和的平方根缩放。预测与残差按时间顺序以 70% / 30% 划分，条件矩在测试块首帧估计。替代检验使用 Wayland 统计量的左尾 FT 检验。`parameters` 记录实际参数，时间单位为帧。未定义的数值记为 `null`，单项计算异常的原因见 `errors`。
 

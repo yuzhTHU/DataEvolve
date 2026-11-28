@@ -3,8 +3,9 @@
 import json
 import inspect
 import numpy as np
-from functools import partial
+from functools import partial, wraps
 
+from ..core.data import BrainNeuronData
 from ..operations import OPERATIONS
 
 
@@ -22,6 +23,13 @@ def describe_start(start):
 
 
 def _apply(transforms, start, data):
+    if isinstance(data, BrainNeuronData):
+        operations = transforms if start is None else [start, *transforms]
+        for operation in operations:
+            data = operation(data)
+            if not isinstance(data, BrainNeuronData):
+                raise TypeError("a recording operation must return BrainNeuronData with aligned metadata")
+        return data
     if start is not None:
         data = start(data)
     if not transforms:
@@ -63,9 +71,9 @@ def build_processor(steps, operations=None, *, start=None) -> callable:
         inspect.signature(operation).bind(None, **params)
         transforms.append(partial(operation, **params))
 
-    if prefix is not None and not transforms:
-        return prefix
     processor = partial(_apply, transforms, prefix)
+    if prefix is not None and not transforms:
+        return wraps(prefix)(processor)
     # LLMEvaluator reads this description when reviewing a callable without source.
     description = steps if prefix is None else {"steps": steps, "start": describe_start(prefix)}
     processor.__doc__ = json.dumps(description, ensure_ascii=False)

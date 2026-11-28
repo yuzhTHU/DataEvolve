@@ -15,7 +15,9 @@ class KaplanGlassEvaluator(BaseEvaluator):
         self.min_visits = integer(min_visits, "min_visits", 2)
 
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
-        x = self.process(data_processor)
+        return self.score_segments(data_processor, self._score_segment)
+
+    def _score_segment(self, x):
         score = kaplan_glass(x, bins=self.bins, min_visits=self.min_visits)
         details = {"metric": "Kaplan-Glass", "shape": list(x.shape),
                    "bins": self.bins, "min_visits": self.min_visits}

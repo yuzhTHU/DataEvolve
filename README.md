@@ -4,6 +4,8 @@
 
 DataEvolve searches for preprocessing steps that make neural activity more predictable for downstream symbolic regression. It first scores the unmodified data. Intern-S2 then proposes combinations of operations such as smoothing and PCA, using Kaplan–Glass scores from earlier rounds to guide the search.
 
+The search loads a `BrainNeuronData` recording from `data/processed`. Each step returns the transformed activity with aligned frame and node annotations. See the [data loading example](data/README.md).
+
 ## Run a search
 
 Set `INTERN_API_KEY` in the environment or in the project's `.env` file, then run the following command from the repository root.
