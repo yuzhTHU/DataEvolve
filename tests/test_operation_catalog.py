@@ -20,12 +20,18 @@ class OperationCatalogTest(unittest.TestCase):
         evaluator = WeightedEvaluator(data, {"mean": np.mean})
         operations = {**OPERATIONS, "start": identity}
         evolver = DataProcessorEvolver(data, None, evaluator, operations=operations)
-        messages = evolver.get_prompt([], start=node_mean)
-        catalog = json.loads(messages[-1]["content"])["operations"]
+        feedback = [{"error": "first line\nsecond line"}]
+        messages = evolver.get_prompt([], feedback=feedback, start=node_mean)
+        context, catalog = messages[-1]["content"].split("\n\noperations:\n", 1)
 
-        for name, operation in OPERATIONS.items():
-            with self.subTest(operation=name):
-                doc = inspect.getdoc(operation)
-                self.assertEqual(catalog[name], f"{name}{inspect.signature(operation)}\n{doc}")
-        self.assertEqual(catalog["start"], "start(data)")
-        self.assertEqual(catalog["_start"], f"_start(data) node_mean\n{inspect.getdoc(node_mean)}")
+        self.assertEqual(json.loads(context), {
+            "shape": [3, 2], "evaluator": "WeightedEvaluator", "candidates_requested": 3,
+            "top_solutions": [], "last_round_failures": feedback,
+        })
+        entries = [
+            f"{name}{inspect.signature(operation)}\n{inspect.getdoc(operation)}"
+            for name, operation in OPERATIONS.items()
+        ]
+        entries.extend(["start(data)", f"_start(data)\n{inspect.getdoc(node_mean)}"])
+        self.assertEqual(catalog, "\n\n".join(entries))
+        self.assertIn("起点函数 node_mean", messages[0]["content"])
