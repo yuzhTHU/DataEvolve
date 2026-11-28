@@ -5,13 +5,14 @@ import logging
 import math
 import inspect
 import numpy as np
+from itertools import islice
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..api import BaseAPI
 from ..core import BrainNeuronData
-from ..evaluator import BaseEvaluator
+from ..evaluator import BaseEvaluator, KaplanGlassEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
 from ..operations import OPERATIONS
@@ -41,11 +42,15 @@ def _start_steps(start, operations):
 
 
 def _catalog_entry(name, operation, *, signature=None):
+    json_parameters = []
     if signature is None:
         signature = inspect.signature(operation)
+        json_parameters = [p.name for p in list(signature.parameters.values())[1:]
+                           if p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)]
     return {
         "name": name,
         "signature": f"{name}{signature}",
+        "json_parameters": json_parameters,
         "docstring": inspect.getdoc(operation) or "",
     }
 
@@ -56,7 +61,12 @@ def _candidates(reply):
     lines = reply.strip().splitlines()
     if len(lines) >= 3 and lines[0].lower() in ("```json", "```") and lines[-1] == "```":
         reply = "\n".join(lines[1:-1])
-    obj = json.loads(reply)
+    try:
+        obj = json.loads(reply)
+    except json.JSONDecodeError as exc:
+        fragment = reply[max(0, exc.pos - 30):exc.pos + 30]
+        raise ValueError(f"Invalid JSON at line {exc.lineno}, column {exc.colno} near {fragment!r}. "
+                         'Use a flat step object such as {"op":"name"} for a parameterless step.') from exc
     if not isinstance(obj, dict) or not isinstance(obj.get("candidates"), list) or not obj["candidates"]:
         raise ValueError("expected a JSON object with a nonempty 'candidates' list")
     return obj["candidates"]
@@ -77,6 +87,7 @@ class DataProcessorEvolver:
         self.operations = dict(OPERATIONS if operations is None else operations)
         self.history: list[Solution] = []
         self.failures: list[dict] = []
+        self._tried = {}
 
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
@@ -100,9 +111,14 @@ class DataProcessorEvolver:
             '只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。',
             "每个候选是有序步骤列表。",
             "op 使用 available_operations 中的 name。",
-            "参数名与对应的 signature 一致。",
-            "data 由系统传入。",
+            "步骤是扁平 JSON 对象，只写 op 和 json_parameters 中需要的参数。无参步骤只含 op。",
+            "data 由框架传递，步骤中省略这个键，包括 null 或占位字符串。默认参数也可省略。",
+            "candidates 中恰好放入请求数量的数组，每个数组代表一个完整候选，即使只有一步也要用数组。",
+            "避开 recently_tried 中的完整方案。每一步的维度和可用元数据以紧前一步的输出为准。",
         ]
+        if {"smooth", "zscore"} <= self.operations.keys():
+            system_lines.append('两个候选的格式示例：{"candidates":[[{"op":"zscore"}],'
+                                '[{"op":"smooth","sigma":2},{"op":"zscore"}]]}。实际数量取 candidates_requested。')
         if callable(start):
             name = start_name(self.operations)
             function_name = getattr(start, "__name__", type(start).__name__)
@@ -120,6 +136,9 @@ class DataProcessorEvolver:
         header = [f"shape: {shape}"]
         if isinstance(self.data, BrainNeuronData):
             header.append(f"recording: {json.dumps(self.data.summary(), ensure_ascii=False, default=str)}")
+        if isinstance(self.evaluator, KaplanGlassEvaluator):
+            header.append(f"Kaplan–Glass 每个坐标分 {self.evaluator.bins} 箱，每格至少需要 "
+                          f"{self.evaluator.min_visits} 次完整非零穿越；若无格子满足，可减少输出维数。")
         user_lines = [
             *header,
             f"evaluator: {type(self.evaluator).__name__}",
@@ -131,8 +150,11 @@ class DataProcessorEvolver:
             "last_round_failures:",
             json.dumps(feedback, ensure_ascii=False, indent=2, default=str),
             "",
-            "available_operations: " + json.dumps(catalog, ensure_ascii=False, indent=2),
         ]
+        if self._tried:
+            recent = islice(reversed(self._tried), 30)
+            user_lines.extend(["recently_tried:", "[" + ",".join(recent) + "]", ""])
+        user_lines.append("available_operations: " + json.dumps(catalog, ensure_ascii=False, indent=2))
         return [{"role": "system", "content": "\n".join(system_lines)},
                 {"role": "user", "content": "\n".join(user_lines)}]
 
@@ -148,7 +170,8 @@ class DataProcessorEvolver:
         top_k = integer(top_k, "top_k")
         self.history.clear()
         self.failures.clear()
-        leaders, feedback, seen = [], [], set()
+        self._tried.clear()
+        leaders, feedback = [], []
         candidates = [_start_steps(start, self.operations)]
         callable_start = start if callable(start) else None
         for generation in range(rounds + 1):
@@ -158,16 +181,18 @@ class DataProcessorEvolver:
                 feedback = []
                 try:
                     candidates = _candidates(reply)
+                    if len(candidates) != candidates_per_round:
+                        feedback.append({"error": f"Expected {candidates_per_round} candidate arrays, got {len(candidates)}."})
                 except ValueError as exc:
                     candidates = []
                     feedback.append({"error": str(exc)})
 
             for steps in candidates[:candidates_per_round]:
                 try:
-                    key = json.dumps(steps, sort_keys=True)
-                    if key in seen:
+                    key = json.dumps(steps, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+                    if key in self._tried:
                         raise ValueError("this pipeline was already tried")
-                    seen.add(key)
+                    self._tried[key] = None
                     processor = build_processor(steps, self.operations, start=callable_start)
                     score, details, report = self.evaluator(processor)
                     if not math.isfinite(score):

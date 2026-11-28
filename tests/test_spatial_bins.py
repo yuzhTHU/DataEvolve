@@ -58,7 +58,8 @@ class SpatialBinsTest(unittest.TestCase):
         search = DataProcessorEvolver(self.recording, api, WeightedEvaluator(self.recording, {"mean": np.mean}))
         search.evolve(rounds=2, candidates_per_round=2)
         self.assertEqual([trial.steps for trial in search.history], [[], good, [self.step]])
-        failure, = search.failures
+        failure, count_warning = search.failures
+        self.assertEqual(count_warning["error"], "Expected 2 candidate arrays, got 1.")
         self.assertEqual(failure["steps"], bad)
         for required in ("spatial_bins", "node_info", "coords_2d_x", "coords_2d_y"):
             self.assertIn(required, failure["error"])

@@ -3,6 +3,7 @@
 import inspect
 import json
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 
@@ -32,13 +33,14 @@ class OperationCatalogTest(unittest.TestCase):
             {
                 "name": name,
                 "signature": f"{name}{inspect.signature(operation)}",
+                "json_parameters": list(inspect.signature(operation).parameters)[1:],
                 "docstring": inspect.getdoc(operation) or "",
             }
             for name, operation in OPERATIONS.items()
         ]
         entries.extend([
-            {"name": "start", "signature": "start(data)", "docstring": ""},
-            {"name": "_start", "signature": "_start(data)", "docstring": inspect.getdoc(node_mean)},
+            {"name": "start", "signature": "start(data)", "json_parameters": [], "docstring": ""},
+            {"name": "_start", "signature": "_start(data)", "json_parameters": [], "docstring": inspect.getdoc(node_mean)},
         ])
         self.assertEqual(json.loads(catalog), entries)
         rules = messages[0]["content"].splitlines()
@@ -65,3 +67,22 @@ class OperationCatalogTest(unittest.TestCase):
         self.assertTrue(failures.startswith("last_round_failures:\n[\n"))
         self.assertEqual(json.loads(leaders.split("\n", 1)[1]), records)
         self.assertEqual(json.loads(failures.split("\n", 1)[1]), feedback)
+
+    def test_feedback_for_real_malformed_and_reserved_input_steps(self):
+        api = Mock()
+        api.ask.side_effect = [
+            '{"candidates":[[{"op":"zscore":{}}]]}',
+            '{"candidates":[[{"op":"smooth","data":null,"sigma":1}]]}',
+            '{"candidates":[[{"op":"smooth","sigma":1}]]}',
+        ]
+        data = np.arange(16.)
+        search = DataProcessorEvolver(data, api, WeightedEvaluator(data, {"mean": np.mean}))
+        search.evolve(rounds=3, candidates_per_round=1)
+        self.assertEqual([s.round for s in search.history], [0, 3])
+        self.assertIn('near', search.failures[0]["error"])
+        self.assertIn('"zscore":{}', search.failures[0]["error"])
+        self.assertIn("omit 'data'", search.failures[1]["error"])
+        message = api.ask.call_args.args[0][1]["content"]
+        recent = json.loads(message.split("recently_tried:\n")[1].split("\n\n", 1)[0])
+        self.assertIn([{"op": "smooth", "data": None, "sigma": 1}], recent)
+        self.assertIn([], recent)

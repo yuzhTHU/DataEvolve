@@ -46,7 +46,7 @@ def build_processor(steps, operations=None, *, start=None) -> callable:
     """Compose JSON steps. [] is the identity. Supply the same start callable to replay its step."""
     operations = OPERATIONS if operations is None else operations
     if not isinstance(steps, list):
-        raise ValueError("a candidate must be a list of steps")
+        raise ValueError('a candidate must be a list of steps, e.g. [{"op":"name"}] even for one step')
 
     transforms = []
     prefix = None
@@ -68,7 +68,11 @@ def build_processor(steps, operations=None, *, start=None) -> callable:
             raise ValueError(f"unknown operation: {name!r}")
         operation = operations[name]
         params = {k: v for k, v in step.items() if k != "op"}
-        inspect.signature(operation).bind(None, **params)
+        signature = inspect.signature(operation)
+        input_name = next(iter(signature.parameters), None)
+        if input_name in params:
+            raise ValueError(f"{name}: omit {input_name!r}; the framework supplies the current recording")
+        signature.bind(None, **params)
         transforms.append(partial(operation, **params))
 
     processor = partial(_apply, transforms, prefix)
