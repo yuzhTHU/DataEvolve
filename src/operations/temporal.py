@@ -5,7 +5,7 @@ import pandas as pd
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
-from .utils import activity_matrix, recording_operation
+from .utils import activity_matrix, metadata_columns, recording_operation
 
 
 def _time_grid(time):
@@ -98,12 +98,12 @@ def interpolate(data, time, new_time):
         target times. Frame annotations follow the most recent source frame.
     """
     target = _time_grid(new_time)
-    if not data.time_num:
-        return data
     if isinstance(time, str):
-        source = data.time_info[time]
+        source = metadata_columns(data, "time_info", time, "interpolate")
     else:
         source = data.time_info.index if time is None else time
+    if not data.time_num:
+        return data
     t = _time_grid(source)
     if len(t) != data.time_num:
         raise ValueError("time must match the data rows")
@@ -177,7 +177,7 @@ def detrend(data, *, time=None, tau=None):
         to each node by least squares.
     """
     if isinstance(time, str):
-        time = data.time_info[time]
+        time = metadata_columns(data, "time_info", time, "detrend")
     t = np.arange(data.time_num, dtype=float) if time is None else _time_grid(time)
     if len(t) != data.time_num:
         raise ValueError("time must match the data rows")
@@ -209,7 +209,6 @@ def state_slices(data, state, *, column="stimuli"):
         A recording in acquisition order, with aligned metadata and one segment
         per matching run. An absent label selects zero frames.
     """
-    if column not in data.time_info:
-        raise ValueError(f"state_slices requires time_info column {column!r}")
-    mask = data.time_info[column].eq(state).fillna(False).to_numpy(dtype=bool)
+    labels = metadata_columns(data, "time_info", column, "state_slices")
+    mask = labels.eq(state).fillna(False).to_numpy(dtype=bool)
     return data.select_frames(mask)

@@ -24,6 +24,7 @@ lengths = [s.stop - s.start for s in rem.segments]
 | 操作 | 用法与输出 |
 |---|---|
 | 节点抽样 | `sample_nodes(recording, count=128, seed=7)` 同步抽取活动列和 `node_info` 行。单独需要索引时可用 `sample_node_indices`。 |
+| 空间分箱 | `{"op":"spatial_bins","bins":[4,6]}` 在当前节点的坐标范围内划分 4 × 6 个等宽格子，每个非空格返回一条均值轨迹。默认读取 `node_info` 中的 `coords_2d_x`、`coords_2d_y`，可用 `x_col`、`y_col` 指定其他列。输出节点表以格子编号为索引，两列坐标为格内节点的平均位置。单独计算每个节点的格子编号可用 `spatial_bin_ids(xy, bins)`。 |
 | 活动相似分组 | `activity_group_mean(x, n_groups=8, seed=7)` 按活动聚类并返回各组的均值轨迹。也可以分步计算，`groups = activity_groups(x[::64], n_groups=8, seed=7)`，用抽取帧上的标准化轨迹做 MiniBatchKMeans，再用 `group_mean(x, groups)` 对所有帧取均值。 |
 | 按标签平均 | `group_mean(recording, "acs")` 按 `node_info` 中的脑区缩写取平均，也可以直接传逐节点的标签数组。输出列按 `np.unique(labels)` 排列。 |
 | 选时间或状态 | `recording.select_frames(slice(start, stop))` 按帧取左闭右开区间。`state_slices(recording, "Awake")` 保留清醒片段及其边界。 |
@@ -31,6 +32,8 @@ lengths = [s.stop - s.start for s in rem.segments]
 | 标准化与去趋势 | `zscore(x)` 逐节点沿时间标准化。`detrend(x, time=t)` 拟合并减去线性趋势，`detrend(x, time=t, tau=30)` 拟合并减去常数加单指数衰减。`tau` 与 `t` 同单位，省略 `time` 时以帧计。 |
 | 全节点均值 | `node_mean(x)` 在每帧等权平均当前输入的所有节点，输出为 `(T, 1)`。 |
 | 因果窄带 | `causal_narrowband(x, period=32, half_life=16, stages=2)` 逐节点串联复数滤波级，周期和半衰期均以帧计。输出为 `(T, 2*N)`，先排实部，再排虚部。每个连续片段单独初始化。 |
+
+例如，先做 `spatial_bins` 再做 `pca`，可以对各格子的平均活动降维。交换顺序后，主成分缺少空间坐标，搜索会记录所缺的列并跳过该候选。按标签分组、按状态筛选和指定时间列的操作也从当前记录读取相应的列。
 
 搜索时可串联 `node_mean` 与 `causal_narrowband`。用 `--evaluator WeightedEvaluator --weights '{"increment_r2":1}'` 按当前状态对下一帧增量的解释率排名。评分针对处理后输出的全部坐标。小规模搜索可指定 `--nodes 16 --frames 2048`，使用全记录时指定 `--nodes all --frames all`。
 

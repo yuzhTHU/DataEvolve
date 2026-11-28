@@ -6,7 +6,7 @@ from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import PCA
 
 from ._discovery import operation_helper
-from .utils import activity_matrix, recording_operation
+from .utils import activity_matrix, metadata_columns, recording_operation
 from .temporal import zscore
 
 
@@ -77,7 +77,7 @@ def sample_nodes(data, count, *, seed=0):
 
 
 @operation_helper
-def spatial_bins(xy, bins):
+def spatial_bin_ids(xy, bins):
     """Bin node coordinates on an equal-width 2D grid and return one cell ID per node.
 
     Args:
@@ -90,16 +90,50 @@ def spatial_bins(xy, bins):
     """
     xy = np.asarray(xy, dtype=float)
     if xy.ndim != 2 or xy.shape[1] != 2 or not len(xy) or not np.isfinite(xy).all():
-        raise ValueError("xy must contain a finite (x, y) pair for each node")
-    counts = np.broadcast_to(bins, (2,))
-    if counts.dtype.kind not in "iu" or np.any(counts < 1):
+        raise ValueError("spatial binning requires finite numeric (x, y) coordinates for every node")
+    counts = np.asarray(bins)
+    if counts.ndim == 0:
+        counts = counts.repeat(2)
+    if counts.shape != (2,) or counts.dtype.kind not in "iu" or np.any(counts < 1):
         raise ValueError("bins must be a positive integer or a pair (nx, ny)")
 
     indices = []
     for coord, count in zip(xy.T, counts):
-        edges = np.histogram_bin_edges(coord, bins=count)
-        indices.append(np.searchsorted(edges[1:-1], coord, side="right"))
+        low, high = coord.min(), coord.max()
+        if high == low:
+            indices.append(np.full(len(coord), int(count) // 2, dtype=np.intp))
+            continue
+        width = (high - low) / count
+        fraction = (coord - low) / (high - low)
+        cell = np.minimum((fraction * count).astype(np.intp), int(count) - 1)
+        # Match the grid edges at floating-point boundaries without allocating all bins.
+        cell -= coord < low + cell * width
+        cell += (cell < count - 1) & (coord >= low + (cell + 1) * width)
+        indices.append(cell)
     return np.ravel_multi_index(indices, counts)
+
+
+@recording_operation
+def spatial_bins(data, bins, *, x_col="coords_2d_x", y_col="coords_2d_y"):
+    """Average the current nodes in each occupied cell of an equal-width 2D grid.
+
+    Args:
+        data: Recording with finite x and y coordinates in its current node_info.
+        bins: Positive integer for both axes or [nx, ny]. The grid spans these nodes.
+        x_col: Node metadata column containing x coordinates.
+        y_col: Node metadata column containing y coordinates.
+
+    Returns:
+        One mean trace per occupied cell, sorted by zero-based cell ID ix * ny + iy.
+        node_info records that ID and the mean x and y of the nodes in the cell.
+    """
+    if x_col == y_col:
+        raise ValueError("spatial_bins requires distinct x and y coordinate columns")
+    xy = metadata_columns(data, "node_info", [x_col, y_col], "spatial_bins")
+    xy = xy.apply(pd.to_numeric, errors="coerce")
+    labels = spatial_bin_ids(xy.to_numpy(dtype=float, na_value=np.nan), bins)
+    nodes = xy.groupby(labels, sort=True).mean().rename_axis("spatial_bin")
+    return data.with_data(group_mean(data, labels).data, node_info=nodes)
 
 
 @operation_helper
@@ -128,15 +162,20 @@ def group_mean(data, labels):
     Args:
         data: Recording or activity matrix of shape (time, nodes).
         labels: A node_info column name, or one group label per current node.
+            Every node needs a non-missing label.
 
     Returns:
         One output column per group, with its label in node_info for recordings.
     """
     x = activity_matrix(data.data)
     name = labels if isinstance(labels, str) else "group"
-    labels = np.asarray(data.node_info[labels] if isinstance(labels, str) else labels)
+    if isinstance(labels, str):
+        labels = metadata_columns(data, "node_info", labels, "group_mean")
+    labels = np.asarray(labels)
     if labels.shape != (x.shape[1],):
         raise ValueError("labels must have one entry per data column")
+    if pd.isna(labels).any():
+        raise ValueError("group_mean requires a non-missing label for every node")
     names, group, counts = np.unique(labels, return_inverse=True, return_counts=True)
     result = np.empty((len(x), len(counts)), dtype=x.dtype)
     for i, frame in enumerate(x):

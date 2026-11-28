@@ -30,9 +30,10 @@ class OperationDiscoveryTest(unittest.TestCase):
                 self.addCleanup(sys.modules.pop, "src.operations.example_operations" + suffix, None)
             registry = discover_operations()
         self.assertEqual(registry.keys() - OPERATIONS.keys(), {"scale"})
-        excluded = {"activity_groups", "sample_node_indices", "spatial_bins", "activity_matrix"}
+        excluded = {"activity_groups", "sample_node_indices", "spatial_bin_ids", "activity_matrix"}
         self.assertTrue(excluded.isdisjoint(registry))
         self.assertIn("state_slices", registry)
+        self.assertIn("spatial_bins", registry)
 
         data = np.arange(12).reshape(4, 3)
         steps = [{"op": "scale", "factor": 2}, {"op": "node_mean"}]

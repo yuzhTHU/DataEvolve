@@ -5,6 +5,17 @@ import numpy as np
 from ..core.data import BrainNeuronData
 
 
+def metadata_columns(data, table_name, columns, operation):
+    """Read a column or list of columns from the current recording."""
+    table = getattr(data, table_name)
+    names = columns if isinstance(columns, list) else [columns]
+    missing = [repr(name) for name in names if name not in table]
+    if missing:
+        kind = "column" if len(missing) == 1 else "columns"
+        raise ValueError(f"{operation} requires {table_name} {kind} {', '.join(missing)}")
+    return table[columns]
+
+
 def recording_operation(operation):
     """Also accept plain arrays for transforms that can run without metadata."""
     @wraps(operation)
