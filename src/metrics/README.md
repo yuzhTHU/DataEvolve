@@ -42,6 +42,16 @@ control = surrogate_test(x, lambda y: wayland(y, lag=4, theiler=10),
 
 近邻检验在同一轨迹内排除 `|i−j| ≤ theiler` 的参考点与邻点组合。`max_points=None` 使用全部合格参考点，设置上限时按固定种子抽取参考点，近邻库仍使用全部合格帧。网格的 `bins` 是每个变量在自身取值范围内的等宽箱数。若大多数历史符号只出现一次，经验条件熵会偏低。邻域、网格和尺度区间可作为函数参数扫描。数据不足以定义分数时会返回 `NaN`，例如没有重复穿越的 Kaplan–Glass 或持续性误差为零的相对技能。非法参数和无法构造的时间窗口会抛出 `ValueError`。
 
+## 模型评审
+
+`llm_review(processor, evaluation, api=api, context="")` 接受预处理函数、步骤列表或方法描述，并结合已有数值指标请求一次模型评审。返回的 `score` 在 0 到 1 之间，`reason` 给出理由。
+
+```python
+from src.metrics import llm_review
+
+review = llm_review([{"op": "node_mean"}], {"kaplan_glass": 0.72}, api=api)
+```
+
 ## 搜索结束后的指标报告
 
 搜索脚本重放最佳方案一次。运行目录的 `best_metrics.json` 中，`full` 包含完整输出上的四个原始指标值，`window` 包含其余诊断的标量、曲线和矩阵。窗口从首帧、首列开始，默认最多取 2048 帧和 16 个输出变量。`--diagnostic-frames` 和 `--diagnostic-variables` 均支持 `all`。`full_shape`、`window_shape` 记录实际形状。
