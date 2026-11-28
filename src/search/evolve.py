@@ -1,0 +1,126 @@
+"""Search for preprocessing pipelines with model proposals and evaluator feedback."""
+
+import json
+import math
+import inspect
+import numpy as np
+from dataclasses import dataclass, field
+
+from ..api import BaseAPI
+from ..evaluator import BaseEvaluator
+from ..evaluator.base_evaluator import DataProcessor
+from ..metrics.utils import integer
+from .pipeline import DEFAULT_OPERATIONS, build_processor
+
+
+@dataclass
+class Solution:
+    round: int
+    steps: list[dict]
+    score: float
+    details: dict
+    processor: DataProcessor = field(repr=False)
+
+
+def _candidates(reply):
+    if not isinstance(reply, str):
+        raise ValueError("api.ask must return a JSON string")
+    lines = reply.strip().splitlines()
+    if len(lines) >= 3 and lines[0].lower() in ("```json", "```") and lines[-1] == "```":
+        reply = "\n".join(lines[1:-1])
+    obj = json.loads(reply)
+    if not isinstance(obj, dict) or not isinstance(obj.get("candidates"), list) or not obj["candidates"]:
+        raise ValueError("expected a JSON object with a nonempty 'candidates' list")
+    return obj["candidates"]
+
+
+class DataEvolver:
+    """Search a continuous segment with an evaluator bound to the same data.
+
+    Supply operations={name: function} to choose the available matrix transforms.
+    """
+
+    def __init__(self, data, api: BaseAPI, evaluator: BaseEvaluator, *, operations=None):
+        if np.shape(data) != evaluator.data.shape:
+            raise ValueError("data and the evaluator's input must have the same shape")
+        self.data = evaluator.data
+        self.api = api
+        self.evaluator = evaluator
+        self.operations = dict(DEFAULT_OPERATIONS if operations is None else operations)
+        self.history: list[Solution] = []
+        self.failures: list[dict] = []
+
+    def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=()):
+        """Build the next API request from scored leaders and recent failures."""
+        catalog = {}
+        for name, operation in self.operations.items():
+            summary = (inspect.getdoc(operation) or "").partition("\n")[0]
+            catalog[name] = f"{name}{inspect.signature(operation)} {summary}".rstrip()
+        system = (
+            "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。"
+            "用给定操作从左到右组合，可以调整参数或组合已有高分方案，优先尝试多样、简洁的新方案。"
+            "评分越高越好。避免靠过度平滑制造平凡信号。输入列数很大时优先考虑降低维数。"
+            '按 candidates_requested 给出候选，只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。'
+            "每个候选是有序步骤列表。使用 operations 中的真实操作名和参数名，data 由系统传入。"
+        )
+        request = {
+            "shape": [len(self.data), 1] if self.data.ndim == 1 else list(self.data.shape),
+            "evaluator": type(self.evaluator).__name__,
+            "operations": catalog,
+            "candidates_requested": candidates_per_round,
+            "top_solutions": [
+                {"steps": s.steps, "score": s.score, "details": s.details} for s in topk_solutions
+            ],
+            "last_round_failures": feedback,
+        }
+        return [{"role": "system", "content": system},
+                {"role": "user", "content": json.dumps(request, ensure_ascii=False, default=str)}]
+
+    def evolve(self, *, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
+        """Return the best solution after one API call per round.
+
+        history holds finite-scoring trials in order. failures records rejected trials
+        and malformed replies with their round and reason.
+        """
+        rounds = integer(rounds, "rounds")
+        candidates_per_round = integer(candidates_per_round, "candidates_per_round")
+        top_k = integer(top_k, "top_k")
+        self.history.clear()
+        self.failures.clear()
+        leaders, feedback, seen = [], [], set()
+        for generation in range(1, rounds + 1):
+            messages = self.get_prompt(leaders, candidates_per_round, feedback)
+            reply = self.api.ask(messages)
+            feedback = []
+            try:
+                candidates = _candidates(reply)
+            except ValueError as exc:
+                candidates = []
+                feedback.append({"error": str(exc)})
+
+            for steps in candidates[:candidates_per_round]:
+                key = json.dumps(steps, sort_keys=True)
+                try:
+                    if key in seen:
+                        raise ValueError("this pipeline was already tried")
+                    seen.add(key)
+                    processor = build_processor(steps, self.operations)
+                    score, details, report = self.evaluator(processor)
+                    if not math.isfinite(score):
+                        raise ValueError(f"undefined score: {report}")
+                except (ValueError, TypeError, ArithmeticError, LookupError) as exc:
+                    feedback.append({"steps": steps, "error": str(exc)})
+                    continue
+                solution = Solution(generation, steps, score, details, processor)
+                self.history.append(solution)
+                leaders.append(solution)
+
+            leaders = sorted(leaders, key=lambda s: s.score, reverse=True)[:top_k]
+            self.failures.extend({"round": generation, **item} for item in feedback)
+
+        if not leaders:
+            raise RuntimeError(f"No pipeline received a finite score. Last round: {feedback}")
+        return leaders[0]
+
+
+DataProcessorEvolver = DataEvolver
