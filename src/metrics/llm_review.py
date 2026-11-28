@@ -4,7 +4,10 @@ import inspect
 import json
 from textwrap import dedent
 
+from ._discovery import report_scope
 
+
+@report_scope(None)
 def describe_processor(processor):
     """Describe a callable by its source or docstring, or pass through a supplied description."""
     if not callable(processor):
@@ -15,6 +18,7 @@ def describe_processor(processor):
         return inspect.getdoc(processor) or getattr(processor, "__qualname__", type(processor).__name__)
 
 
+@report_scope("review")
 def llm_review(processor, evaluation, *, api, context="", describe=describe_processor):
     """Ask the model for a score in [0, 1] and a reason, given a callable or a description."""
     messages = [

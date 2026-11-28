@@ -169,7 +169,19 @@ def main(args):
         try:
             logging.info("正在重放最佳方案，计算 best_metrics.json")
             output = search.evaluator.process(winner.processor)
-            report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames, variables=args.diagnostic_variables)
+            api_error = None
+            if api is None:
+                try:
+                    api = client_class(model=args.model, thinking_mode=args.thinking_mode)
+                except Exception as exc:
+                    api_error = str(exc)
+            processor = best["steps"]
+            if args.start_callable and winner.steps[:1] == marker:
+                processor = {"steps": processor, "start_callable": args.start_callable}
+            report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames,
+                                   variables=args.diagnostic_variables, processor=processor, evaluation=winner.details, api=api)
+            if api_error is not None:
+                report["errors"]["llm_review"] = api_error
             write_json(run_dir / "best_metrics.json", report)
             for scope, label in (("full", "完整输出"), ("window", "诊断窗口")):
                 shape = report[f"{scope}_shape"]
@@ -177,6 +189,11 @@ def main(args):
                 for name, value in report[scope].items():
                     reading = reprlib.repr(value) if value is not None else report["errors"].get(name, "未定义")
                     logging.info(f"  {name} = {reading}")
+            review = report["llm_review"]
+            if review is None:
+                logging.warning(f"最佳方案模型评审失败：{report['errors']['llm_review']}")
+            else:
+                logging.info(f"最佳方案模型评审 {review['score']:.8g}，理由：{review['reason']}")
         except KeyboardInterrupt:
             logging.warning("指标报告已中断，搜索结果已保存")
             return 130

@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
+from ._discovery import report_scope
 from .utils import grid, centers, integer, lagged, positive, series, time_neighbors
 
 
@@ -117,6 +118,7 @@ def _crossing(inside, outside, lower, width):
     return inside + np.clip(fraction.min(axis=1), 0, 1)[:, None] * step
 
 
+@report_scope("full")
 def kaplan_glass(data, *, bins=8, min_visits=2):
     """Visit-weighted mean direction length in revisited boxes (0..1, or NaN).
 

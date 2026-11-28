@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.sparse import csr_matrix, diags
 
+from ._discovery import report_scope
 from .utils import integer, positive, series, symbols
 
 
@@ -31,6 +32,7 @@ def conditional_entropy(data, *, bins=8, history=1, delay=1, dt=1.0):
     return max(0.0, _entropy(counts) - _entropy(contexts)) / (delay * dt)
 
 
+@report_scope("full")
 def spectral_entropy(data):
     """Normalized entropy of pooled one-sided non-DC power (0..1). Constants score zero."""
     x = series(data)

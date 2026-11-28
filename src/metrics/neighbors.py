@@ -4,9 +4,11 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.stats import binom
 
+from ._discovery import report_scope
 from .utils import centers, integer, lagged, library_neighbors, positive, series, time_neighbors
 
 
+@report_scope("full")
 def wayland(data, *, lag=1, neighbors=5, theiler=1, max_points=512):
     """Median local translation error including the reference displacement (lower is better)."""
     now, future = lagged(data, lag)
@@ -66,6 +68,7 @@ def prediction_errors(train, test=None, *, lag=1, neighbors=5):
             "skill": float(1 - error / baseline) if baseline > 0 else np.nan}
 
 
+@report_scope("full")
 def increment_r2(data, *, neighbors=8, theiler=96, spacing=40, library_size=3072, max_points=768):
     """Predict one-frame increments from current-state analogues on one continuous segment.
 
@@ -115,6 +118,7 @@ def increment_r2(data, *, neighbors=8, theiler=96, spacing=40, library_size=3072
     return float(1 - error / denominator)
 
 
+@report_scope(None)
 def delay_embed(data, dimension, *, delay=1):
     """Return rows [x(t), x(t-delay), ...] beginning at frame (dimension-1)*delay."""
     x = series(data)

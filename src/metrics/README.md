@@ -57,3 +57,7 @@ review = llm_review([{"op": "node_mean"}], {"kaplan_glass": 0.72}, api=api)
 搜索脚本重放最佳方案一次。运行目录的 `best_metrics.json` 中，`full` 包含完整输出上的四个原始指标值，`window` 包含其余诊断的标量、曲线和矩阵。窗口从首帧、首列开始，默认最多取 2048 帧和 16 个输出变量。`--diagnostic-frames` 和 `--diagnostic-variables` 均支持 `all`。`full_shape`、`window_shape` 记录实际形状。
 
 半径按窗口内各变量的方差之和的平方根缩放。预测与残差按时间顺序以 70% / 30% 划分，条件矩在测试块首帧估计。替代检验使用 Wayland 统计量的左尾 FT 检验。`parameters` 记录实际参数，时间单位为帧。未定义的数值记为 `null`，单项计算异常的原因见 `errors`。
+
+`llm_review.score` 和 `llm_review.reason` 记录最佳方案的模型评审。若搜索时已经评审过该方案，报告沿用原评审。否则，脚本使用 `--api` 和 `--model` 指定的模型，提交最佳方案、搜索评分明细和完整输出上的标量指标。仅评估起点（`--rounds 0`）也会执行此步。API 不可用时，`llm_review` 为 `null`，原因记在 `errors.llm_review`。
+
+报告自动发现 `src/metrics` 指标模块中定义的公开函数。例如，新增 `def activity_range(data)` 后，下次运行即可在 `window.activity_range` 看到结果。首个参数默认接收诊断窗口，也支持按参数名使用 `train`、`test`、`points`、`residuals` 和报告中的尺度参数。其他参数可设函数默认值。用 `@report_scope("full")` 标记可参与加权搜索的完整输出标量，用 `@report_scope(None)` 标记公开辅助函数（从 `._discovery` 导入）。私有模块、测试模块以及 `utils.py`、`report.py` 中的函数不参与发现。

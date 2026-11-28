@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from ._discovery import report_scope
 from .utils import integer, series
 
 
@@ -21,6 +22,7 @@ def _match_ranks(sorted_values, reference):
     return out
 
 
+@report_scope(None)
 def surrogate(data, *, method="ft", seed=0, max_iter=100):
     """One (time, variables) FT, AAFT or IAAFT surrogate with shared Fourier phases."""
     x = series(data)
