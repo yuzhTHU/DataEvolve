@@ -4,7 +4,8 @@ import numpy as np
 from scipy.sparse import csr_matrix, diags
 
 from ._discovery import report_scope
-from .utils import integer, positive, series, symbols
+from ._spectrum import pooled_power
+from .utils import finite_matrix, integer, positive, series, symbols
 
 
 def _entropy(counts):
@@ -35,15 +36,16 @@ def conditional_entropy(data, *, bins=8, history=1, delay=1, dt=1.0):
 @report_scope("full")
 def spectral_entropy(data):
     """Normalized entropy of pooled one-sided non-DC power (0..1). Constants score zero."""
-    x = series(data)
-    centered = x - x[0]
-    centered -= centered.mean(axis=0)
-    power = (abs(np.fft.rfft(centered, axis=0)[1:]) ** 2).sum(axis=1)
+    x = finite_matrix(data)
+    power = pooled_power(x)
     if len(power) <= 1 or not power.any():
         return 0.0
     if len(x) % 2 == 0:
         power[-1] *= 0.5  # The Nyquist bin has no negative-frequency partner.
     return float(_entropy(power[power > 0]) / np.log2(len(power)))
+
+
+spectral_entropy.accepts_native_matrix = True
 
 
 def _transition(a, b, n):

@@ -1,5 +1,6 @@
 """Array, grid and time-separated neighbor utilities for the metrics package."""
 
+from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
 import numpy as np
@@ -20,6 +21,20 @@ def series(data):
     if not np.isfinite(x).all():
         raise ValueError("expected finite data of shape (time, variables)")
     return np.asarray(x, dtype=float)
+
+
+def finite_matrix(data):
+    """Validate a large matrix in bounded row blocks and preserve its native dtype."""
+    x = matrix(data)
+    if x.nbytes < 32_000_000:
+        valid = np.isfinite(x).all()
+    else:
+        blocks = np.array_split(x, min(len(x), max(8, (x.nbytes + 15_999_999) // 16_000_000)))
+        with ThreadPoolExecutor(8) as pool:
+            valid = all(pool.map(lambda b: np.isfinite(b).all(), blocks))
+    if not valid:
+        raise ValueError("expected finite data of shape (time, variables)")
+    return x
 
 
 def scalar_input(metric, data):

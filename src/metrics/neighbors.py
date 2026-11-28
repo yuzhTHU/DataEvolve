@@ -1,25 +1,40 @@
 """Predictability and embedding diagnostics using Euclidean neighborhoods."""
 
 import numpy as np
-from scipy.spatial import cKDTree
 from scipy.stats import binom
 
+from ._analogues import analogue_neighbors
 from ._discovery import report_scope
-from .utils import centers, integer, lagged, library_neighbors, positive, series, time_neighbors
+from .utils import centers, finite_matrix, integer, lagged, library_neighbors, positive, series, time_neighbors
 
 
 @report_scope("full")
 def wayland(data, *, lag=1, neighbors=5, theiler=1, max_points=512):
     """Median local translation error including the reference displacement (lower is better)."""
-    now, future = lagged(data, lag)
-    ids, near = time_neighbors(now, neighbors, theiler, max_points)
-    steps = (future - now)[np.column_stack((ids, near))]
-    mean = steps.mean(axis=1)
-    scatter = np.linalg.norm(steps - mean[:, None], axis=2).mean(axis=1)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        errors = scatter / np.linalg.norm(mean, axis=1)
+    x = finite_matrix(data)
+    lag = integer(lag, "lag")
+    if len(x) <= lag:
+        raise ValueError("lag must be shorter than the segment")
+    n = len(x) - lag
+    ids = centers(n, neighbors, theiler, max_points)
+    near = analogue_neighbors(x, np.arange(n), ids, neighbors, theiler)
+    groups = np.column_stack((ids, near))
+    batch = max(1, 2_000_000 // (groups.shape[1] * x.shape[1]))
+    errors = []
+    for start in range(0, len(ids), batch):
+        rows = groups[start:start+batch]
+        steps = np.subtract(x[rows+lag], x[rows], dtype=float)
+        mean = steps.mean(axis=1)
+        steps -= mean[:, None]
+        scatter = np.sqrt(np.einsum("ijk,ijk->ij", steps, steps)).mean(axis=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            errors.extend(scatter / np.linalg.norm(mean, axis=1))
+    errors = np.asarray(errors)
     defined = errors[~np.isnan(errors)]
     return float(np.median(defined)) if defined.size else np.nan
+
+
+wayland.accepts_native_matrix = True
 
 
 def pecora_continuity(data, epsilon, *, delta=None, lag=1, theiler=1, max_points=256):
@@ -77,7 +92,7 @@ def increment_r2(data, *, neighbors=8, theiler=96, spacing=40, library_size=3072
     previously selected neighbors. Pool errors over coordinates after centering
     each coordinate's true increments on the scoring origins. None scores all origins.
     """
-    x = series(data)
+    x = finite_matrix(data)
     n = len(x) - 1
     k = integer(neighbors, "neighbors")
     gap = integer(theiler, "theiler", 0)
@@ -92,30 +107,29 @@ def increment_r2(data, *, neighbors=8, theiler=96, spacing=40, library_size=3072
     library, queries = origins(library_size), origins(max_points)
     if len(library) < k:
         raise ValueError("library contains fewer than the requested neighbors")
-    tree = cKDTree(x[library])
-    observed = x[queries+1] - x[queries]
-    denominator = np.square(observed - observed.mean(axis=0)).sum()
+    # Center observed increments by coordinate across all the original scoring origins.
+    width = max(1, 2_000_000 // len(queries))
+    denominator = 0.0
+    for j in range(0, x.shape[1], width):
+        cols = slice(j, j+width)
+        observed = np.subtract(x[queries+1, cols], x[queries, cols], dtype=float)
+        observed -= observed.mean(axis=0)
+        denominator += np.einsum("ij,ij->", observed, observed)
     if denominator == 0:
         return np.nan
-    library_delta = x[library+1] - x[library]
+    near = analogue_neighbors(x, library, queries, k, gap, separation)
     error = 0.0
-    for t, delta in zip(queries, observed):
-        count = min(len(library), max(32, 4*k))
-        while True:
-            positions = np.atleast_1d(tree.query(x[t], k=count)[1])
-            selected = []
-            for j in positions:
-                if abs(library[j]-t) > gap and all(abs(library[j]-library[s]) > separation for s in selected):
-                    selected.append(j)
-                    if len(selected) == k:
-                        break
-            if len(selected) == k:
-                break
-            if count == len(library):
-                raise ValueError("too few time-separated analogues for the requested parameters")
-            count = min(2*count, len(library))
-        error += np.square(delta - library_delta[selected].mean(axis=0)).sum()
+    batch = max(1, 2_000_000 // (k * x.shape[1]))
+    for start in range(0, len(queries), batch):
+        t = queries[start:start+batch]
+        idx = near[start:start+batch]
+        predicted = np.subtract(x[idx+1], x[idx], dtype=float).mean(axis=1)
+        residual = np.subtract(x[t+1], x[t], dtype=float) - predicted
+        error += np.einsum("ij,ij->", residual, residual)
     return float(1 - error / denominator)
+
+
+increment_r2.accepts_native_matrix = True
 
 
 @report_scope(None)

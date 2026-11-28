@@ -26,6 +26,12 @@ control = surrogate_test(x, lambda y: wayland(y, lag=4, theiler=10),
 
 在 Python 中可向 evaluator 或 `metric_report` 传入 `metric_timeout=10`。直接调用单项指标时可用 `run_metric(kaplan_glass, x, bins=4, timeout=10)`，超时抛出 `MetricTimeout`。这两个名字均从 `src.metrics` 导入。
 
+## 全量评分加速
+
+`spectral_entropy` 分批对节点做双精度 FFT，再按频点汇总所有节点的功率。`increment_r2` 和 `wayland` 在宽矩阵上分块计算所有指定查询与近邻库之间的双精度欧氏距离。有可能并列的查询沿用原 `cKDTree` 的选点顺序。默认采样、时间排除及邻居间隔规则均沿用各指标的定义。
+
+CUDA 12 机器可运行 `venv/bin/python -m pip install cupy-cuda12x` 启用大型计算的 GPU 加速，搜索和最佳方案报告会自动使用它。GPU 或显存不可用时会使用 CPU。10 秒是本机 RTX 4090 在本仓库完整记录上的实测目标。复测命令为 `bash scripts/261128三项指标测速.sh`。
+
 ## 指标接口
 
 | 笔记项目 | 函数与读数 |
