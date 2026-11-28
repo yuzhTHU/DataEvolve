@@ -15,9 +15,9 @@ sys.path.insert(0, str(ROOT))
 from src.api import load_api
 from src.core import load_brain_neuron_data
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
-from src.metrics.report import metric_report, scoring_metrics
 from src.operations import OPERATIONS, sample_node_indices
 from src.search import DataProcessorEvolver, build_processor
+from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
 from src.utils import write_json
 
