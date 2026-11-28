@@ -81,35 +81,52 @@ class DataProcessorEvolver:
             _catalog_entry(f"{name}{inspect.signature(operation)}", operation)
             for name, operation in self.operations.items()
         ]
-        system_prompt = (
-            "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。"
-            "第 0 轮是搜索起点，空步骤列表 [] 表示原样输入。"
-            "从左到右组合操作。每个候选都必须是新方案；同轮候选也要互不相同。"
-            "参考 top_solutions 的分数与指标，至少改变一个操作、顺序或参数值，即使已有方案接近满分。"
-            "评分越高越好。避免靠过度平滑制造平凡信号。输入列数很大时优先考虑降低维数。"
-            '按 candidates_requested 给出候选，只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。'
-            "每个候选是有序步骤列表。使用 operations 中的真实操作名和参数名，data 由系统传入。"
-        )
+        system_lines = [
+            "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。",
+            "第 0 轮是搜索起点。",
+            "空步骤列表 [] 表示原样输入。",
+            "从左到右组合操作。",
+            "每个候选都必须是新方案。",
+            "同轮候选也要互不相同。",
+            "参考 top_solutions 的分数与指标。",
+            "即使已有方案接近满分，也要至少改变一个操作、顺序或参数值。",
+            "评分越高越好。",
+            "避免靠过度平滑制造平凡信号。",
+            "输入列数很大时优先考虑降低维数。",
+            "按 candidates_requested 给出候选。",
+            '只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。',
+            "每个候选是有序步骤列表。",
+            "使用 operations 中的真实操作名和参数名。",
+            "data 由系统传入。",
+        ]
         if callable(start):
             name = start_name(self.operations)
             function_name = getattr(start, "__name__", type(start).__name__)
             catalog.append(_catalog_entry(f"{name}(data)", start))
             first_step = json.dumps({"op": name})
-            system_prompt += f"要沿用用户的起点函数 {function_name}，请以 {first_step} 作为第一步，再追加其他操作。"
-        request = {
-            "shape": [len(self.data), 1] if self.data.ndim == 1 else list(self.data.shape),
-            "evaluator": type(self.evaluator).__name__,
-            "candidates_requested": candidates_per_round,
-            "top_solutions": [
-                {"round": s.round, "steps": s.steps, "score": s.score, "details": s.details}
-                for s in topk_solutions
-            ],
-            "last_round_failures": feedback,
-        }
-        context = json.dumps(request, ensure_ascii=False, default=str)
-        user_prompt = f"{context}\n\noperations:\n" + "\n\n".join(catalog)
-        return [{"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}]
+            system_lines.append(f"要沿用用户的起点函数 {function_name}，请以 {first_step} 作为第一步，再追加其他操作。")
+
+        shape = [len(self.data), 1] if self.data.ndim == 1 else list(self.data.shape)
+        solutions = [
+            {"round": s.round, "steps": s.steps, "score": s.score, "details": s.details}
+            for s in topk_solutions
+        ]
+        user_lines = [
+            f"shape: {shape}",
+            f"evaluator: {type(self.evaluator).__name__}",
+            f"candidates_requested: {candidates_per_round}",
+            "",
+            "top_solutions:",
+            json.dumps(solutions, ensure_ascii=False, indent=2, default=str),
+            "",
+            "last_round_failures:",
+            json.dumps(feedback, ensure_ascii=False, indent=2, default=str),
+            "",
+            "operations:",
+            "\n\n".join(catalog),
+        ]
+        return [{"role": "system", "content": "\n".join(system_lines)},
+                {"role": "user", "content": "\n".join(user_lines)}]
 
     def evolve(self, *, start=None, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
         """Score the start at round 0, then request candidates for each subsequent round.
