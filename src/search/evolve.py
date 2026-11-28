@@ -4,13 +4,15 @@ import json
 import math
 import inspect
 import numpy as np
+from copy import deepcopy
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from ..api import BaseAPI
 from ..evaluator import BaseEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
-from .pipeline import DEFAULT_OPERATIONS, build_processor
+from .pipeline import DEFAULT_OPERATIONS, build_processor, describe_start, start_name
 
 
 @dataclass
@@ -20,6 +22,16 @@ class Solution:
     score: float
     details: dict
     processor: DataProcessor = field(repr=False)
+
+
+def _start_steps(start, operations):
+    if start is None:
+        return []
+    if callable(start):
+        return [{"op": start_name(operations)}]
+    if isinstance(start, Path) or (isinstance(start, str) and start.lower().endswith(".json")):
+        start = Path(start).read_text(encoding="utf-8")
+    return json.loads(start) if isinstance(start, str) else deepcopy(start)
 
 
 def _candidates(reply):
@@ -50,7 +62,7 @@ class DataEvolver:
         self.history: list[Solution] = []
         self.failures: list[dict] = []
 
-    def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=()):
+    def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
         catalog = {}
         for name, operation in self.operations.items():
@@ -58,58 +70,72 @@ class DataEvolver:
             catalog[name] = f"{name}{inspect.signature(operation)} {summary}".rstrip()
         system = (
             "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。"
+            "第 0 轮是搜索起点，空步骤列表 [] 表示原样输入。"
             "从左到右组合操作。每个候选都必须是新方案；同轮候选也要互不相同。"
             "参考 top_solutions 的分数与指标，至少改变一个操作、顺序或参数值，即使已有方案接近满分。"
             "评分越高越好。避免靠过度平滑制造平凡信号。输入列数很大时优先考虑降低维数。"
             '按 candidates_requested 给出候选，只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。'
             "每个候选是有序步骤列表。使用 operations 中的真实操作名和参数名，data 由系统传入。"
         )
+        if callable(start):
+            name = start_name(self.operations)
+            catalog[name] = f"{name}(data) {describe_start(start)}"
+            first_step = json.dumps({"op": name})
+            system += f"要沿用用户的起点函数，请以 {first_step} 作为第一步，再追加其他操作。"
         request = {
             "shape": [len(self.data), 1] if self.data.ndim == 1 else list(self.data.shape),
             "evaluator": type(self.evaluator).__name__,
             "operations": catalog,
             "candidates_requested": candidates_per_round,
             "top_solutions": [
-                {"steps": s.steps, "score": s.score, "details": s.details} for s in topk_solutions
+                {"round": s.round, "steps": s.steps, "score": s.score, "details": s.details}
+                for s in topk_solutions
             ],
             "last_round_failures": feedback,
         }
         return [{"role": "system", "content": system},
                 {"role": "user", "content": json.dumps(request, ensure_ascii=False, default=str)}]
 
-    def evolve(self, *, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
-        """Return the best solution after one proposal request per round.
+    def evolve(self, *, start=None, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
+        """Score the start at round 0, then request candidates for each subsequent round.
 
-        history holds finite-scoring trials in order. failures records rejected trials
-        and malformed replies with their round and reason.
+        start accepts a JSON step list, JSON text, a .json file, or a callable h(data).
+        The default is the identity. Set rounds=0 to evaluate just the start.
+        history holds finite scores. failures holds rejected trials and their reasons.
         """
-        rounds = integer(rounds, "rounds")
+        rounds = integer(rounds, "rounds", 0)
         candidates_per_round = integer(candidates_per_round, "candidates_per_round")
         top_k = integer(top_k, "top_k")
         self.history.clear()
         self.failures.clear()
         leaders, feedback, seen = [], [], set()
-        for generation in range(1, rounds + 1):
-            messages = self.get_prompt(leaders, candidates_per_round, feedback)
-            reply = self.api.ask(messages)
-            feedback = []
-            try:
-                candidates = _candidates(reply)
-            except ValueError as exc:
-                candidates = []
-                feedback.append({"error": str(exc)})
+        candidates = [_start_steps(start, self.operations)]
+        callable_start = start if callable(start) else None
+        for generation in range(rounds + 1):
+            if generation > 0:
+                messages = self.get_prompt(leaders, candidates_per_round, feedback, start=callable_start)
+                reply = self.api.ask(messages)
+                feedback = []
+                try:
+                    candidates = _candidates(reply)
+                except ValueError as exc:
+                    candidates = []
+                    feedback.append({"error": str(exc)})
 
             for steps in candidates[:candidates_per_round]:
-                key = json.dumps(steps, sort_keys=True)
                 try:
+                    key = json.dumps(steps, sort_keys=True)
                     if key in seen:
                         raise ValueError("this pipeline was already tried")
                     seen.add(key)
-                    processor = build_processor(steps, self.operations)
+                    processor = build_processor(steps, self.operations, start=callable_start)
                     score, details, report = self.evaluator(processor)
                     if not math.isfinite(score):
-                        raise ValueError(f"undefined score: {report}")
+                        feedback.append({"steps": steps, "error": f"undefined score: {report}"})
+                        continue
                 except (ValueError, TypeError, ArithmeticError, LookupError) as exc:
+                    if generation == 0 and start is not None:
+                        raise ValueError(f"invalid search start: {exc}") from exc
                     feedback.append({"steps": steps, "error": str(exc)})
                     continue
                 solution = Solution(generation, steps, score, details, processor)
