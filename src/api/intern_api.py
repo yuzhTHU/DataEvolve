@@ -44,10 +44,16 @@ class InternAPI(BaseAPI):
         print(f"InternAPI({model}) key ***{suffix}")
 
     def ask(self, messages: list[dict[str, str]]) -> str:
+        return self._complete(messages)
+
+    def ask_json(self, messages: list[dict[str, str]]) -> str:
+        return self._complete(messages, response_format={"type": "json_object"})
+
+    def _complete(self, messages, **options) -> str:
         if not messages:
             raise ValueError("messages must contain at least one chat message")
         reply = self.client.chat.completions.create(
-            model=self.model, messages=messages, **self._options
+            model=self.model, messages=messages, **self._options, **options
         )
         if not reply.choices:
             raise RuntimeError("InternAPI returned no completion choices")

@@ -177,7 +177,8 @@ class DataProcessorEvolver:
         for generation in range(rounds + 1):
             if generation > 0:
                 messages = self.get_prompt(leaders, candidates_per_round, feedback, start=callable_start)
-                reply = self.api.ask(messages)
+                request = getattr(self.api, "ask_json", self.api.ask)
+                reply = request(messages)
                 feedback = []
                 try:
                     candidates = _candidates(reply)

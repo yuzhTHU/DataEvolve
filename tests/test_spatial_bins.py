@@ -53,7 +53,7 @@ class SpatialBinsTest(unittest.TestCase):
     def test_search_skips_pca_then_binning_and_returns_feedback(self):
         pca = {"op": "pca", "n_components": 2}
         bad, good = [pca, self.step], [self.step, pca]
-        api = Mock()
+        api = Mock(spec=["ask"])
         api.ask.side_effect = [json.dumps({"candidates": [bad, good]}), json.dumps({"candidates": [[self.step]]})]
         search = DataProcessorEvolver(self.recording, api, WeightedEvaluator(self.recording, {"mean": np.mean}))
         search.evolve(rounds=2, candidates_per_round=2)

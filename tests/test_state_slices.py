@@ -88,7 +88,7 @@ class StateSlicesTest(unittest.TestCase):
 
         steps = [{"op": "state_slices", "state": "REM"}, {"op": "node_mean"}]
         evaluator = WeightedEvaluator(self.source, {"increment": squared_increment}, weights={"increment": -1})
-        proposal = Mock()
+        proposal = Mock(spec=["ask"])
         proposal.ask.return_value = json.dumps({"candidates": [steps]})
         search = DataProcessorEvolver(self.source, proposal, evaluator)
         winner = search.evolve(rounds=1)

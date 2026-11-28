@@ -69,7 +69,7 @@ class OperationCatalogTest(unittest.TestCase):
         self.assertEqual(json.loads(failures.split("\n", 1)[1]), feedback)
 
     def test_feedback_for_real_malformed_and_reserved_input_steps(self):
-        api = Mock()
+        api = Mock(spec=["ask"])
         api.ask.side_effect = [
             '{"candidates":[[{"op":"zscore":{}}]]}',
             '{"candidates":[[{"op":"smooth","data":null,"sigma":1}]]}',

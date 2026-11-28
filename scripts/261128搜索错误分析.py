@@ -28,8 +28,8 @@ def write_json(path, value):
 
 
 class ProposalLog:
-    def __init__(self, api, directory):
-        self.api = api
+    def __init__(self, request, directory):
+        self.request = request
         self.directory = directory
         self.round = 0
 
@@ -43,7 +43,7 @@ class ProposalLog:
             return saved["reply"]
         for attempt in range(4):
             try:
-                reply = self.api.ask(messages)
+                reply = self.request(messages)
                 break
             except (openai.RateLimitError, openai.APIConnectionError, openai.InternalServerError) as exc:
                 if attempt == 3:
@@ -61,9 +61,12 @@ def main():
     parser.add_argument("--first", type=int, default=0)
     parser.add_argument("--rounds", type=int, default=10)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--output-mode", choices=("text", "json_object"), default="json_object",
+                        help="Candidate response mode (use text to replay the original experiment)")
     args = parser.parse_args()
     with open(os.devnull, "w") as quiet, redirect_stdout(quiet):
         api = InternAPI(model="intern-s2", thinking_mode=False, timeout=90)
+    request = api.ask_json if args.output_mode == "json_object" else api.ask
     source = load_brain_neuron_data(ROOT / "data/processed")
 
     def run(index):
@@ -74,15 +77,17 @@ def main():
         data = sample_nodes(source.select_frames(slice(start, start + 1024)), nodes, seed=index)
         config = {"frames": [start, start+1024], "nodes": nodes, "seed": index, "rounds": args.rounds,
                   "candidates_per_round": 3, "top_k": 3, "model": "intern-s2", "thinking": False,
+                  "output_mode": args.output_mode,
                   "evaluator": "KaplanGlassEvaluator", "bins": 4, "start": [], "recording": data.summary()}
         config_path = directory / "config.json"
         if config_path.exists():
             previous = json.loads(config_path.read_text())
             previous_rounds = previous.pop("rounds")
+            previous.setdefault("output_mode", "text")
             if previous_rounds > args.rounds or previous != {k: v for k, v in config.items() if k != "rounds"}:
                 raise ValueError(f"Use a new directory for different search conditions: {directory}")
         write_json(config_path, config)
-        log = ProposalLog(api, directory)
+        log = ProposalLog(request, directory)
         search = DataProcessorEvolver(data, log, KaplanGlassEvaluator(data, bins=4))
         try:
             search.evolve(rounds=args.rounds, candidates_per_round=3, top_k=3)
