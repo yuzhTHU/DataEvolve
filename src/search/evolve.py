@@ -46,7 +46,7 @@ def _candidates(reply):
     return obj["candidates"]
 
 
-class DataEvolver:
+class DataProcessorEvolver:
     """Search a continuous segment with an evaluator bound to the same data.
 
     Supply operations={name: function} to choose the available matrix transforms.
@@ -68,7 +68,7 @@ class DataEvolver:
         for name, operation in self.operations.items():
             summary = (inspect.getdoc(operation) or "").partition("\n")[0]
             catalog[name] = f"{name}{inspect.signature(operation)} {summary}".rstrip()
-        system = (
+        system_prompt = (
             "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。"
             "第 0 轮是搜索起点，空步骤列表 [] 表示原样输入。"
             "从左到右组合操作。每个候选都必须是新方案；同轮候选也要互不相同。"
@@ -81,7 +81,7 @@ class DataEvolver:
             name = start_name(self.operations)
             catalog[name] = f"{name}(data) {describe_start(start)}"
             first_step = json.dumps({"op": name})
-            system += f"要沿用用户的起点函数，请以 {first_step} 作为第一步，再追加其他操作。"
+            system_prompt += f"要沿用用户的起点函数，请以 {first_step} 作为第一步，再追加其他操作。"
         request = {
             "shape": [len(self.data), 1] if self.data.ndim == 1 else list(self.data.shape),
             "evaluator": type(self.evaluator).__name__,
@@ -93,7 +93,7 @@ class DataEvolver:
             ],
             "last_round_failures": feedback,
         }
-        return [{"role": "system", "content": system},
+        return [{"role": "system", "content": system_prompt},
                 {"role": "user", "content": json.dumps(request, ensure_ascii=False, default=str)}]
 
     def evolve(self, *, start=None, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
@@ -148,6 +148,3 @@ class DataEvolver:
         if not leaders:
             raise RuntimeError(f"No pipeline received a finite score. Last round: {feedback}")
         return leaders[0]
-
-
-DataProcessorEvolver = DataEvolver

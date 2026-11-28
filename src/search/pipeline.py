@@ -1,12 +1,11 @@
 """Turn a JSON list of preprocessing steps into an evaluator-compatible h(x)."""
 
-import inspect
 import json
+import inspect
+import numpy as np
 from functools import partial
 
-import numpy as np
-
-from ..operations import activity_groups, detrend, group_mean, pca, sample_node_indices, smooth, zscore
+from ..operations import activity_groups, group_mean, sample_node_indices, OPERATIONS
 
 
 def sample_nodes(data, count, *, seed=0):
@@ -19,8 +18,9 @@ def activity_group_mean(data, n_groups, *, seed=0):
     return group_mean(data, activity_groups(data, n_groups, seed=seed))
 
 
-DEFAULT_OPERATIONS = {
-    f.__name__: f for f in (pca, sample_nodes, activity_group_mean, smooth, detrend, zscore)
+DEFAULT_OPERATIONS = OPERATIONS | {
+    'sample_nodes': sample_nodes,
+    'activity_group_mean': activity_group_mean,
 }
 
 
@@ -50,7 +50,7 @@ def _apply(transforms, start, data):
     return x
 
 
-def build_processor(steps, operations=None, *, start=None):
+def build_processor(steps, operations=None, *, start=None) -> callable:
     """Compose JSON steps. [] is the identity. Supply the same start callable to replay its step."""
     operations = DEFAULT_OPERATIONS if operations is None else operations
     if not isinstance(steps, list):
@@ -68,7 +68,11 @@ def build_processor(steps, operations=None, *, start=None):
                 raise ValueError(f"{name!r} must be the first step and takes no parameters")
             prefix = start
             continue
-        if name not in operations:
+        if name in operations:
+            pass
+        elif name in DEFAULT_OPERATIONS:
+            raise ValueError(f"operation {name!r} is not allowed")
+        else:
             raise ValueError(f"unknown operation: {name!r}")
         operation = operations[name]
         params = {k: v for k, v in step.items() if k != "op"}

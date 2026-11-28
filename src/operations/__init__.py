@@ -1,0 +1,17 @@
+"""Composable preprocessing for activity matrices with shape (time, nodes)."""
+
+from .spatial import activity_groups, pca, group_mean, sample_node_indices, spatial_bins
+from .temporal import detrend, interpolate, smooth, state_slices, zscore
+
+OPERATIONS = {
+    'activity_groups': activity_groups,
+    'pca': pca,
+    'group_mean': group_mean,
+    'sample_node_indices': sample_node_indices,
+    'spatial_bins': spatial_bins,
+    'detrend': detrend,
+    'interpolate': interpolate,
+    'smooth': smooth,
+    'state_slices': state_slices,
+    'zscore': zscore,
+}

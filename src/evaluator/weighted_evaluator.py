@@ -1,0 +1,59 @@
+"""Combine scalar trajectory metrics and reuse their measured values across objectives."""
+
+import math
+import numpy as np
+from collections.abc import Callable, Mapping
+
+from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
+
+
+class WeightedEvaluator(BaseEvaluator):
+    """Evaluate all named metrics on the same processed segment, once per metric."""
+
+    def __init__(self, data, metrics: Mapping[str, Callable[[np.ndarray], float]], *, weights=None):
+        super().__init__(data)
+        self.metrics = dict(metrics)
+        names_ok = all(isinstance(name, str) and name for name in self.metrics)
+        if not self.metrics or not names_ok or not all(map(callable, self.metrics.values())):
+            raise ValueError("metrics must map nonempty names to scalar metric functions")
+        self.weights = self._weights(self.metrics, weights)
+
+    def evaluate(self, data_processor: DataProcessor) -> Evaluation:
+        x = self.process(data_processor)
+        values = {name: self._value(metric(x), name) for name, metric in self.metrics.items()}
+        score = self.weighted_score(values, self.weights)
+        return self.result(score, metric="weighted_sum", shape=list(x.shape),
+                           values=values, weights=self.weights.copy())
+
+    @staticmethod
+    def _weights(values, weights):
+        if weights is None:
+            return dict.fromkeys(values, 1.0)
+        if values.keys() != weights.keys():
+            raise ValueError("weights must have exactly the same names as the metrics")
+        result = {name: float(w) for name, w in weights.items()}
+        if not all(math.isfinite(w) for w in result.values()):
+            raise ValueError("weights must be finite")
+        return result
+
+    @staticmethod
+    def _value(raw, name):
+        if raw is None:
+            return None
+        x = np.asarray(raw)
+        if x.ndim != 0 or x.dtype.kind not in "biuf":
+            raise ValueError(f"metric {name!r} must return a real scalar (select a field for structured metrics)")
+        value = float(x)
+        return value if math.isfinite(value) else None
+
+    @staticmethod
+    def weighted_score(values: Mapping[str, float | None], weights: Mapping[str, float]) -> float:
+        """Sum signed weight * value. An undefined active term makes the objective undefined."""
+        total = 0.0
+        for name, weight in WeightedEvaluator._weights(values, weights).items():
+            if weight:
+                value = WeightedEvaluator._value(values[name], name)
+                if value is None:
+                    return -math.inf
+                total += weight * value
+        return total if math.isfinite(total) else -math.inf

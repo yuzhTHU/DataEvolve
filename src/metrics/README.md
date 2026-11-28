@@ -1,0 +1,42 @@
+# 动力学与信息量指标
+
+每次传入一段等间隔、连续的活动记录，形状为 `(时间, 变量)`，单通道也可传一维数组。指标沿用输入的坐标与量纲。`lag`、`delay` 和 `theiler` 以帧计，`dt` 是单帧时长。按睡眠状态分析时，对 `src.operations.state_slices` 给出的每个片段分别计算。
+
+## 组合示例
+
+```python
+import numpy as np
+from src.metrics import kaplan_glass, prediction_errors, spectral_entropy, surrogate_test, wayland
+
+phase = 2 * np.pi * np.arange(512) / 32
+x = np.column_stack((np.cos(phase), np.sin(phase)))
+x += np.random.default_rng(7).normal(0, 0.05, x.shape)
+forecast = prediction_errors(x[:384], x[384:], lag=4)
+direction = kaplan_glass(x, bins=5)
+information = spectral_entropy(x)
+control = surrogate_test(x, lambda y: wayland(y, lag=4, theiler=10),
+                         alternative="less", n_surrogates=19, seed=7)
+```
+
+`forecast["skill"]` 大于零表示类比预测优于“保持当前值”。`information` 衡量功率分散在多少频率上，常量和能量集中在单个傅里叶频点的周期信号均接近零。两项可分别用于候选排序和筛选。对独立测试块做预测时，PCA、标准化等需要拟合的操作也应只在训练块估计参数。
+
+## 指标接口
+
+| 笔记项目 | 函数与读数 |
+|---|---|
+| 1 方向一致性 | `kaplan_glass(x, bins=8)` 对完整穿越格子的单位方向取平均，再按访问次数加权。只统计至少被访问两次的格子，分数越高表示方向越一致。[Kaplan–Glass](https://dtkaplan.github.io/www/coarse-grained_1993.pdf) |
+| 2 平移误差 | `wayland(x, lag=2)` 返回各中心的相对位移离散度中位数，越小表示相邻状态的位移越接近。平均位移为零且有分散时误差为无穷大。[Wayland 等](https://doi.org/10.1103/PhysRevLett.70.580) |
+| 3 连续性 | `pecora_continuity(x, epsilon=0.2, delta=0.3)` 固定未来状态的半径，将当前邻域缩至所有邻点的未来都在球内。返回二项基准校正后的平均置信统计量，范围为 0 到 1。`delta` 是可选的输入半径上限。[Pecora 等](https://doi.org/10.1103/PhysRevE.52.3420) |
+| 4 样本外预测 | `prediction_errors(train, test, lag=2)` 返回近邻 RMSE、持续性基线 RMSE 和相对技能 `1 − MSE/MSE_persistence`。只传一个片段时，前 70% 训练，后 30% 测试。 |
+| 5 延迟嵌入 | `delay_embed(x, dimension=3, delay=2)` 将当前和过去的状态并排。`false_nearest_neighbors(x, dimension=3)` 返回再加一层延迟后被判为假近邻的比例。 |
+| 6 替代检验 | `surrogate(x, method="ft")` 采用多通道共享随机相位，保留各通道频谱和通道间交叉谱。`"aaft"`、`"iaaft"` 精确保留各通道取值分布，频谱为近似匹配。`surrogate_test` 对任一标量统计量给出有方向的秩检验和所有对照值，相对浮点舍入误差内的结果计为并列。[Schreiber 与 Schmitz](https://www3.fi.mdp.edu.ar/fc3/SisDin2009/books/tisean/docs/surropaper/Surrogates.html) |
+| 7 轨迹分离 | `divergence_curve(x, max_lag=20)` 返回逐帧平均对数距离。`lyapunov_exponent(x, fit=(2, 8), dt=...)` 在指定闭区间拟合斜率。`finite_size_lyapunov(x, (low, high), max_lag=...)` 跟踪初距在该范围内的点对，报告首次达到起始距离指定倍数的指数、点对数和越界数。观察期内仍有点对未越界时指数为 `NaN`。[Rosenstein 等](https://doi.org/10.1016/0167-2789%2893%2990009-P) |
+| 8 关联维数 | `correlation_sum(x, radii)` 返回有效点对中距离小于等于各半径的比例。`correlation_dimension(x, radii)` 只在给定半径范围拟合双对数斜率，可用不同的延迟维数重复计算。 |
+| 9 信息量 | `state_entropy(x, bins=8)` 给出联合网格占用熵（bit）。`conditional_entropy(x, history=2, delay=1, dt=...)` 给出匹配窗口上的条件熵率。`spectral_entropy(x)` 给出各通道总功率谱的归一化熵。 |
+| 10 递归分析 | `recurrence_stats(x, epsilon=0.2)` 返回递归率 `rate` 和属于足够长对角线的递归点比例 `determinism`。逐条对角线计算，耗时随片段长度平方增长。 |
+| 11 Markov 一致性 | `markov_error(x, bins=6, lag=2)` 使用同一批三元组估计前后两步转移，返回合成转移与直接两步转移的加权总变差，越小表示越一致。 |
+| 12 增量与路径粗糙度 | `structure_function(x, [1, 2, 4])` 返回各延迟的平均平方位移。`quadratic_variation(x, lag=2)` 返回非重叠增量的外积之和。 |
+| 13–14 局部条件矩 | `conditional_moments(train, points, lag=2, dt=...)` 按查询点返回漂移、中心化协方差率和逐分量的原始四阶系数。四阶量为 `E[Δx⁴]/(24h)`，宜比较多个 `h = lag × dt`。单个有限延迟上的正值也可见于连续扩散。[Siegert 等](https://arxiv.org/abs/cond-mat/9803250) |
+| 15 创新残差 | `innovation_residuals(train, test, lag=2)` 用训练块的局部协方差白化测试块的非重叠增量。`residual_correlations(r, lag=1)` 分别返回残差和平方残差的逐变量滞后相关。 |
+
+近邻检验在同一轨迹内排除 `|i−j| ≤ theiler` 的参考点与邻点组合。`max_points=None` 使用全部合格参考点，设置上限时按固定种子抽取参考点，近邻库仍使用全部合格帧。网格的 `bins` 是每个变量在自身取值范围内的等宽箱数。若大多数历史符号只出现一次，经验条件熵会偏低。邻域、网格和尺度区间可作为函数参数扫描。数据不足以定义分数时会返回 `NaN`，例如没有重复穿越的 Kaplan–Glass 或持续性误差为零的相对技能。非法参数和无法构造的时间窗口会抛出 `ValueError`。
