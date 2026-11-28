@@ -69,7 +69,7 @@ class DataProcessorEvolver:
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
         score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
-        logger.info("请求下一轮候选，累计有效方案 %d 个，当前最高分 %s", len(self.history), score)
+        logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}")
 
         catalog = {}
         for name, operation in self.operations.items():

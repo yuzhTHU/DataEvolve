@@ -119,7 +119,7 @@ def main(args):
     run_dir.mkdir(parents=True)
     logging.basicConfig(level=logging.INFO, force=True, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.FileHandler(run_dir / "run.log", encoding="utf-8"), logging.StreamHandler()])
-    logging.info("结果目录 %s", run_dir)
+    logging.info(f"结果目录 {run_dir}")
     config = dict(vars(args))
     search = None
     status = "completed"
@@ -129,8 +129,9 @@ def main(args):
         operations = {name: DEFAULT_OPERATIONS[name] for name in args.operations}
         start, config["start_steps"] = load_start(args.start, args.start_callable, operations)
         write_json(run_dir / "config.json", config)
-        logging.info("使用原始帧 [%d, %d)，输入 %d 帧 × %d 节点",
-                     *config["input"]["frames"], *data.shape)
+        start_frame, stop_frame = config["input"]["frames"]
+        frame_count, node_count = data.shape
+        logging.info(f"使用原始帧 [{start_frame}, {stop_frame})，输入 {frame_count} 帧 × {node_count} 节点")
         client_class = load_api(args.api)
         api = None
         if args.rounds > 0 or args.evaluator == "LLMEvaluator":
@@ -162,8 +163,8 @@ def main(args):
         write_json(run_dir / "result.json", {"status": status, "best": best, "history": history, "failures": failures})
         if best is not None:
             write_json(run_dir / "best.json", best["steps"])
-            logging.info("最佳得分 %.8g，第 %d 轮，步骤 %s", best["score"], best["round"], best["steps"])
-        logging.info("状态 %s，有效方案 %d 个，未评分记录 %d 条", status, len(history), len(failures))
+            logging.info(f"最佳得分 {best['score']:.8g}，第 {best['round']} 轮，步骤 {best['steps']}")
+        logging.info(f"状态 {status}，有效方案 {len(history)} 个，未评分记录 {len(failures)} 条")
     if winner is not None and status != "interrupted":
         try:
             logging.info("正在重放最佳方案，计算 best_metrics.json")
@@ -171,10 +172,11 @@ def main(args):
             report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames, variables=args.diagnostic_variables)
             write_json(run_dir / "best_metrics.json", report)
             for scope, label in (("full", "完整输出"), ("window", "诊断窗口")):
-                logging.info("最佳方案指标（%s，%s）", label, report[f"{scope}_shape"])
+                shape = report[f"{scope}_shape"]
+                logging.info(f"最佳方案指标（{label}，{shape}）")
                 for name, value in report[scope].items():
                     reading = reprlib.repr(value) if value is not None else report["errors"].get(name, "未定义")
-                    logging.info("  %s = %s", name, reading)
+                    logging.info(f"  {name} = {reading}")
         except KeyboardInterrupt:
             logging.warning("指标报告已中断，搜索结果已保存")
             return 130
