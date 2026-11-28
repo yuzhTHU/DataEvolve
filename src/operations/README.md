@@ -35,3 +35,9 @@ rem = [smooth(pcs[s], sigma=2) for s in state_slices(states, "REM")]
 | 因果窄带 | `causal_narrowband(x, period=32, half_life=16, stages=2)` 逐节点串联复数滤波级，周期和半衰期均以帧计。输出为 `(T, 2*N)`，先排实部，再排虚部。每个连续片段单独初始化。 |
 
 搜索时可串联 `node_mean` 与 `causal_narrowband`。用 `--evaluator WeightedEvaluator --weights '{"increment_r2":1}'` 按当前状态对下一帧增量的解释率排名。评分针对处理后输出的全部坐标。小规模搜索可指定 `--nodes 16 --frames 2048`，使用全记录时指定 `--nodes all --frames all`。
+
+## 新增搜索操作
+
+在 `src/operations` 的公开模块或子包中定义函数即可。例如，`def scale(data, *, factor=1)` 的函数体可以是 `return data * factor`。第一个位置参数接收活动矩阵，其余必需参数通过 JSON 步骤按名称传入，返回值应为可继续处理的活动矩阵。下次启动搜索时，`scale` 会自动进入 `OPERATIONS`、命令行选项和模型的操作目录。函数的签名和文档字符串会传给模型。
+
+辅助函数可用下划线开头，或用 `from src.operations import operation_helper` 导入的 `@operation_helper` 标记。搜索默认使用所有发现的变换，也可用 `--operations sample_nodes smooth` 限定可选操作。

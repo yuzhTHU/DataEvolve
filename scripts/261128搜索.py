@@ -47,8 +47,8 @@ def get_parser():
     parser.add_argument("--top-k", type=int, default=3, help="反馈给模型的高分方案数")
     parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件，默认为原样输入')
     parser.add_argument("--start-callable", metavar="MODULE:FUNCTION", help="用指定 Python 函数作为起点，或重放 JSON 中的起点函数")
-    parser.add_argument("--operations", nargs="+", choices=sorted(OPERATIONS),
-                        default=["pca", "sample_nodes", "activity_group_mean", "node_mean", "smooth", "causal_narrowband", "detrend", "zscore"],
+    operation_names = sorted(OPERATIONS)
+    parser.add_argument("--operations", nargs="+", choices=operation_names, default=operation_names,
                         metavar="OP", help="允许模型组合的操作")
     parser.add_argument("--evaluator", choices=["KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
                         default="KaplanGlassEvaluator", help="评分器")

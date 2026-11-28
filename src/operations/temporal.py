@@ -4,6 +4,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import lfilter
 
+from ._discovery import operation_helper
 from .utils import activity_matrix
 
 
@@ -142,6 +143,7 @@ def detrend(data, *, time=None, tau=None):
     return x - design @ coefficients
 
 
+@operation_helper
 def state_slices(states, state):
     """Return a frame slice for each contiguous run of the requested state.
 

@@ -4,6 +4,7 @@ import numpy as np
 from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import PCA
 
+from ._discovery import operation_helper
 from .utils import activity_matrix
 from .temporal import zscore
 
@@ -37,6 +38,7 @@ def pca(data, n_components, *, seed=0):
     return model.fit_transform(activity_matrix(data))
 
 
+@operation_helper
 def sample_node_indices(n_nodes, count, *, seed=0):
     """Return sorted indices of nodes sampled uniformly without replacement.
 
@@ -67,6 +69,7 @@ def sample_nodes(data, count, *, seed=0):
     return data[:, sample_node_indices(data.shape[1], count, seed=seed)]
 
 
+@operation_helper
 def spatial_bins(xy, bins):
     """Bin node coordinates on an equal-width 2D grid and return one cell ID per node.
 
@@ -92,6 +95,7 @@ def spatial_bins(xy, bins):
     return np.ravel_multi_index(indices, counts)
 
 
+@operation_helper
 def activity_groups(data, n_groups, *, seed=0):
     """Cluster nodes by their z-scored time series and return one label per node.
 
