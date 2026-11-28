@@ -1,0 +1,55 @@
+""" 上海 AI Lab 提供的 Intern API Key, 详情参见 https://discovery.intern-ai.org.cn """
+
+import os
+from pathlib import Path
+from openai import OpenAI
+from dotenv import dotenv_values
+
+from .base_api import BaseAPI
+
+
+class InternAPI(BaseAPI):
+    """Text chat client for the Intern Discovery API."""
+
+    def __init__(
+        self,
+        model: str = "intern-s2",
+        *,
+        api_key: str | None = None,
+        base_url: str = "https://discovery-api.intern-ai.org.cn/v1",
+        timeout: float = 120.0,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+    ):
+        if api_key is None:
+            env_file = Path(__file__).resolve().parents[2] / ".env"
+            api_key = os.getenv("INTERN_API_KEY") or dotenv_values(env_file).get("INTERN_API_KEY")
+        if not api_key or not api_key.strip():
+            raise ValueError("Set INTERN_API_KEY in the environment or project .env, or pass api_key.")
+
+        self.model = model
+        self.base_url = base_url
+        self.api_key = api_key.strip()
+        self.client = OpenAI(api_key=self.api_key, base_url=base_url, timeout=timeout)
+        self._options = {}
+        if temperature is not None:
+            self._options["temperature"] = temperature
+        if max_tokens is not None:
+            self._options["max_tokens"] = max_tokens
+
+        suffix = self.api_key[-3:] if len(self.api_key) > 3 else ""
+        print(f"InternAPI({model}) key ***{suffix}")
+
+    def ask(self, messages: list[dict[str, str]]) -> str:
+        if not messages:
+            raise ValueError("messages must contain at least one chat message")
+        reply = self.client.chat.completions.create(
+            model=self.model, messages=messages, **self._options
+        )
+        if not reply.choices:
+            raise RuntimeError("InternAPI returned no completion choices")
+        choice = reply.choices[0]
+        text = choice.message.content if choice.message else None
+        if not isinstance(text, str) or not text.strip():
+            raise RuntimeError(f"InternAPI returned no assistant text (finish_reason={choice.finish_reason})")
+        return text
