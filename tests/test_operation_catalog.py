@@ -7,8 +7,8 @@ import unittest
 import numpy as np
 
 from src.evaluator import WeightedEvaluator
-from src.operations import node_mean
-from src.search import DEFAULT_OPERATIONS, DataProcessorEvolver
+from src.operations import OPERATIONS, node_mean
+from src.search import DataProcessorEvolver
 
 
 class OperationCatalogTest(unittest.TestCase):
@@ -18,12 +18,12 @@ class OperationCatalogTest(unittest.TestCase):
 
         data = np.ones((3, 2))
         evaluator = WeightedEvaluator(data, {"mean": np.mean})
-        operations = {**DEFAULT_OPERATIONS, "start": identity}
+        operations = {**OPERATIONS, "start": identity}
         evolver = DataProcessorEvolver(data, None, evaluator, operations=operations)
         messages = evolver.get_prompt([], start=node_mean)
         catalog = json.loads(messages[-1]["content"])["operations"]
 
-        for name, operation in DEFAULT_OPERATIONS.items():
+        for name, operation in OPERATIONS.items():
             with self.subTest(operation=name):
                 doc = inspect.getdoc(operation)
                 self.assertEqual(catalog[name], f"{name}{inspect.signature(operation)}\n{doc}")

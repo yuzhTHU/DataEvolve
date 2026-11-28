@@ -5,7 +5,7 @@ import inspect
 import numpy as np
 from functools import partial
 
-from ..operations import OPERATIONS as DEFAULT_OPERATIONS
+from ..operations import OPERATIONS
 
 
 def start_name(operations):
@@ -36,7 +36,7 @@ def _apply(transforms, start, data):
 
 def build_processor(steps, operations=None, *, start=None) -> callable:
     """Compose JSON steps. [] is the identity. Supply the same start callable to replay its step."""
-    operations = DEFAULT_OPERATIONS if operations is None else operations
+    operations = OPERATIONS if operations is None else operations
     if not isinstance(steps, list):
         raise ValueError("a candidate must be a list of steps")
 
@@ -54,7 +54,7 @@ def build_processor(steps, operations=None, *, start=None) -> callable:
             continue
         if name in operations:
             pass
-        elif name in DEFAULT_OPERATIONS:
+        elif name in OPERATIONS:
             raise ValueError(f"operation {name!r} is not allowed")
         else:
             raise ValueError(f"unknown operation: {name!r}")

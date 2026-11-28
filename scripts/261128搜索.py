@@ -17,8 +17,8 @@ sys.path.insert(0, str(ROOT))
 from src.api import load_api
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
 from src.metrics.report import metric_report, scoring_metrics
-from src.operations import sample_node_indices
-from src.search import DEFAULT_OPERATIONS, DataProcessorEvolver, build_processor
+from src.operations import OPERATIONS, sample_node_indices
+from src.search import DataProcessorEvolver, build_processor
 from src.search.pipeline import start_name
 from src.utils import write_json
 
@@ -47,7 +47,7 @@ def get_parser():
     parser.add_argument("--top-k", type=int, default=3, help="反馈给模型的高分方案数")
     parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件，默认为原样输入')
     parser.add_argument("--start-callable", metavar="MODULE:FUNCTION", help="用指定 Python 函数作为起点，或重放 JSON 中的起点函数")
-    parser.add_argument("--operations", nargs="+", choices=sorted(DEFAULT_OPERATIONS),
+    parser.add_argument("--operations", nargs="+", choices=sorted(OPERATIONS),
                         default=["pca", "sample_nodes", "activity_group_mean", "node_mean", "smooth", "causal_narrowband", "detrend", "zscore"],
                         metavar="OP", help="允许模型组合的操作")
     parser.add_argument("--evaluator", choices=["KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
@@ -126,7 +126,7 @@ def main(args):
     try:
         write_json(run_dir / "config.json", config)
         data, config["input"] = load_segment(args)
-        operations = {name: DEFAULT_OPERATIONS[name] for name in args.operations}
+        operations = {name: OPERATIONS[name] for name in args.operations}
         start, config["start_steps"] = load_start(args.start, args.start_callable, operations)
         write_json(run_dir / "config.json", config)
         start_frame, stop_frame = config["input"]["frames"]

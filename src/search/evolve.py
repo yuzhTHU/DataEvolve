@@ -13,7 +13,8 @@ from ..api import BaseAPI
 from ..evaluator import BaseEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
-from .pipeline import DEFAULT_OPERATIONS, build_processor, start_name
+from ..operations import OPERATIONS
+from .pipeline import build_processor, start_name
 
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ class DataProcessorEvolver:
         self.data = evaluator.data
         self.api = api
         self.evaluator = evaluator
-        self.operations = dict(DEFAULT_OPERATIONS if operations is None else operations)
+        self.operations = dict(OPERATIONS if operations is None else operations)
         self.history: list[Solution] = []
         self.failures: list[dict] = []
 
