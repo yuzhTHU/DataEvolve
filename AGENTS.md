@@ -5,10 +5,11 @@
 3. `notes/YYMMDD*.md` 用于记录想法、尝试、关键实验结果
 4. `papers/*.pdf` 用于存储相关文献以供查阅
 5. `src/` 用于存储代码
-6. `venv/` 用于 Python 环境
-7. `analysis/YYMMDD*.ipynb` 用于管理分析实验结果的 Notebook；Notebook 绘制的图片保存到 `results/analysis/{ipynb-name}/*.{svg,png,pdf}` 中。绘图约定详见下文
-8. `scripts/YYMMDD*.py` 用于存储实验脚本；启动参数、实验结果、运行日志等信息保存到 `results/scripts/{py-name}/{运行标识，如 YYMMDD-HHMMSS-ExpName}/` 目录中
-9. 每个 `scripts/YYMMDD*.py` 搭配一个 `scripts/YYMMDD*.sh`，允许用户通过调用 `scripts/YYMMDD*.sh` 以启动 `scripts/YYMMDD*.py`。`scripts/YYMMDD*.sh` 的内容应当尽量简洁，例如，可以只包含一个 `python scripts/YYMMDD*.py --key1 args1 --key2 args2` 指令。
+6. `tests/` 用于存储单元测试和集成测试
+7. `venv/` 用于 Python 环境
+8. `analysis/YYMMDD*.ipynb` 用于管理分析实验结果的 Notebook；Notebook 绘制的图片保存到 `results/analysis/{ipynb-name}/*.{svg,png,pdf}` 中。绘图约定详见下文
+9. `scripts/YYMMDD*.py` 用于存储实验脚本；启动参数、实验结果、运行日志等信息保存到 `results/scripts/{py-name}/{运行标识，如 YYMMDD-HHMMSS-ExpName}/` 目录中
+10. 每个 `scripts/YYMMDD*.py` 搭配一个 `scripts/YYMMDD*.sh`，允许用户通过调用 `scripts/YYMMDD*.sh` 以启动 `scripts/YYMMDD*.py`。`scripts/YYMMDD*.sh` 的内容应当尽量简洁，例如，可以只包含一个 `python scripts/YYMMDD*.py --key1 args1 --key2 args2` 指令。
 
 
 # 绘图约定
@@ -30,3 +31,4 @@
 
 1. 修改的内容提交为 git commit 并推送到远程。只要不影响 main 分支，可以频繁地向远程推送；影响 main 分支的操作则只能由用户手动完成。
 2. 这是一个实验项目，重点放在学术探索而非工程开发。不需要关注前向兼容、历史兼容等问题。相比于兼容性和鲁棒性，应更重视代码的清晰性和可读性。
+3. 允许在开发时同步设计单元测试，但在更新功能时不需要保持对单元测试的兼容，允许破坏、删除、重写现有的单元测试以适应新的功能。

@@ -41,3 +41,9 @@ control = surrogate_test(x, lambda y: wayland(y, lag=4, theiler=10),
 | 15 创新残差 | `innovation_residuals(train, test, lag=2)` 用训练块的局部协方差白化测试块的非重叠增量。`residual_correlations(r, lag=1)` 分别返回残差和平方残差的逐变量滞后相关。 |
 
 近邻检验在同一轨迹内排除 `|i−j| ≤ theiler` 的参考点与邻点组合。`max_points=None` 使用全部合格参考点，设置上限时按固定种子抽取参考点，近邻库仍使用全部合格帧。网格的 `bins` 是每个变量在自身取值范围内的等宽箱数。若大多数历史符号只出现一次，经验条件熵会偏低。邻域、网格和尺度区间可作为函数参数扫描。数据不足以定义分数时会返回 `NaN`，例如没有重复穿越的 Kaplan–Glass 或持续性误差为零的相对技能。非法参数和无法构造的时间窗口会抛出 `ValueError`。
+
+## 搜索结束后的指标报告
+
+搜索脚本重放最佳方案一次。运行目录的 `best_metrics.json` 中，`full` 包含完整输出上的四个原始指标值，`window` 包含其余诊断的标量、曲线和矩阵。窗口从首帧、首列开始，默认最多取 2048 帧和 16 个输出变量。`--diagnostic-frames` 和 `--diagnostic-variables` 均支持 `all`。`full_shape`、`window_shape` 记录实际形状。
+
+半径按窗口内各变量的方差之和的平方根缩放。预测与残差按时间顺序以 70% / 30% 划分，条件矩在测试块首帧估计。替代检验使用 Wayland 统计量的左尾 FT 检验。`parameters` 记录实际参数，时间单位为帧。未定义的数值记为 `null`，单项计算异常的原因见 `errors`。

@@ -3,9 +3,9 @@
 import argparse
 import json
 import logging
+import reprlib
 import sys
 from datetime import datetime
-from functools import partial
 from importlib import import_module
 from pathlib import Path
 
@@ -16,10 +16,11 @@ sys.path.insert(0, str(ROOT))
 
 from src.api import load_api
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
-from src.metrics import increment_r2, kaplan_glass, spectral_entropy, wayland
+from src.metrics.report import metric_report, scoring_metrics
 from src.operations import sample_node_indices
 from src.search import DEFAULT_OPERATIONS, DataProcessorEvolver, build_processor
 from src.search.pipeline import start_name
+from src.utils import write_json
 
 
 def count_or_all(value):
@@ -35,8 +36,8 @@ def get_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("--data-dir", "--data_dir", type=Path, default=ROOT / "data/processed", help="含 data.npy 的目录")
     parser.add_argument("--start-frame", type=int, default=0, help="首帧的零基索引")
-    parser.add_argument("--frames", type=count_or_all, default=2048, help="最多取多少连续帧，all 表示取至末尾")
-    parser.add_argument("--nodes", type=count_or_all, default=16, help="最多抽取多少节点，all 表示全部")
+    parser.add_argument("--frames", type=count_or_all, default='all', help="最多取多少连续帧，all 表示取至末尾")
+    parser.add_argument("--nodes", type=count_or_all, default='all', help="最多抽取多少节点，all 表示全部")
     parser.add_argument("--seed", type=int, default=0, help="输入节点抽样的随机种子")
     parser.add_argument("--api", default="InternAPI", help="已注册的 API 类名")
     parser.add_argument("--model", default="intern-s2", help="候选生成模型")
@@ -53,6 +54,8 @@ def get_parser():
                         default="KaplanGlassEvaluator", help="评分器")
     parser.add_argument("--bins", type=int, default=4, help="Kaplan–Glass 每个维度的分箱数")
     parser.add_argument("--weights", type=json.loads, help='WeightedEvaluator 的权重，如 {"kaplan_glass":1,"spectral_entropy":0.2}，也可使用 wayland 或 increment_r2')
+    parser.add_argument("--diagnostic-frames", type=count_or_all, default=2048, help="补充指标取输出的前多少帧，all 表示全部")
+    parser.add_argument("--diagnostic-variables", type=count_or_all, default=16, help="补充指标取输出的前多少列，all 表示全部")
     parser.add_argument("--review-weight", type=float, help="LLMEvaluator 的模型评分权重，默认为 0（只记录评语）")
     parser.add_argument("--output-root", type=Path, default=ROOT / "results/scripts" / Path(__file__).stem,
                         help="每次运行在此目录下新建独立子目录")
@@ -81,8 +84,7 @@ def make_evaluator(args, data, api):
     if args.review_weight is not None and args.evaluator != "LLMEvaluator":
         raise ValueError("--review-weight 需要与 --evaluator LLMEvaluator 一起使用")
     if args.evaluator == "WeightedEvaluator":
-        metrics = {"increment_r2": increment_r2, "kaplan_glass": partial(kaplan_glass, bins=args.bins),
-                   "spectral_entropy": spectral_entropy, "wayland": wayland}
+        metrics = scoring_metrics(args.bins)
         weights = {"kaplan_glass": 1.0} if args.weights is None else args.weights
         if not isinstance(weights, dict) or not weights or weights.keys() - metrics.keys():
             raise ValueError(f"--weights 应包含以下指标及其权重：{', '.join(metrics)}")
@@ -112,18 +114,6 @@ def load_start(spec, callable_path, operations):
     return start, steps
 
 
-class ExperimentSearch(DataProcessorEvolver):
-    def get_prompt(self, topk_solutions, *args, **kwargs):
-        score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
-        logging.info("请求下一轮候选，累计有效方案 %d 个，当前最高分 %s", len(self.history), score)
-        return super().get_prompt(topk_solutions, *args, **kwargs)
-
-
-def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False, default=str) + "\n",
-                    encoding="utf-8")
-
-
 def main(args):
     run_dir = args.output_root.resolve() / datetime.now().strftime("%y%m%d-%H%M%S-%f-search")
     run_dir.mkdir(parents=True)
@@ -146,7 +136,7 @@ def main(args):
         if args.rounds > 0 or args.evaluator == "LLMEvaluator":
             api = client_class(model=args.model, thinking_mode=args.thinking_mode)
         evaluator = make_evaluator(args, data, api)
-        search = ExperimentSearch(data, api, evaluator, operations=operations)
+        search = DataProcessorEvolver(data, api, evaluator, operations=operations)
         search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round, top_k=args.top_k)
     except KeyboardInterrupt:
         status = "interrupted"
@@ -156,6 +146,7 @@ def main(args):
         logging.exception("搜索失败")
     finally:
         history = []
+        winner = best = None
         if search is not None:
             marker = [{"op": start_name(search.operations)}]
             for trial in search.history:
@@ -163,14 +154,33 @@ def main(args):
                 # Expand a replayed callable prefix so best.json can be used again with the original function.
                 if args.start_callable and config["start_steps"] is not None and steps[:1] == marker:
                     steps = config["start_steps"] + steps[1:]
-                history.append({"round": trial.round, "steps": steps, "score": trial.score, "details": trial.details})
-        best = max(history, key=lambda s: s["score"], default=None)
+                record = {"round": trial.round, "steps": steps, "score": trial.score, "details": trial.details}
+                history.append(record)
+                if winner is None or trial.score > winner.score:
+                    winner, best = trial, record
         failures = search.failures if search is not None else []
         write_json(run_dir / "result.json", {"status": status, "best": best, "history": history, "failures": failures})
         if best is not None:
             write_json(run_dir / "best.json", best["steps"])
             logging.info("最佳得分 %.8g，第 %d 轮，步骤 %s", best["score"], best["round"], best["steps"])
         logging.info("状态 %s，有效方案 %d 个，未评分记录 %d 条", status, len(history), len(failures))
+    if winner is not None and status != "interrupted":
+        try:
+            logging.info("正在重放最佳方案，计算 best_metrics.json")
+            output = search.evaluator.process(winner.processor)
+            report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames, variables=args.diagnostic_variables)
+            write_json(run_dir / "best_metrics.json", report)
+            for scope, label in (("full", "完整输出"), ("window", "诊断窗口")):
+                logging.info("最佳方案指标（%s，%s）", label, report[f"{scope}_shape"])
+                for name, value in report[scope].items():
+                    reading = reprlib.repr(value) if value is not None else report["errors"].get(name, "未定义")
+                    logging.info("  %s = %s", name, reading)
+        except KeyboardInterrupt:
+            logging.warning("指标报告已中断，搜索结果已保存")
+            return 130
+        except Exception:
+            logging.exception("最佳方案的指标报告生成失败，搜索结果已保存")
+            return 1
     return {"completed": 0, "interrupted": 130, "failed": 1}[status]
 
 

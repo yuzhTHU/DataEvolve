@@ -1,6 +1,7 @@
 """Search for preprocessing pipelines with model proposals and evaluator feedback."""
 
 import json
+import logging
 import math
 import inspect
 import numpy as np
@@ -13,6 +14,9 @@ from ..evaluator import BaseEvaluator
 from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
 from .pipeline import DEFAULT_OPERATIONS, build_processor, describe_start, start_name
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -64,6 +68,9 @@ class DataProcessorEvolver:
 
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
+        score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
+        logger.info("请求下一轮候选，累计有效方案 %d 个，当前最高分 %s", len(self.history), score)
+
         catalog = {}
         for name, operation in self.operations.items():
             summary = (inspect.getdoc(operation) or "").partition("\n")[0]
