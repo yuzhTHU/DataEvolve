@@ -6,8 +6,9 @@ from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import PCA
 
 from ..utils.cuda import try_cuda
-from ._accelerated import variance_pca
-from ._clustering import greedy_centers, standardized_traces
+from ._accelerated import randomized_pca, variance_pca
+from ._clustering import greedy_centers
+from ._clustering_gpu import minibatch_labels
 from ._discovery import operation_helper
 from .utils import activity_matrix, metadata_columns, recording_operation
 from .temporal import zscore
@@ -46,6 +47,11 @@ def pca(data, n_components, *, seed=0):
     if (isinstance(n_components, (float, np.floating)) and 0 < n_components < 1
             and x.size >= 8_000_000 and 1 < len(x) <= x.shape[1] and x.dtype in (np.float32, np.float64)):
         scores = try_cuda(variance_pca, x, n_components)
+    if (isinstance(n_components, (int, np.integer)) and 1 <= n_components <= 1024
+            and n_components < 0.8 * min(x.shape) and x.size >= 64_000_000
+            and x.dtype in (np.float32, np.float64)
+            and (x.shape[1] > 1000 or len(x) < 10 * x.shape[1])):
+        scores = try_cuda(randomized_pca, x, n_components, seed)
     if scores is None:
         scores = PCA(n_components=n_components, random_state=seed).fit_transform(x)
     nodes = pd.DataFrame(index=pd.RangeIndex(1, scores.shape[1] + 1, name="component"))
@@ -159,12 +165,12 @@ def activity_groups(data, n_groups, *, seed=0):
     x = activity_matrix(data)
     if len(x) < 2 or not 1 <= n_groups <= x.shape[1]:
         raise ValueError("need at least two frames and 1 <= n_groups <= number of nodes")
-    traces = try_cuda(standardized_traces, x) if x.size >= 8_000_000 and x.dtype in (np.float32, np.float64) else None
-    if traces is None:
-        traces = zscore(x).T
+    if x.size >= 8_000_000 and x.dtype in (np.float32, np.float64):
+        labels = try_cuda(minibatch_labels, x, n_groups, seed)
+        if labels is not None:
+            return labels
     init = greedy_centers if n_groups >= 128 and len(x) >= 1024 and x.size >= 8_000_000 else "k-means++"
-    model = MiniBatchKMeans(n_clusters=n_groups, init=init, n_init=3, random_state=seed)
-    return model.fit_predict(traces)
+    return MiniBatchKMeans(n_clusters=n_groups, init=init, n_init=3, random_state=seed).fit_predict(zscore(x).T)
 
 
 @recording_operation

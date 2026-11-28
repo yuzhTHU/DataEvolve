@@ -39,6 +39,8 @@ lengths = [s.stop - s.start for s in rem.segments]
 
 `build_processor(steps, operation_timeout=60)` 给每一步独立计时，包括计算和返回输出；超时会终止该步的 Linux 工作进程并抛出 `OperationTimeout`。单独运行带时限的操作可用 `from src.operations import run_operation`，例如 `run_operation(smooth, recording, sigma=2, timeout=10)`。
 
+大矩阵在 CuPy 和 CUDA 可用时会加速活动聚类、PCA、平滑、标准化、去趋势、插值和因果窄带滤波。活动聚类沿用小批量训练、低计数中心重分配和早停规则。接近并列的距离按 scikit-learn 的规则重算。设备不可用或显存不足时使用 CPU。
+
 ## 新增搜索操作
 
 在 `src/operations` 的公开模块或子包中定义函数。第一个位置参数接收记录，其余参数由 JSON 步骤按名称传入。逐帧运算可以沿用原有元数据，需要相邻帧的运算使用 `data.map_segments`。例如下面的缩放也支持直接传入数组。

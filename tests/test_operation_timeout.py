@@ -13,6 +13,7 @@ import numpy as np
 from src.core import BrainNeuronData
 from src.evaluator import WeightedEvaluator
 from src.operations import OperationTimeout, run_operation, smooth
+from src.operations._timeout import allocate_output
 from src.search import DataProcessorEvolver, build_processor
 
 
@@ -59,6 +60,18 @@ class OperationDeadlineTests(unittest.TestCase):
         self.assertTrue(y.node_info.equals(recording.node_info))
         self.assertEqual((y.breaks, y.sampling_rate), ((432,), 4))
         np.testing.assert_allclose(run_operation(smooth, x[:10], sigma=0.5), smooth(x[:10], 0.5))
+
+    def test_direct_output_and_strided_view_survive_worker(self):
+        x = np.arange(400_000, dtype=np.float64).reshape(1000, 400)
+
+        def transform(x, *, stride):
+            result = allocate_output(x.shape, x.dtype)
+            result[:] = x + 1
+            return np.asarray(result)[:, ::stride]
+
+        for stride in (1, 2):
+            result = run_operation(transform, x, stride=stride, timeout=10)
+            np.testing.assert_array_equal(result, x[:, ::stride] + 1)
 
     def test_evolve_skips_timed_out_operation_and_feeds_back_its_name(self):
         api = Mock()

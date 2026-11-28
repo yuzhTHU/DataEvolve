@@ -7,6 +7,10 @@ from scipy.signal import lfilter
 
 from ..utils.cuda import try_cuda
 from ._accelerated import gaussian
+from ._temporal_gpu import causal_filter
+from ._temporal_gpu import detrend as gpu_detrend
+from ._temporal_gpu import interpolate as gpu_interpolate
+from ._temporal_gpu import zscore as gpu_zscore
 from .utils import activity_matrix, metadata_columns, recording_operation
 
 
@@ -33,7 +37,7 @@ def smooth(data, sigma):
 
     def filter_segment(segment):
         x = activity_matrix(data.data[segment])
-        if x.size >= 8_000_000 and x.dtype in (np.float32, np.float64):
+        if _large_float_matrix(x):
             result = try_cuda(gaussian, x, sigma)
             if result is not None:
                 return result
@@ -79,6 +83,10 @@ def _filter_run(values, period, half_life, stages):
     pole = np.exp(exponent)
     gain = -np.expm1(decay)
     dc_gain = gain / -np.expm1(exponent)
+    if _large_float_matrix(x):
+        output = try_cuda(causal_filter, x, gain, pole, dc_gain**stages, stages)
+        if output is not None:
+            return output
     n = x.shape[1]
     out = np.empty((len(x), 2*n), dtype=np.float64)
     for first in range(0, n, 64):
@@ -127,10 +135,17 @@ def interpolate(data, time, new_time):
         stop = target.searchsorted(t[s.stop - 1], side="right")
         grid = target[first:stop]
         if len(grid):
-            parts.append(np.column_stack([np.interp(grid, t[s], trace) for trace in data.data[s].T]))
+            x = activity_matrix(data.data[s])
+            values = try_cuda(gpu_interpolate, x, t[s], grid) if _large_float_matrix(x) else None
+            if values is None:
+                values = np.column_stack([np.interp(grid, t[s], trace) for trace in data.data[s].T])
+            parts.append(values)
             grids.append(grid)
     times = np.concatenate(grids) if grids else target[:0]
-    values = np.concatenate(parts) if parts else np.empty((0, data.node_num))
+    if not parts:
+        values = np.empty((0, data.node_num))
+    else:
+        values = parts[0] if len(parts) == 1 else np.concatenate(parts)
     frames = data.time_info.iloc[t.searchsorted(times, side="right") - 1].copy()
     frames.index = pd.Index(times, name=time if isinstance(time, str) else data.time_info.index.name)
     if isinstance(time, str):
@@ -163,8 +178,20 @@ def zscore(data):
     return data.map_segments(lambda s: _zscore_run(data.data[s]))
 
 
+def _large_float_matrix(x):
+    return x.size >= 8_000_000 and x.dtype in (np.float32, np.float64)
+
+
 def _zscore_run(values):
     x = activity_matrix(values)
+    if _large_float_matrix(x):
+        result = try_cuda(gpu_zscore, x)
+        if result is not None:
+            return result
+    return _zscore_cpu(x)
+
+
+def _zscore_cpu(x):
     centered = x - x[0]  # Constant traces then center exactly, even in float32.
     centered -= centered.mean(axis=0, dtype=np.float64)
     rms = np.sqrt(np.einsum("tn,tn->n", centered, centered, dtype=np.float64) / len(x))
@@ -203,6 +230,10 @@ def _detrend_run(values, t, tau):
     if tau is not None:
         trend = np.expm1(-trend / tau)  # The fitted offset absorbs the constant shift.
     design = np.column_stack((np.ones(len(t)), trend))
+    if _large_float_matrix(x):
+        result = try_cuda(gpu_detrend, x, design)
+        if result is not None:
+            return result
     coefficients = np.linalg.lstsq(design, x, rcond=None)[0]
     return x - design @ coefficients
 

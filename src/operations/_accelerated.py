@@ -1,13 +1,51 @@
 """GPU implementations for independent Gaussian traces and wide variance-target PCA."""
 
 import numpy as np
+from scipy.linalg import svd
+from sklearn.utils import check_random_state
 
 from ..utils.cuda import device_matrix
+from ._timeout import allocate_output
 
 
 def gaussian(cp, x, sigma):
     from cupyx.scipy.ndimage import gaussian_filter1d
-    return gaussian_filter1d(device_matrix(cp, x), sigma, axis=0, mode="reflect").get()
+    filtered = gaussian_filter1d(device_matrix(cp, x), sigma, axis=0, mode="reflect")
+    result = allocate_output(x.shape, x.dtype)
+    rows = max(1, 16_000_000 // x.shape[1])
+    for first in range(0, len(x), rows):
+        cp.ascontiguousarray(filtered[first:first + rows]).get(out=result[first:first + rows])
+    return result
+
+
+def randomized_pca(cp, x, components, seed):
+    from cupyx.scipy.linalg import lu
+
+    values = device_matrix(cp, x)
+    mean = values.mean(axis=0, dtype=cp.float64).astype(values.dtype)
+    if not bool(cp.isfinite(mean).all()):
+        raise ValueError("PCA requires finite input")
+    values -= mean
+    transpose = x.shape[0] < x.shape[1]
+    a = values.T if transpose else values
+    rng = check_random_state(seed)
+    q = cp.asarray(rng.normal(size=(a.shape[1], components + 10)).astype(x.dtype))
+    iterations = 7 if components < 0.1 * min(x.shape) else 4
+    for _ in range(iterations):
+        q, _ = lu(a @ q, permute_l=True, overwrite_a=True, check_finite=False)
+        q, _ = lu(a.T @ q, permute_l=True, overwrite_a=True, check_finite=False)
+    q, _ = cp.linalg.qr(a @ q, mode="reduced")
+    # A thin LAPACK SVD matches sklearn's randomized solver after projection.
+    u, singular, vt = svd((q.T @ a).get(), full_matrices=False, check_finite=False)
+    if transpose:
+        scores = cp.asarray(vt[:components].T)
+        loadings = (q @ cp.asarray(u[:, :components])).T
+    else:
+        scores = q @ cp.asarray(u[:, :components])
+        loadings = cp.asarray(vt[:components])
+    peak = loadings[cp.arange(components), cp.abs(loadings).argmax(axis=1)]
+    signs = cp.where(peak < 0, -1, 1).astype(x.dtype)
+    return (scores * (cp.asarray(singular[:components]) * signs)).get()
 
 
 def variance_pca(cp, x, fraction):
