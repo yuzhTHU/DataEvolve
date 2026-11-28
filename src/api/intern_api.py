@@ -20,6 +20,7 @@ class InternAPI(BaseAPI):
         timeout: float = 120.0,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        thinking_mode: bool | None = None,
     ):
         if api_key is None:
             env_file = Path(__file__).resolve().parents[2] / ".env"
@@ -36,6 +37,8 @@ class InternAPI(BaseAPI):
             self._options["temperature"] = temperature
         if max_tokens is not None:
             self._options["max_tokens"] = max_tokens
+        if thinking_mode is not None:
+            self._options["extra_body"] = {"chat_template_kwargs": {"enable_thinking": thinking_mode}}
 
         suffix = self.api_key[-3:] if len(self.api_key) > 3 else ""
         print(f"InternAPI({model}) key ***{suffix}")

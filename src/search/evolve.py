@@ -58,7 +58,8 @@ class DataEvolver:
             catalog[name] = f"{name}{inspect.signature(operation)} {summary}".rstrip()
         system = (
             "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。"
-            "用给定操作从左到右组合，可以调整参数或组合已有高分方案，优先尝试多样、简洁的新方案。"
+            "从左到右组合操作。每个候选都必须是新方案；同轮候选也要互不相同。"
+            "参考 top_solutions 的分数与指标，至少改变一个操作、顺序或参数值，即使已有方案接近满分。"
             "评分越高越好。避免靠过度平滑制造平凡信号。输入列数很大时优先考虑降低维数。"
             '按 candidates_requested 给出候选，只返回形如 {"candidates":[[{"op":"<操作名>","<参数名>":1}]]} 的 JSON。'
             "每个候选是有序步骤列表。使用 operations 中的真实操作名和参数名，data 由系统传入。"
@@ -77,7 +78,7 @@ class DataEvolver:
                 {"role": "user", "content": json.dumps(request, ensure_ascii=False, default=str)}]
 
     def evolve(self, *, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
-        """Return the best solution after one API call per round.
+        """Return the best solution after one proposal request per round.
 
         history holds finite-scoring trials in order. failures records rejected trials
         and malformed replies with their round and reason.
