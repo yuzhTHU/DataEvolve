@@ -25,8 +25,8 @@ rem = [smooth(pcs[s], sigma=2) for s in state_slices(states, "REM")]
 
 | 操作 | 用法与输出 |
 |---|---|
-| 节点抽样 | `idx = sample_node_indices(x.shape[1], 128, seed=7)`，用 `x[:, idx]` 和 `xy[idx]` 同步抽取活动和坐标。 |
-| 活动相似分组 | `groups = activity_groups(x[::64], n_groups=8, seed=7)`，用抽取帧上的标准化轨迹做 MiniBatchKMeans，再用 `group_mean(x, groups)` 对所有帧取均值。 |
+| 节点抽样 | `sample_nodes(x, count=128, seed=7)` 返回抽中的活动列。需要同步抽取坐标时，`idx = sample_node_indices(x.shape[1], 128, seed=7)`，用 `x[:, idx]` 和 `xy[idx]` 同步抽取活动和坐标。 |
+| 活动相似分组 | `activity_group_mean(x, n_groups=8, seed=7)` 按活动聚类并返回各组的均值轨迹。也可以分步计算，`groups = activity_groups(x[::64], n_groups=8, seed=7)`，用抽取帧上的标准化轨迹做 MiniBatchKMeans，再用 `group_mean(x, groups)` 对所有帧取均值。 |
 | 按标签平均 | `group_mean(x, labels)` 同样接受脑区名称。输出列按 `np.unique(labels)` 排列，只包含有节点的组。 |
 | 选时间或状态 | `x[start:stop]` 按帧取左闭右开区间。`state_slices(states, "Awake")` 为每个连续片段返回一个切片，滤波和插值可逐段进行。 |
 | 平滑与插值 | `smooth(x, sigma=2)` 的高斯核宽度以帧计。`interpolate(x, time, new_time)` 使用严格递增的时间坐标，在原时间范围内线性插值。 |
