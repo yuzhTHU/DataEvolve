@@ -4,9 +4,11 @@ import argparse
 import json
 import logging
 import math
-import reprlib
 import sys
+from contextlib import contextmanager
 from datetime import datetime
+from threading import Event, Thread
+from time import monotonic
 from importlib import import_module
 from pathlib import Path
 
@@ -123,11 +125,45 @@ def load_start(spec, callable_path, operations, operation_timeout=DEFAULT_OPERAT
     return start, steps
 
 
+@contextmanager
+def search_progress(interval=30):
+    """Report the active phase periodically, including blocking model requests."""
+    stopped = Event()
+    phase = ("加载输入数据", monotonic())
+
+    def update(message):
+        nonlocal phase
+        phase = (message, monotonic())
+        logging.debug("%s", message)
+
+    def report():
+        while not stopped.wait(interval):
+            message, started = phase
+            logging.info("进行中  |  %s  |  当前步骤已用 %.0f 秒", message, monotonic() - started)
+
+    monitor = Thread(target=report, name="search-progress", daemon=True)
+    monitor.start()
+    try:
+        yield update
+    finally:
+        stopped.set()
+        monitor.join()
+
+
 def main(args):
     run_dir = args.output_root.resolve() / datetime.now().strftime("%y%m%d-%H%M%S-%f-search")
     run_dir.mkdir(parents=True)
     configure_logging(run_dir / "run.log", force=True)
-    logging.info(f"结果目录 {run_dir}")
+    # The timing benchmark consumes per-operation INFO records. Filter them only here.
+    for name in ("src.operations._timeout", "httpx", "httpcore", "openai"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+    logging.info("开始搜索  |  %d 轮 × 每轮 %d 个候选  |  评分器 %s\n    模型  %s\n    输出  %s",
+                 args.rounds, args.candidates_per_round, args.evaluator, args.model, run_dir)
+    with search_progress() as progress:
+        return run_search(args, run_dir, progress)
+
+
+def run_search(args, run_dir, progress):
     config = dict(vars(args))
     search = None
     status = "completed"
@@ -139,7 +175,8 @@ def main(args):
         write_json(run_dir / "config.json", config)
         start_frame, stop_frame = config["input"]["frames"]
         frame_count, node_count = data.shape
-        logging.info(f"使用原始帧 [{start_frame}, {stop_frame})，输入 {frame_count} 帧 × {node_count} 节点")
+        logging.info(f"输入就绪  |  {frame_count:,} 帧 × {node_count:,} 节点  |  原始帧 [{start_frame:,}, {stop_frame:,})")
+        progress("初始化评分器与搜索器")
         client_class = load_api(args.api)
         api = None
         if args.rounds > 0 or args.evaluator == "LLMEvaluator":
@@ -148,7 +185,8 @@ def main(args):
         search = DataProcessorEvolver(data, api, evaluator, operations=operations, operation_timeout=args.operation_timeout,
                                       bins=args.bins, diagnostic_frames=args.diagnostic_frames,
                                       diagnostic_variables=args.diagnostic_variables)
-        search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round, top_k=args.top_k)
+        logging.info("开始评估搜索起点")
+        search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round, top_k=args.top_k, progress=progress)
     except KeyboardInterrupt:
         status = "interrupted"
         logging.warning("搜索已中断，保存已评估的候选")
@@ -156,6 +194,7 @@ def main(args):
         status = "failed"
         logging.exception("搜索失败")
     finally:
+        progress("保存候选与搜索结果")
         history = []
         winner = best = None
         if search is not None:
@@ -174,12 +213,16 @@ def main(args):
         write_json(run_dir / "result.json", {"status": status, "best": best, "history": history, "failures": failures})
         if best is not None:
             write_json(run_dir / "best.json", best["steps"])
-            logging.info(f"最佳得分 {best['score']:.8g}，第 {best['round']} 轮，步骤 {best['steps']}")
+            pipeline = " → ".join(step["op"] for step in best["steps"]) or "原样输入"
+            logging.info("最佳方案  |  得分 %.6g  |  第 %d 轮\n    流程  %s\n    参数  best.json",
+                         best["score"], best["round"], pipeline)
             search.log_metric_comparison(winner)
-        logging.info(f"状态 {status}，有效方案 {len(history)} 个，未评分记录 {len(failures)} 条")
+        logging.info("搜索结果已保存  |  %s  |  有效方案 %d 个  |  问题记录 %d 条",
+                     {"completed": "搜索完成", "interrupted": "已中断", "failed": "搜索失败"}[status], len(history), len(failures))
     if winner is not None and status != "interrupted":
         try:
             logging.info("正在重放最佳方案，计算 best_metrics.json")
+            progress("重放最佳方案")
             output = search.evaluator.process(winner.processor, validate=False)
             api_error = None
             if api is None:
@@ -190,19 +233,18 @@ def main(args):
             processor = best["steps"]
             if args.start_callable and winner.steps[:1] == marker:
                 processor = {"steps": processor, "start_callable": args.start_callable}
+            progress("生成最佳方案指标与模型评审")
             report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames,
                                    variables=args.diagnostic_variables, processor=processor, evaluation=winner.details, api=api,
                                    metric_timeout=args.metric_timeout)
             if api_error is not None:
                 report["errors"]["llm_review"] = api_error
             write_json(run_dir / "best_metrics.json", report)
-            for index, segment in enumerate(report.get("segments", [report]), start=1):
-                for scope, label in (("full", "完整输出"), ("window", "诊断窗口")):
-                    shape = segment[f"{scope}_shape"]
-                    logging.info(f"最佳方案指标（片段 {index}，{label}，{shape}）")
-                    for name, value in segment[scope].items():
-                        reading = reprlib.repr(value) if value is not None else segment["errors"].get(name, "未定义")
-                        logging.info(f"  {name} = {reading}")
+            segments = report.get("segments", [report])
+            errors = len(report["errors"])
+            if "segments" in report:
+                errors += sum(len(segment["errors"]) for segment in segments)
+            logging.info("指标报告已保存  |  %d 个片段  |  %d 条诊断问题  |  best_metrics.json", len(segments), errors)
             review = report["llm_review"]
             if review is None:
                 logging.warning(f"最佳方案模型评审失败：{report['errors']['llm_review']}")

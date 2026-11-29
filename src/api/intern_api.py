@@ -42,9 +42,6 @@ class InternAPI(BaseAPI):
         if thinking_mode is not None:
             self._options["extra_body"] = {"chat_template_kwargs": {"enable_thinking": thinking_mode}}
 
-        suffix = self.api_key[-3:] if len(self.api_key) > 3 else ""
-        print(f"InternAPI({model}) key ***{suffix}")
-
     def ask(self, messages: list[dict[str, str]]) -> str:
         return self._complete(messages)
 

@@ -99,7 +99,7 @@ def _initialize(cp, traces, n_groups, batch_size, rng):
 
 def minibatch_labels(cp, x, n_groups, seed):
     """Fit sklearn's default unweighted MiniBatchKMeans schedule on the device."""
-    logger.info("CUDA MiniBatchKMeans standardizing %s", x.shape)
+    logger.debug("CUDA MiniBatchKMeans standardizing %s", x.shape)
     traces = standardized_traces(cp, x)
     n_nodes, n_frames = traces.shape
     norms = cp.einsum("ij,ij->i", traces, traces)
@@ -110,7 +110,7 @@ def minibatch_labels(cp, x, n_groups, seed):
     batch_size = min(1024, n_nodes)
     rng = check_random_state(seed)
     centers = _initialize(cp, traces, n_groups, batch_size, rng)
-    logger.info("CUDA MiniBatchKMeans initialized %d centers", n_groups)
+    logger.debug("CUDA MiniBatchKMeans initialized %d centers", n_groups)
     update = _update_kernel(cp)
     counts = np.zeros(n_groups, dtype=x.dtype)
     probabilities = np.full(n_nodes, 1 / n_nodes, dtype=x.dtype)
@@ -149,7 +149,7 @@ def minibatch_labels(cp, x, n_groups, seed):
             no_improvement += 1
             if no_improvement == 10:
                 break
-    logger.info("CUDA MiniBatchKMeans converged after %d minibatches", step + 1)
+    logger.debug("CUDA MiniBatchKMeans converged after %d minibatches", step + 1)
     labels = np.empty(n_nodes, dtype=np.int32)
     for first in range(0, n_nodes, 4096):
         rows = traces[first:first + 4096]

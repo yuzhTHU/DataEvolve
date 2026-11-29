@@ -8,6 +8,8 @@ import numpy as np
 from itertools import islice
 from copy import deepcopy
 from pathlib import Path
+from time import monotonic
+from textwrap import shorten
 
 from ..api import BaseAPI
 from ..core import BrainNeuronData, Solution
@@ -111,10 +113,11 @@ class DataProcessorEvolver:
             if solution is not None:
                 names.update(solution.metrics)
 
+        rows = ["    指标                               原始          最佳  相对变化"]
         for name in sorted(names):
             readings = []
             reasons = []
-            for label, solution in (("original", self.original), ("best", best)):
+            for label, solution in (("原始", self.original), ("最佳", best)):
                 if solution is None or name not in solution.metrics:
                     readings.append("—")
                     reasons.append(f"{label} 不存在")
@@ -126,22 +129,19 @@ class DataProcessorEvolver:
                     reasons.append(f"{label} {reason}")
                 else:
                     readings.append(f"{value:.8g}")
-                    if label == "original" and value == 0:
-                        reasons.append("original 为 0")
+                    if label == "原始" and value == 0:
+                        reasons.append("原始值为 0")
 
             if reasons:
                 change = "—（" + "，".join(reasons) + "）"
             else:
                 original = self.original.metrics[name]
                 change = f"{(best.metrics[name] - original) / abs(original):+.2%}"
-            logger.info("%s  original=%s  best=%s  变化=%s", name, *readings, change)
+            rows.append(f"    {name:<26} {readings[0]:>12}  {readings[1]:>12}  {change}")
+        logger.info("最佳方案与原始输入的指标对照\n%s", "\n".join(rows))
 
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
-        score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
-        logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}")
-        self.log_metric_comparison(topk_solutions[0] if topk_solutions else None)
-
         catalog = [_catalog_entry(name, operation) for name, operation in self.operations.items()]
         system_lines = [
             "为时间×节点的连续数据设计预处理方案，使动力学更可预测，同时保留原始活动的信息。",
@@ -206,7 +206,7 @@ class DataProcessorEvolver:
         return [{"role": "system", "content": "\n".join(system_lines)},
                 {"role": "user", "content": "\n".join(user_lines)}]
 
-    def evolve(self, *, start=None, rounds=5, candidates_per_round=3, top_k=3) -> Solution:
+    def evolve(self, *, start=None, rounds=5, candidates_per_round=3, top_k=3, progress=logger.debug) -> Solution:
         """Score the start at round 0, then request candidates for each subsequent round.
 
         start accepts a JSON step list, JSON text, a .json file, or a callable h(data).
@@ -224,7 +224,10 @@ class DataProcessorEvolver:
         candidates = [_start_steps(start, self.operations)]
         callable_start = start if callable(start) else None
         for generation in range(rounds + 1):
+            started = monotonic()
+            label = f"第 {generation}/{rounds} 轮" if generation else "起点评估"
             if generation > 0:
+                progress(f"{label} · 等待模型生成 {candidates_per_round} 个候选")
                 messages = self.get_prompt(leaders, candidates_per_round, feedback, start=callable_start)
                 request = getattr(self.api, "ask_json", self.api.ask)
                 reply = request(messages)
@@ -238,7 +241,9 @@ class DataProcessorEvolver:
                     feedback.append({"error": str(exc)})
 
             round_solutions = []
-            for steps in candidates[:candidates_per_round]:
+            batch = candidates[:candidates_per_round]
+            for index, steps in enumerate(batch, 1):
+                progress(f"{label} · 评估候选 {index}/{len(batch)}")
                 try:
                     key = json.dumps(steps, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                     if key in self._tried:
@@ -270,6 +275,7 @@ class DataProcessorEvolver:
                 leaders.append(solution)
 
             if round_solutions:
+                progress(f"{label} · 补充原始输入与本轮最佳方案的指标")
                 if self.original is None:
                     identity = build_processor([], self.operations)
                     try:
@@ -280,6 +286,12 @@ class DataProcessorEvolver:
                 self._complete_metrics(self.original)
                 self._complete_metrics(max(round_solutions, key=lambda s: s.score))
             leaders = sorted(leaders, key=lambda s: s.score, reverse=True)[:top_k]
+            best_score = f"{leaders[0].score:.6g}" if leaders else "暂无"
+            summary = (f"{label}结束  |  有效 {len(round_solutions)}/{len(batch)}"
+                       f"  |  历史最高分 {best_score}  |  耗时 {monotonic() - started:.1f} 秒")
+            if feedback:
+                summary += f"\n    问题 {len(feedback)} 条，首条：{shorten(feedback[0]['error'], 160, placeholder='…')}"
+            (logger.info if round_solutions else logger.warning)(summary)
             self.failures.extend({"round": generation, **item} for item in feedback)
 
         if not leaders:

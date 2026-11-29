@@ -39,7 +39,7 @@ def run_bounded(kind, timeout_error, worker_error, function, *args, timeout, nam
     if seconds is None:
         return function(*args, **kwargs)
     name = name or getattr(function, "__name__", type(function).__name__)
-    logger.info("开始%s %s，时限 %g 秒", "指标" if kind == "metric" else "操作", name, seconds)
+    logger.debug("开始%s %s，时限 %g 秒", "指标" if kind == "metric" else "操作", name, seconds)
     deadline = monotonic() + seconds
     # A file also accommodates array-valued metrics without blocking a full IPC pipe.
     with tempfile.TemporaryFile() as result:
