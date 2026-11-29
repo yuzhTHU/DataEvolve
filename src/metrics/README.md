@@ -76,6 +76,10 @@ CUDA 12 机器可运行 `venv/bin/python -m pip install cupy-cuda12x` 启用大�
 
 对一个连续时段的配对数组 `x, y`，用 `src.metrics.revisit.gather_shells(x, y)` 缓存每个锚点与隔开历史块的距离、观测数及响应半平方差。将结果交给 `fit_shells` 在有复访支持的连续壳层上外推到距离零。`block_jackknife(shells, y)` 删除相同时段内的锚点和伙伴，并重新选择壳层，给出对时间抽样波动的近似区间。跨坐标累加平方差，截距量纲为响应平方。五组真实时间序列中的误差、同一状态设计上的无噪声对照、未解析的小尺度信号和适用条件见[实验笔记](../../notes/261129复访壳层外推不可约噪声.md)。
 
+### 用异时段复访决定趋势扣除比例
+
+`src.metrics.revisit.gated_local_trend(x_pilot, y_pilot, x_query)` 在 pilot 的四个隔离验证段上测量邻域预测技能，返回每个查询状态的收缩权重及对应的预测。`agreement_local_trend` 用四个分开时段学到的局部场在同一点的向量一致性确定局部权重，并用跨时段预测技能限制权重。两者只接受查询状态，不需要查询标签。`trend_gate_jackknife` 可对三壳噪声外推做配对删组，包含趋势与权重重训。适用范围、五方案与有真值的正反对照见[实验笔记](../../notes/261129数据决定趋势扣除比例.md)。
+
 ## 模型评审
 
 `llm_review(processor, evaluation, api=api, context="")` 接受预处理函数、步骤列表或方法描述，并结合已有数值指标请求一次模型评审。返回的 `score` 在 0 到 1 之间，`reason` 给出理由。

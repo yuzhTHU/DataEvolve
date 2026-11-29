@@ -1,0 +1,12 @@
+2026-11-29T22:25:01+08:00 fixed rules and input hashes results/scripts/261129复访趋势自适应/261129-222501-709784-gate
+2026-11-29T22:25:05+08:00 spatial_ewma8 training estimates saved
+2026-11-29T22:25:06+08:00 shear_nb120 training estimates saved
+2026-11-29T22:25:06+08:00 spatial_raw training estimates saved
+2026-11-29T22:25:06+08:00 nb32_h8 training estimates saved
+2026-11-29T22:25:06+08:00 nb32_h32 training estimates saved
+2026-11-29T22:26:16+08:00 spatial_ewma8 both rules and both temporal delete-group analyses complete
+2026-11-29T22:26:19+08:00 nb32_h32 both rules and both temporal delete-group analyses complete
+2026-11-29T22:26:20+08:00 shear_nb120 both rules and both temporal delete-group analyses complete
+2026-11-29T22:26:20+08:00 spatial_raw both rules and both temporal delete-group analyses complete
+2026-11-29T22:26:23+08:00 nb32_h8 both rules and both temporal delete-group analyses complete
+2026-11-29T22:26:23+08:00 completed all five training-only comparisons

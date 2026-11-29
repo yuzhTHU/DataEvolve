@@ -1,0 +1,75 @@
+{
+  "time": "2026-11-29T22:25:01.712031+08:00",
+  "cases": [
+    "nb32_h8",
+    "nb32_h32",
+    "spatial_raw",
+    "spatial_ewma8",
+    "shear_nb120"
+  ],
+  "source": "results/scripts/261129多方案符号回归/261129-204229-955559-comparison",
+  "training": {
+    "nb32_h8": [
+      "88516333a63d20e06da9f31f667bfea05084656b943a753f15ad35abcad20dbf",
+      "de91294c923603f27a27d736d3b446863f772593f1145daa2d3e97d04eda04b9"
+    ],
+    "nb32_h32": [
+      "ae54e1f3c2c8df5b0e5cfb876e226e186d759922d35ffae897e386019b8bb243",
+      "04f4f4c963d4eb4d8fd163e5b0def3b1f3f4727b8baa70002d928caab142db9b"
+    ],
+    "spatial_raw": [
+      "166f219e4ce943a5af8b9f2966ca55ce449a973248071d68e9181c9d0717a7b6",
+      "e97b8a02393d7fe85ce78896f3e1ac5b970f376b245d192f7849a33e0ce5a48b"
+    ],
+    "spatial_ewma8": [
+      "42826afd50f87e857345197ba55f8e1ebd165eeb52fc2a70da4199461d0278ed",
+      "6a3894603dccefdb54df0134c4a076a2012590e1f5d32968cfef0088477d6e7f"
+    ],
+    "shear_nb120": [
+      "92f09c0c32d38b261c2bd40e2584cbbc9fb8ebb0daf555cd895e79b62e62dea3",
+      "5053187af184eea4ca66c6cedfb612eba63488b25a4717786f0c0886687cc612"
+    ]
+  },
+  "code": {
+    "261129复访趋势自适应.py": "fcd71362ea0451f80c14ba4b2c37a80f73074ec14eca3d81ad49d2df30aad09f",
+    "_local_linear.py": "f8dd9cf51a5c779fcd97f8aa7de13447ad2aec0d84b83d6e254f22f87ad6e057",
+    "_trend_gate.py": "17858b111a1952ae317d20740c40eefdd9855a991328badd0ad316ee0af11684",
+    "_agreement.py": "27e30833466b1a00b5ec0096f3a56ee2ddbe975b20cf46f52fea634f4dcf006c",
+    "_trend_gate_uncertainty.py": "130f738fb211c5a02dadf307b27149efbeed32e6f4c63862bbc793f3fc445a55",
+    "_nugget.py": "023ee3e750dd4fcee2fe70426d3d4aeab7bd9baf15d31e0b4d17a6cab76bc772"
+  },
+  "data_access": "only x_train and y_train, no PySR or other split for any stage",
+  "raw_origin": [
+    1024,
+    17280
+  ],
+  "halves": [
+    [
+      0,
+      8000
+    ],
+    [
+      8256,
+      16256
+    ]
+  ],
+  "k": "ceil(sqrt(pilot rows))",
+  "primary": "4-fold out-of-time predictions with 256-frame guards; local skill vs fold-excluded mean",
+  "shrinkage": "block-equal moments, at least 2 blocks in each of >=3 inner folds; taper distance/radius from 1 to 2; subtract one fold SE",
+  "secondary": "global OOF skill times cross-products of 4 independently learned local fields, >=3 geometrically supported fields (nearest <= 0.5*kth distance), 256-frame separation",
+  "controls": [
+    "pilot mean (no subtraction of trends)",
+    "full pilot field"
+  ],
+  "outcome": "raw signed 1-mean supported three-shell intercept/original training pooled variance",
+  "skill": "one minus pooled held-out SSE divided by sum of within-evaluation-half SST",
+  "interpretation": "report fraction of full upward shift retained for shear, distance to no-subtraction for EWMA, and held-out skill; no outcome-driven rule selection",
+  "descriptive_targets": {
+    "shear_fraction_at_least": 0.8,
+    "ewma_absolute_change_at_most": 0.02
+  },
+  "delete_group_frames": [
+    1024,
+    2048
+  ]
+}

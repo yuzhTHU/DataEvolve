@@ -1,0 +1,235 @@
+{
+  "seed": 26112981,
+  "case": "noise",
+  "mixed_time_population_r2": 0.0,
+  "halves": [
+    {
+      "evaluation": [
+        0,
+        8000
+      ],
+      "pilot": [
+        8256,
+        16256
+      ],
+      "weight": {
+        "all": {
+          "mean": 0.05693171896937898,
+          "median": 0.0,
+          "nonzero_share": 0.19525,
+          "supported_share": 1.0
+        },
+        "left": {
+          "mean": 0.08479291631588874,
+          "median": 0.0,
+          "nonzero_share": 0.2755102040816326,
+          "supported_share": 1.0
+        },
+        "right": {
+          "mean": 0.028818637367601936,
+          "median": 0.0,
+          "nonzero_share": 0.11426418884982421,
+          "supported_share": 1.0
+        }
+      },
+      "agreement_weight": {
+        "all": {
+          "mean": 0.0,
+          "median": 0.0,
+          "nonzero_share": 0.0,
+          "supported_share": 1.0
+        },
+        "left": {
+          "mean": 0.0,
+          "median": 0.0,
+          "nonzero_share": 0.0,
+          "supported_share": 1.0
+        },
+        "right": {
+          "mean": 0.0,
+          "median": 0.0,
+          "nonzero_share": 0.0,
+          "supported_share": 1.0
+        }
+      },
+      "estimates": {
+        "raw": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.5429677137045626,
+          "r2": -0.08037370758090723,
+          "median_inner_distance_rms": 0.10983824477202091
+        },
+        "full": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.5460909942056649,
+          "r2": -0.08658827623687504,
+          "median_inner_distance_rms": 0.10983824477202091
+        },
+        "gated": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.5434238635724329,
+          "r2": -0.08128133488824951,
+          "median_inner_distance_rms": 0.10983824477202091
+        },
+        "agreement": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.5429677137045626,
+          "r2": -0.08037370758090723,
+          "median_inner_distance_rms": 0.10983824477202091
+        }
+      },
+      "held_response_prediction_r2": {
+        "full": -0.022911849505748316,
+        "gated": -0.0038823380594861234,
+        "agreement": -0.00240100750379435
+      },
+      "regional_prediction_r2": {
+        "full": {
+          "all": -0.022911849505748316,
+          "left": -0.023443041539766174,
+          "right": -0.022525843721638683
+        },
+        "gated": {
+          "all": -0.0038823380594861234,
+          "left": -0.004346002463050835,
+          "right": -0.003562697137521109
+        },
+        "agreement": {
+          "all": -0.00240100750379435,
+          "left": -0.002457031470802784,
+          "right": -0.0024996533874590554
+        }
+      }
+    },
+    {
+      "evaluation": [
+        8256,
+        16256
+      ],
+      "pilot": [
+        0,
+        8000
+      ],
+      "weight": {
+        "all": {
+          "mean": 0.06404803827782293,
+          "median": 0.0,
+          "nonzero_share": 0.2005,
+          "supported_share": 1.0
+        },
+        "left": {
+          "mean": 0.047742267505485866,
+          "median": 0.0,
+          "nonzero_share": 0.12578301177649712,
+          "supported_share": 1.0
+        },
+        "right": {
+          "mean": 0.08028059780698166,
+          "median": 0.0,
+          "nonzero_share": 0.27488151658767773,
+          "supported_share": 1.0
+        }
+      },
+      "agreement_weight": {
+        "all": {
+          "mean": 0.0,
+          "median": 0.0,
+          "nonzero_share": 0.0,
+          "supported_share": 1.0
+        },
+        "left": {
+          "mean": 0.0,
+          "median": 0.0,
+          "nonzero_share": 0.0,
+          "supported_share": 1.0
+        },
+        "right": {
+          "mean": 0.0,
+          "median": 0.0,
+          "nonzero_share": 0.0,
+          "supported_share": 1.0
+        }
+      },
+      "estimates": {
+        "raw": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.49057244463330574,
+          "r2": 0.02388013602242267,
+          "median_inner_distance_rms": 0.11019983196115096
+        },
+        "full": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.49612862002804786,
+          "r2": 0.01282469817652987,
+          "median_inner_distance_rms": 0.11019983196115096
+        },
+        "gated": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.4893464559531102,
+          "r2": 0.026319555351498658,
+          "median_inner_distance_rms": 0.11019983196115096
+        },
+        "agreement": {
+          "anchors": 256,
+          "supported": 256,
+          "coverage": 1.0,
+          "noise": 0.49057244463330574,
+          "r2": 0.02388013602242267,
+          "median_inner_distance_rms": 0.11019983196115096
+        }
+      },
+      "held_response_prediction_r2": {
+        "full": -0.023858836427514962,
+        "gated": -0.0030039771408114646,
+        "agreement": -0.0024604079194041617
+      },
+      "regional_prediction_r2": {
+        "full": {
+          "all": -0.023858836427514962,
+          "left": -0.02268587575131198,
+          "right": -0.02549890202450711
+        },
+        "gated": {
+          "all": -0.0030039771408114646,
+          "left": -0.003634263593069509,
+          "right": -0.0028206246656627965
+        },
+        "agreement": {
+          "all": -0.0024604079194041617,
+          "left": -0.004033144409006484,
+          "right": -0.0013287168263400595
+        }
+      }
+    }
+  ],
+  "combined_r2": {
+    "raw": -0.028246785779242334,
+    "full": -0.036881789030172696,
+    "gated": -0.02748088976837537,
+    "agreement": -0.028246785779242334
+  },
+  "mean_weights": {
+    "all": 0.06048987862360096,
+    "left": 0.0662675919106873,
+    "right": 0.05454961758729179
+  },
+  "mean_agreement_weights": {
+    "all": 0.0,
+    "left": 0.0,
+    "right": 0.0
+  }
+}

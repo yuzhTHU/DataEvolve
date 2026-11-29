@@ -1,0 +1,24 @@
+{
+  "rows": 16256,
+  "seeds": [
+    26112981,
+    26112982,
+    26112983,
+    26112984
+  ],
+  "truth": {
+    "stable": 0.8,
+    "noise": 0.0,
+    "mixed": 0.4,
+    "half_reversal": 0.0
+  },
+  "first_two_moments": "E||s(X)||²=2, E[s(X)]=0 within either side of x0=0, E||error||²=.5",
+  "common_state": "iid U([-1,1]^2)",
+  "common_signal": "2*sin(3*pi*x0)*(cos(2*pi*x1),sin(2*pi*x1))",
+  "noise": "stationary Gaussian AR(1), phi=.75, independent coordinates with variance=.25",
+  "mixed": "state x0<0 has fixed positive trend, x0>=0 has an equiprobable random sign shared by all frames of each 256-frame block",
+  "half_reversal": "trend is positive in first half and negative in second; mixture R2=0, within either half R2=.8",
+  "split": "same 8000-row halves and omitted 256 rows between them as the neural-data experiment",
+  "agreement_weight": "disjoint pilot-quarter fields agreement times pilot OOF global skill weight",
+  "normalization": "full observation-window trace variance; combined intercept weighted by supported anchors per half"
+}
