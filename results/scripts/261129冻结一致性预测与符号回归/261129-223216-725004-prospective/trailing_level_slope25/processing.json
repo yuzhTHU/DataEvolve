@@ -1,0 +1,17 @@
+{
+  "input_shape": [
+    28801,
+    62130
+  ],
+  "sampling_rate_hz": 4.146313525,
+  "units": "activity trace units in both coordinates",
+  "arithmetic": "float64",
+  "timing": "aligned to the current frame; no later frames used",
+  "state_columns": [
+    "trailing_mean_25",
+    "half_window_fitted_change"
+  ],
+  "definition": "on m[t-24:t+1], first coordinate is the arithmetic mean; second is 12 times the least-squares slope on offsets -12,...,12",
+  "history_frames": 24,
+  "initialization": "repeat the first frame for unavailable history"
+}

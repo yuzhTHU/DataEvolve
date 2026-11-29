@@ -1,0 +1,33 @@
+{
+  "input_shape": [
+    28801,
+    62130
+  ],
+  "sampling_rate_hz": 4.146313525,
+  "units": "activity trace units in both coordinates",
+  "arithmetic": "float64",
+  "timing": "aligned to the current frame; no later frames used",
+  "state_columns": [
+    "high_x_minus_low_x_mean",
+    "high_y_minus_low_y_mean"
+  ],
+  "definition": "for each axis coords_2d_x/y independently, mean(activity of nodes > coordinate median) minus mean(activity of nodes <= coordinate median), in each frame",
+  "history_frames": 0,
+  "groups": "formed from fixed node coordinates only",
+  "median_by_axis": [
+    287.78931462717355,
+    130.78234372212134
+  ],
+  "high_nodes_by_axis": [
+    31065,
+    31065
+  ],
+  "low_nodes_by_axis": [
+    31065,
+    31065
+  ],
+  "axes": [
+    "coords_2d_x",
+    "coords_2d_y"
+  ]
+}

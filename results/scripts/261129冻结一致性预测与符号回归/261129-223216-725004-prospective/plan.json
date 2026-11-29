@@ -1,0 +1,115 @@
+{
+  "created": "2026-11-29T22:32:17.544323+08:00",
+  "rule": "2026-11-29 four-period local-field agreement",
+  "reference_run": "261129-222501-709784-gate",
+  "frozen_hashes": {
+    "source_plan_sha256": "3f974cf92df1aaf586c4ae52bea9dd335fe5da16a08669848d3201b84d4d9cea",
+    "code_sha256": {
+      "261129复访趋势自适应.py": "fcd71362ea0451f80c14ba4b2c37a80f73074ec14eca3d81ad49d2df30aad09f",
+      "_local_linear.py": "f8dd9cf51a5c779fcd97f8aa7de13447ad2aec0d84b83d6e254f22f87ad6e057",
+      "_trend_gate.py": "17858b111a1952ae317d20740c40eefdd9855a991328badd0ad316ee0af11684",
+      "_agreement.py": "27e30833466b1a00b5ec0096f3a56ee2ddbe975b20cf46f52fea634f4dcf006c",
+      "_trend_gate_uncertainty.py": "130f738fb211c5a02dadf307b27149efbeed32e6f4c63862bbc793f3fc445a55",
+      "_nugget.py": "023ee3e750dd4fcee2fe70426d3d4aeab7bd9baf15d31e0b4d17a6cab76bc772",
+      "_nugget_uncertainty.py": "1842764c41e4d05c12ccc2caa9c6ebd48ab9b90413d7fb97ff02c5f31a35a8cc"
+    }
+  },
+  "cases": [
+    "global_delay8",
+    "population_moments",
+    "trailing_level_slope25",
+    "spatial_dipole_xy"
+  ],
+  "processing": {
+    "global_delay8": {
+      "state_columns": [
+        "population_mean",
+        "population_mean_lag8"
+      ],
+      "definition": "x[t]=(m[t],m[max(0,t-8)]); m[t] is the mean over all nodes at frame t",
+      "history_frames": 8,
+      "initialization": "repeat the first frame for unavailable history"
+    },
+    "population_moments": {
+      "state_columns": [
+        "population_mean",
+        "population_sd"
+      ],
+      "definition": "x[t]=(m[t], sqrt(mean_nodes((activity[t]-m[t])**2))); ddof=0",
+      "history_frames": 0
+    },
+    "trailing_level_slope25": {
+      "state_columns": [
+        "trailing_mean_25",
+        "half_window_fitted_change"
+      ],
+      "definition": "on m[t-24:t+1], first coordinate is the arithmetic mean; second is 12 times the least-squares slope on offsets -12,...,12",
+      "history_frames": 24,
+      "initialization": "repeat the first frame for unavailable history"
+    },
+    "spatial_dipole_xy": {
+      "state_columns": [
+        "high_x_minus_low_x_mean",
+        "high_y_minus_low_y_mean"
+      ],
+      "definition": "for each axis coords_2d_x/y independently, mean(activity of nodes > coordinate median) minus mean(activity of nodes <= coordinate median), in each frame",
+      "history_frames": 0,
+      "groups": "formed from fixed node coordinates only"
+    }
+  },
+  "source": "/mnt/mergerfs/yuzihan/MergedWorkSpace/48-BrainDynamics/DataEvolve/data/processed",
+  "origins": {
+    "train": [
+      1024,
+      17280
+    ],
+    "val": [
+      17920,
+      23040
+    ],
+    "test": [
+      23680,
+      28800
+    ]
+  },
+  "target": "two-dimensional raw one-frame increment, pooled trace R2 centered within each scored period",
+  "forecast": "training-only, 1024- and 2048-frame complete refit intervals, retain signed raw estimates",
+  "primary": "estimate minus locked PySR test R2; original absolute error tolerance <=0.01",
+  "secondary": "absolute error <=0.05, MAE, mean signed error, descriptive containment in both intervals",
+  "search": {
+    "options": {
+      "binary_operators": [
+        "+",
+        "-",
+        "*"
+      ],
+      "unary_operators": [],
+      "maxsize": 15,
+      "populations": 8,
+      "population_size": 42,
+      "niterations": 80,
+      "ncycles_per_iteration": 160,
+      "batching": true,
+      "batch_size": 128,
+      "precision": 64,
+      "parallelism": "serial",
+      "deterministic": true,
+      "progress": false,
+      "verbosity": 0,
+      "model_selection": "accuracy"
+    },
+    "seeds": [
+      261129,
+      261130
+    ],
+    "max_fit_rows": 3072,
+    "selection": "minimum validation SSE per coordinate; lower complexity breaks ties"
+  },
+  "order": "register all transforms, estimate all, lock all forecasts, run all searches, lock all equations, score test",
+  "include": "all four registered cases, no replacement or hyperparameter changes after lock",
+  "implementation": {
+    "scripts/narrowband_sr/prospective_variants.py": "eddf956a08c7aa9741009231445eb5c110c3b204d5666df155e8d97f07aee65e",
+    "scripts/narrowband_sr/frozen_agreement.py": "aabce917f0365984c13d454fad4f576ac4f0a7012a4cfebd8678afc7c899f9a0",
+    "scripts/narrowband_sr/search.py": "2929a6b340cfcabc5571682a32afd6456940dee318091df2c8c0d198c41abb18"
+  }
+}

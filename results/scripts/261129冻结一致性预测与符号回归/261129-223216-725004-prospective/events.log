@@ -1,0 +1,7 @@
+2026-11-29T22:32:17.548195+08:00 registered all four transformations and frozen analysis /mnt/mergerfs/yuzihan/MergedWorkSpace/48-BrainDynamics/DataEvolve/results/scripts/261129冻结一致性预测与符号回归/261129-223216-725004-prospective
+2026-11-29T22:32:40.965631+08:00 constructed all states from the original recording
+2026-11-29T22:33:30.126960+08:00 population_moments training point estimate and both delete-group intervals complete
+2026-11-29T22:33:30.150138+08:00 trailing_level_slope25 training point estimate and both delete-group intervals complete
+2026-11-29T22:33:30.542497+08:00 global_delay8 training point estimate and both delete-group intervals complete
+2026-11-29T22:33:31.106327+08:00 spatial_dipole_xy training point estimate and both delete-group intervals complete
+2026-11-29T22:33:31.130631+08:00 sealed all point estimates and intervals 528ae1de49ef952063e692dd8d2f6b126b08c5215dc459816164dc1155ea1de2

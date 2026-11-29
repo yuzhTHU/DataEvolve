@@ -1,0 +1,16 @@
+{
+  "input_shape": [
+    28801,
+    62130
+  ],
+  "sampling_rate_hz": 4.146313525,
+  "units": "activity trace units in both coordinates",
+  "arithmetic": "float64",
+  "timing": "aligned to the current frame; no later frames used",
+  "state_columns": [
+    "population_mean",
+    "population_sd"
+  ],
+  "definition": "x[t]=(m[t], sqrt(mean_nodes((activity[t]-m[t])**2))); ddof=0",
+  "history_frames": 0
+}

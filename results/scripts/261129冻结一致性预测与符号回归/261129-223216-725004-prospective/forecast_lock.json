@@ -1,0 +1,26 @@
+{
+  "time": "2026-11-29T22:33:31.115989+08:00",
+  "plan_sha256": "7480856116ad74ebc96c0ff34838d4fae8f0653aeeeab3217104b72c4168d72d",
+  "cases": {
+    "global_delay8": {
+      "state.npy": "9607fa6534f550b8fbfc4d379161e2298f7052cd7794128d3ba78f6f2826c5cb",
+      "development.npz": "c9054038da443837f97cfba2796b50f0ba668b047cf5ccf7857d6b3001c37fc3",
+      "preassessment.json": "92adf3ea1742e11bd18e4c4280efea8025df67645b6135726b71253040430b4e"
+    },
+    "population_moments": {
+      "state.npy": "1f39afeba4b245d204b0dbbe2f680310d208d714def6e44c656e13e1a599ce35",
+      "development.npz": "d7e1a4642117678960cd64e9a9c4dc624d66d90fc46392f29d103ee06736b189",
+      "preassessment.json": "0d4f687ba20b516cff412d493d698c28fa76087f0cb03968e7d9f1ec5af6d890"
+    },
+    "trailing_level_slope25": {
+      "state.npy": "8875eab4b7c7507542a57bf87a537ed13d9d494b44890331ede8baf8e5c9e873",
+      "development.npz": "64c09602de7ba013018a1a0df46da0fd24d92cb8a1f516074b63b8720b90f383",
+      "preassessment.json": "476698424363473cd739467dba709cb56e620e334e7b2eee1b86baa07e3f628e"
+    },
+    "spatial_dipole_xy": {
+      "state.npy": "5c2dc450ceb0324cdf707f87c927c45a68d7a74359b32a07c747a054e5b440a3",
+      "development.npz": "2471a28beeb329a68684c6702f9cdb913824d63c1bc3abdeee1c0dfe83194b99",
+      "preassessment.json": "b6dfed2f2d2ff10916d08b4c26fb9d063ee6f5190f4c934a0ee0e92156c37927"
+    }
+  }
+}
