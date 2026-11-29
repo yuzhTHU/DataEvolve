@@ -1,0 +1,20 @@
+{
+  "frozen": "2026-11-29T21:13:47+08:00",
+  "hashes": {
+    "plan": "8ed72941a5813846d298b4f2f98d94c153dd656074713805079f95ea4b84fab5",
+    "calibration": {
+      "nb32_h8": "b952e0cf00bbfc501787c49881c556caf9de33ed01d8a436b2306a92578e8280",
+      "nb32_h32": "74092d2f74eee870f5a30bd9efd215d81e3b21233f1934389bfd6c847945d6e5",
+      "spatial_raw": "fd13e22833d1cd16add1c5596b17316bef3bf7cf2b184895837df7a9b452ed6b",
+      "spatial_ewma8": "912daafebab11795fc3c367c426d542087996b83cd5672644e3a31ed1d7d7147",
+      "shear_nb120": "8976ff27e6be2a160ff4a7a316b0682098e4b0d4765591fa0d245742658a31c9"
+    },
+    "development": {
+      "nb32_h8": "1161d239a32fad96f9eb7687ce233b6637f142ac279ad2704e8bc9cd30500afc",
+      "nb32_h32": "1834cc5202326eb3db410c14d3e80d932f81bda2e9f7acc82ef19dd0ce560f5d",
+      "spatial_raw": "0bc7ced2816b4e7e866637e5827088ae72634383bbdeb1d82de58ca9bf4a0aaf",
+      "spatial_ewma8": "d23ff4f8f8acef24b44529cfd770c89bba4db89fa6aae08636d01eae341518c6",
+      "shear_nb120": "9dfc755ae882156aa0b49ff976a7a6c8457e857a7c096634e1302434707cd459"
+    }
+  }
+}

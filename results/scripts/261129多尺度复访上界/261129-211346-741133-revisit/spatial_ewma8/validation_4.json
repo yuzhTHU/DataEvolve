@@ -1,0 +1,71 @@
+{
+  "pysr_r2": 0.0038284752910260345,
+  "zero_r2": -0.00017716094171382757,
+  "rows": 5120,
+  "status": "ok",
+  "coverage": 0.9939453125,
+  "supported": 5089,
+  "median_blocks_by_fold": [
+    6.0,
+    7.0
+  ],
+  "local_r2": -0.00033148005151528714,
+  "supported_sst_share": 0.996300993091798,
+  "local_r2_supported": -0.0003527561592235884,
+  "pysr_r2_supported": 0.003501324839212616,
+  "rms": {
+    "status": "ok",
+    "upper": 0.1728295889694687,
+    "lower": 0.17282958896546846,
+    "witness_applicable": true,
+    "max_ratio": 0.49772566989318845,
+    "per_scale": [
+      {
+        "diameter_raw": 2973.0638510498475,
+        "cell_count": 9,
+        "singleton_cells": 0,
+        "shell_budget_raw": 5.593015535261563,
+        "budget_raw": 5.593015535261563,
+        "target_rms_raw": 70.24891058121193,
+        "single_scale_upper": 0.1728295889674687,
+        "witness_rms_raw": 2.7837874040110715,
+        "witness_ratio": 0.49772566989318845,
+        "witness_pass": true
+      }
+    ],
+    "gap": 4.0002445800269015e-12,
+    "solver_success": true,
+    "n": 5089,
+    "unique_states": 5089,
+    "variance_raw": 5053.837405734454,
+    "duplicate_loss_raw": 0.0,
+    "witness_consistent_at_duplicate_states": true,
+    "upper_full": 0.1758892980341309,
+    "lower_full": 0.17588929803014552
+  },
+  "envelopes": {
+    "0.95": {
+      "points": 5089,
+      "distinct_states": 5089,
+      "pair_count": 12946416,
+      "finite_constraint_pairs": 12852055,
+      "lower": 0.16196318313540045,
+      "upper": 0.17739331112588755,
+      "solver_gap": 0.015430127990487097,
+      "rounds": 5,
+      "active_edges": 101602,
+      "initial_lower": 0.13871826031946152,
+      "initial_upper": 0.2696488337227689,
+      "ball_lower": 0.16196318313540045,
+      "assignment_upper": 0.17739331112588755,
+      "upper_full": 0.18043613895076605,
+      "lower_full": 0.16506308711031026,
+      "witness_max_ratio": 3.6559533872848013,
+      "witness_violations": 972461,
+      "witness_violation_fraction": 0.07511430190409454,
+      "witness_fraction_of_finite_violated": 0.07566579819336285,
+      "witness_max_excess_raw": 39.60990989340243,
+      "witness_feasible": false
+    }
+  }
+}

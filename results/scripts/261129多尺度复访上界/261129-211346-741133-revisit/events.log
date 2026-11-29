@@ -1,0 +1,27 @@
+2026-11-29T21:13:46+08:00 results/scripts/261129多尺度复访上界/261129-211346-741133-revisit all jobs 4
+2026-11-29T21:13:47+08:00 spatial_ewma8 calibrated
+2026-11-29T21:13:47+08:00 spatial_raw calibrated
+2026-11-29T21:13:47+08:00 nb32_h32 calibrated
+2026-11-29T21:13:47+08:00 nb32_h8 calibrated
+2026-11-29T21:13:47+08:00 shear_nb120 calibrated
+2026-11-29T21:13:47+08:00 froze all training calibrations
+2026-11-29T21:13:52+08:00 nb32_h8 validation_4 evaluated
+2026-11-29T21:13:52+08:00 spatial_raw validation_4 evaluated
+2026-11-29T21:13:53+08:00 spatial_raw validation_6 evaluated
+2026-11-29T21:13:54+08:00 nb32_h32 validation_4 evaluated
+2026-11-29T21:13:55+08:00 spatial_ewma8 validation_4 evaluated
+2026-11-29T21:13:55+08:00 nb32_h8 validation_6 evaluated
+2026-11-29T21:13:59+08:00 nb32_h32 validation_6 evaluated
+2026-11-29T21:14:00+08:00 spatial_ewma8 validation_6 evaluated
+2026-11-29T21:14:00+08:00 spatial_raw test_4 evaluated
+2026-11-29T21:14:01+08:00 spatial_raw test_6 evaluated
+2026-11-29T21:14:05+08:00 nb32_h8 test_4 evaluated
+2026-11-29T21:14:05+08:00 shear_nb120 validation_4 evaluated
+2026-11-29T21:14:08+08:00 nb32_h8 test_6 evaluated
+2026-11-29T21:14:09+08:00 shear_nb120 validation_6 evaluated
+2026-11-29T21:14:15+08:00 nb32_h32 test_4 evaluated
+2026-11-29T21:14:20+08:00 nb32_h32 test_6 evaluated
+2026-11-29T21:14:21+08:00 spatial_ewma8 test_4 evaluated
+2026-11-29T21:14:21+08:00 shear_nb120 test_4 evaluated
+2026-11-29T21:14:26+08:00 shear_nb120 test_6 evaluated
+2026-11-29T21:14:28+08:00 spatial_ewma8 test_6 evaluated

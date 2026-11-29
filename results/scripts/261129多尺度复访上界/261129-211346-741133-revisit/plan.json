@@ -1,0 +1,45 @@
+{
+  "created": "2026-11-29T21:13:46+08:00",
+  "source": "results/scripts/261129多方案符号回归/261129-204229-955559-comparison",
+  "cases": [
+    "nb32_h8",
+    "nb32_h32",
+    "spatial_raw",
+    "spatial_ewma8",
+    "shear_nb120"
+  ],
+  "train": [
+    1024,
+    17280
+  ],
+  "splits": {
+    "validation": [
+      17920,
+      23040
+    ],
+    "test": [
+      23680,
+      28800
+    ]
+  },
+  "primary_visits_per_fold": 4,
+  "sensitivity_visits_per_fold": 6,
+  "training_coverage": 0.8,
+  "anchors": 512,
+  "block_length": 256,
+  "primary_quantile": 0.95,
+  "sensitivity_quantiles": [
+    0.9,
+    0.99
+  ],
+  "bandwidth": "largest admissible radius within one paired block SE on a common core",
+  "primary": "all-pair step amplitude cap on supported endpoints",
+  "secondary": "nested within-cell RMS caps with training grid origin and training shell amplitudes",
+  "target": "one-frame increment; sum coordinate SSE / total centered sum of squares",
+  "gap_policy": "unsupported test rows unconstrained; full denominator",
+  "solver": {
+    "max_rounds": 5,
+    "iterations": 300,
+    "refine_if_full_width_above": 0.01
+  }
+}

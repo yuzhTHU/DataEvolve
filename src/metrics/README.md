@@ -68,6 +68,10 @@ CUDA 12 机器可运行 `venv/bin/python -m pip install cupy-cuda12x` 启用大�
 
 实现逐一检查点对，内存消耗随评分点数平方增长，适用于已选定的一批评分点。既有 `state_increment_r2` 使用邻居内部的散布，可能高于或低于一个已知公式的得分。窄带数据的复算、总体噪声上限、曲率约束和假设见[研究笔记](../../notes/261129符号回归的平滑尺度与R2上界.md)。
 
+### 用历史复访校准空间尺度
+
+`src.metrics.revisit.calibrate_support(x_train, y_train)` 从隔开的时间块中估计复访覆盖率和局部均值随距离的变化，返回支持半径、选定半径和连续距离壳层的响应幅度。对远期状态，`query_support` 计算同一半径内的双折复访数。可在受支持行上用 `make_modulus` 和 `epsilon_ceiling` 计算逐对约束下的最优 R² 区间，用 `audit_witness` 检查已知公式，或用 `rms_ceiling` 检验嵌套方格内的均方变化约束。全段分母、未覆盖行的处理和五方案反例见[实验笔记](../../notes/261129多尺度复访与R2上界.md)。
+
 ## 模型评审
 
 `llm_review(processor, evaluation, api=api, context="")` 接受预处理函数、步骤列表或方法描述，并结合已有数值指标请求一次模型评审。返回的 `score` 在 0 到 1 之间，`reason` 给出理由。
