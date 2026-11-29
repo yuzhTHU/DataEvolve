@@ -66,7 +66,7 @@ def get_parser():
     parser.add_argument("--diagnostic-variables", type=count_or_all, default=16, help="补充指标取输出的前多少列，all 表示全部")
     parser.add_argument("--review-weight", type=float, help="LLMEvaluator 的模型评分权重，默认为 0（只记录评语）")
     parser.add_argument("--progress-interval", type=progress_interval, default=DEFAULT_PROGRESS_INTERVAL,
-                        metavar="秒", help="进度报告间隔（秒），支持正小数")
+                        metavar="秒", help="进度报告间隔（秒），支持小数，设为 0 关闭定时报告")
     parser.add_argument("--output-root", type=Path, default=ROOT / "results/scripts" / Path(__file__).stem,
                         help="每次运行在此目录下新建独立子目录")
     return parser
