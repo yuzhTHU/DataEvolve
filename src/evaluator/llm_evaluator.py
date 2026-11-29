@@ -25,6 +25,12 @@ class LLMEvaluator(BaseEvaluator):
     def check_validity(self, data_processor: DataProcessor) -> bool:
         return self.evaluator.check_validity(data_processor)
 
+    def measured_metrics(self, details):
+        values = self.evaluator.measured_metrics(details["numeric"])
+        review = details["review"]
+        values["llm_review"] = review["score"] if review is not None else float("nan")
+        return values
+
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
         numeric, details = self.evaluator.evaluate(data_processor)
         try:

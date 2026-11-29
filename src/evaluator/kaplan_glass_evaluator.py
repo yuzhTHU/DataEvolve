@@ -15,6 +15,10 @@ class KaplanGlassEvaluator(BaseEvaluator):
         self.bins = integer(bins, "bins", 2)
         self.min_visits = integer(min_visits, "min_visits", 2)
 
+    def measured_metrics(self, details):
+        value = details["score"]
+        return {"kaplan_glass": value if value is not None else math.nan}
+
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
         return self.score_segments(data_processor, self._score_segment)
 

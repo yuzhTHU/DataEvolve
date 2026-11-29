@@ -37,7 +37,7 @@ def wayland(data, *, lag=1, neighbors=5, theiler=1, max_points=512):
 wayland.accepts_native_matrix = True
 
 
-def pecora_continuity(data, epsilon, *, delta=None, lag=1, theiler=1, max_points=256):
+def pecora_continuity(data, epsilon, *, delta=None, lag=1, theiler=1, max_points=256) -> float:
     """Mean Pecora–Carroll–Heagy continuity confidence at a fixed output radius.
 
     The input ball shrinks to exclude the first neighbor outside the output ball.
@@ -144,7 +144,7 @@ def delay_embed(data, dimension, *, delay=1):
     return np.concatenate([x[start - j*delay : len(x) - j*delay] for j in range(dimension)], axis=1)
 
 
-def false_nearest_neighbors(data, dimension, *, delay=1, theiler=1, rtol=10, atol=2, max_points=512):
+def false_nearest_neighbors(data, dimension, *, delay=1, theiler=1, rtol=10, atol=2, max_points=512) -> float:
     """Fraction false after adding one delay block, using both Kennel distance criteria."""
     x = series(data)
     z = delay_embed(x, integer(dimension, "dimension") + 1, delay=delay)

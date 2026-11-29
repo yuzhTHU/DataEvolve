@@ -7,29 +7,19 @@ import inspect
 import numpy as np
 from itertools import islice
 from copy import deepcopy
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..api import BaseAPI
-from ..core import BrainNeuronData
+from ..core import BrainNeuronData, Solution
 from ..evaluator import BaseEvaluator, KaplanGlassEvaluator
-from ..evaluator.base_evaluator import DataProcessor
 from ..metrics.utils import integer
 from ..operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, OperationTimeout
 from ..utils.deadline import timeout_seconds
+from .report import fill_scalar_metrics, scalar_catalog
 from .pipeline import build_processor, start_name
 
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass
-class Solution:
-    round: int
-    steps: list[dict]
-    score: float
-    details: dict
-    processor: DataProcessor = field(repr=False)
 
 
 def _start_steps(start, operations):
@@ -80,7 +70,7 @@ class DataProcessorEvolver:
     """
 
     def __init__(self, data, api: BaseAPI, evaluator: BaseEvaluator, *, operations=None,
-                 operation_timeout=DEFAULT_OPERATION_TIMEOUT):
+                 operation_timeout=DEFAULT_OPERATION_TIMEOUT, bins=None, diagnostic_frames=2048, diagnostic_variables=16):
         if np.shape(data) != evaluator.data.shape:
             raise ValueError("data and the evaluator's input must have the same shape")
         self.data = evaluator.data
@@ -90,12 +80,45 @@ class DataProcessorEvolver:
         self.operations = dict(OPERATIONS if operations is None else operations)
         self.history: list[Solution] = []
         self.failures: list[dict] = []
+        numeric = getattr(evaluator, "evaluator", evaluator)
+        self.diagnostics = dict(bins=getattr(numeric, "bins", 4) if bins is None else bins,
+                                frames=diagnostic_frames, variables=diagnostic_variables)
+        self.catalog = scalar_catalog()
+        self.original = None
         self._tried = {}
+
+    def _evaluate(self, generation, steps, processor):
+        score, details, report = self.evaluator(processor)
+        solution = Solution(generation, steps, score, details, processor, self.evaluator.measured_metrics(details))
+        return solution, report
+
+    def _complete_metrics(self, solution):
+        try:
+            fill_scalar_metrics(solution, self.evaluator, self.catalog, **self.diagnostics)
+        except Exception as exc:
+            logger.warning("补充指标失败（步骤 %s）：%s", solution.steps, exc)
+            for group in self.catalog.values():
+                for name in group:
+                    solution.metrics.setdefault(name, math.nan)
+
+    def metric_summary(self, solution):
+        baseline = self.original.metrics if self.original is not None else {}
+        entries = []
+        for name in sorted(solution.metrics.keys() | baseline.keys()):
+            value = solution.metrics.get(name, math.nan)
+            original = baseline.get(name, math.nan)
+            change = "未定义"
+            if math.isfinite(value) and math.isfinite(original) and original != 0:
+                change = f"{(value - original) / abs(original):+.2%}"
+            reading = f"{value:.8g}" if math.isfinite(value) else "未定义"
+            entries.append(f"{name}={reading} ({change})")
+        return "，指标（相对 original） " + ", ".join(entries) if entries else ""
 
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
         score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
-        logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}")
+        metrics = self.metric_summary(topk_solutions[0]) if topk_solutions else ""
+        logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}{metrics}")
 
         catalog = [_catalog_entry(name, operation) for name, operation in self.operations.items()]
         system_lines = [
@@ -171,6 +194,7 @@ class DataProcessorEvolver:
         rounds = integer(rounds, "rounds", 0)
         candidates_per_round = integer(candidates_per_round, "candidates_per_round")
         top_k = integer(top_k, "top_k")
+        self.original = None
         self.history.clear()
         self.failures.clear()
         self._tried.clear()
@@ -191,6 +215,7 @@ class DataProcessorEvolver:
                     candidates = []
                     feedback.append({"error": str(exc)})
 
+            round_solutions = []
             for steps in candidates[:candidates_per_round]:
                 try:
                     key = json.dumps(steps, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -199,8 +224,15 @@ class DataProcessorEvolver:
                     self._tried[key] = None
                     processor = build_processor(steps, self.operations, start=callable_start,
                                                 operation_timeout=self.operation_timeout)
-                    score, details, report = self.evaluator(processor)
-                    if not math.isfinite(score):
+                    if not steps and self.original is not None:
+                        solution = Solution(generation, steps, self.original.score, self.original.details,
+                                            processor, self.original.metrics.copy())
+                        report = self.evaluator.format_details(solution.details)
+                    else:
+                        solution, report = self._evaluate(generation, steps, processor)
+                        if not steps:
+                            self.original = solution
+                    if not math.isfinite(solution.score):
                         feedback.append({"steps": steps, "error": f"undefined score: {report}"})
                         continue
                 except OperationTimeout as exc:
@@ -211,10 +243,20 @@ class DataProcessorEvolver:
                         raise ValueError(f"invalid search start: {exc}") from exc
                     feedback.append({"steps": steps, "error": str(exc)})
                     continue
-                solution = Solution(generation, steps, score, details, processor)
+                round_solutions.append(solution)
                 self.history.append(solution)
                 leaders.append(solution)
 
+            if round_solutions:
+                if self.original is None:
+                    identity = build_processor([], self.operations)
+                    try:
+                        self.original, _ = self._evaluate(0, [], identity)
+                    except Exception as exc:
+                        logger.warning("原始输入评分失败：%s", exc)
+                        self.original = Solution(0, [], -math.inf, {}, identity)
+                self._complete_metrics(self.original)
+                self._complete_metrics(max(round_solutions, key=lambda s: s.score))
             leaders = sorted(leaders, key=lambda s: s.score, reverse=True)[:top_k]
             self.failures.extend({"round": generation, **item} for item in feedback)
 

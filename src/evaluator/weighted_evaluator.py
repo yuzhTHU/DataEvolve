@@ -21,6 +21,15 @@ class WeightedEvaluator(BaseEvaluator):
             raise ValueError("metrics must map nonempty names to scalar metric functions")
         self.weights = self._weights(self.metrics, weights)
 
+    def measured_metrics(self, details):
+        segments = details.get("segments", [details])
+        lengths = [segment["shape"][0] for segment in segments]
+        return {
+            name: float(np.average([s["values"][name] for s in segments], weights=lengths))
+            if all(s["values"][name] is not None for s in segments) else math.nan
+            for name in self.metrics
+        }
+
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
         return self.score_segments(data_processor, self._score_segment)
 

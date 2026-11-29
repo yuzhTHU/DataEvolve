@@ -3,6 +3,7 @@
 import argparse
 import json
 import logging
+import math
 import reprlib
 import sys
 from datetime import datetime
@@ -144,7 +145,9 @@ def main(args):
         if args.rounds > 0 or args.evaluator == "LLMEvaluator":
             api = client_class(model=args.model, thinking_mode=args.thinking_mode)
         evaluator = make_evaluator(args, data, api)
-        search = DataProcessorEvolver(data, api, evaluator, operations=operations, operation_timeout=args.operation_timeout)
+        search = DataProcessorEvolver(data, api, evaluator, operations=operations, operation_timeout=args.operation_timeout,
+                                      bins=args.bins, diagnostic_frames=args.diagnostic_frames,
+                                      diagnostic_variables=args.diagnostic_variables)
         search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round, top_k=args.top_k)
     except KeyboardInterrupt:
         status = "interrupted"
@@ -162,7 +165,8 @@ def main(args):
                 # Expand a replayed callable prefix so best.json can be used again with the original function.
                 if args.start_callable and config["start_steps"] is not None and steps[:1] == marker:
                     steps = config["start_steps"] + steps[1:]
-                record = {"round": trial.round, "steps": steps, "score": trial.score, "details": trial.details}
+                record = {"round": trial.round, "steps": steps, "score": trial.score, "details": trial.details,
+                          "metrics": {k: v if math.isfinite(v) else None for k, v in trial.metrics.items()}}
                 history.append(record)
                 if winner is None or trial.score > winner.score:
                     winner, best = trial, record
@@ -170,7 +174,7 @@ def main(args):
         write_json(run_dir / "result.json", {"status": status, "best": best, "history": history, "failures": failures})
         if best is not None:
             write_json(run_dir / "best.json", best["steps"])
-            logging.info(f"最佳得分 {best['score']:.8g}，第 {best['round']} 轮，步骤 {best['steps']}")
+            logging.info(f"最佳得分 {best['score']:.8g}，第 {best['round']} 轮，步骤 {best['steps']}{search.metric_summary(winner)}")
         logging.info(f"状态 {status}，有效方案 {len(history)} 个，未评分记录 {len(failures)} 条")
     if winner is not None and status != "interrupted":
         try:

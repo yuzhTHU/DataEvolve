@@ -107,6 +107,32 @@ def _segment_report(data, bins, frames, variables, metrics, timeout):
     }
 
 
+def scalar_catalog():
+    """Full-output scoring metrics and scalar-returning window diagnostics."""
+    groups = discover_metrics()
+    return {"full": groups["full"], "window": {
+        name: metric for name, metric in groups["window"].items()
+        if signature(metric).return_annotation is float
+    }}
+
+
+def fill_scalar_metrics(solution, evaluator, catalog, *, bins, frames, variables):
+    missing = {scope: {name: metric for name, metric in group.items() if name not in solution.metrics}
+               for scope, group in catalog.items()}
+    if not any(missing.values()):
+        return
+    output = evaluator.process(solution.processor, validate=False)
+    segments = [output.data[s] for s in output.segments] if isinstance(output, BrainNeuronData) else [output]
+    readings = []
+    for segment in segments:
+        report = _segment_report(segment, bins, frames, variables, missing, evaluator.metric_timeout)
+        readings.append({**report["full"], **report["window"]})
+    lengths = [len(s) for s in segments]
+    for name in readings[0]:
+        values = [reading[name] for reading in readings]
+        solution.metrics[name] = float("nan") if None in values else float(np.average(values, weights=lengths))
+
+
 def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None,
                   metric_timeout=DEFAULT_METRIC_TIMEOUT):
     """Compute diagnostics within each run and request one review for the winning pipeline."""

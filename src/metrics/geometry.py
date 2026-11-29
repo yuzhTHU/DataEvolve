@@ -25,7 +25,7 @@ def divergence_curve(data, max_lag, *, theiler=1, max_points=512):
     return curve
 
 
-def lyapunov_exponent(data, fit, *, dt=1.0, theiler=1, max_points=512):
+def lyapunov_exponent(data, fit, *, dt=1.0, theiler=1, max_points=512) -> float:
     """Slope of the divergence curve on an explicit inclusive (first, last) frame range."""
     first, last = fit
     integer(first, "first", 0)
@@ -85,7 +85,7 @@ def correlation_sum(data, radii, *, theiler=1):
     return counts / eligible
 
 
-def correlation_dimension(data, radii, *, theiler=1):
+def correlation_dimension(data, radii, *, theiler=1) -> float:
     """Log-log slope on the supplied scaling range. Zero or saturated C gives NaN."""
     c = correlation_sum(data, radii, theiler=theiler)
     if len(c) < 2 or np.any((c <= 0) | (c >= 1)):

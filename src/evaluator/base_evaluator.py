@@ -4,7 +4,6 @@ import inspect
 import json
 import math
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
@@ -12,10 +11,10 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from ..core import BrainNeuronData
+from ..core.solution import DataProcessor
 from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
 from ..metrics.utils import matrix, series
 
-DataProcessor = Callable[[np.ndarray | BrainNeuronData], ArrayLike | BrainNeuronData]
 Evaluation = tuple[float, dict[str, Any]]
 
 
@@ -36,6 +35,11 @@ class BaseEvaluator(ABC):
             raise ValueError("data_processor must be callable with one positional input")
         score, details = self.evaluate(data_processor)
         return score, details, self.format_details(details)
+
+    def measured_metrics(self, details):
+        """Extract scalar readings already computed by this evaluator."""
+        name = details.get("metric")
+        return {name: details["score"]} if name and details.get("score") is not None else {}
 
     def check_validity(self, data_processor: DataProcessor) -> bool:
         """Check the call signature without running the candidate."""

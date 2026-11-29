@@ -13,13 +13,13 @@ def _entropy(counts):
     return float(-np.sum(p * np.log2(p)))
 
 
-def state_entropy(data, *, bins=8):
+def state_entropy(data, *, bins=8) -> float:
     """Shannon entropy (bits) of the occupied joint grid cells."""
     ids = symbols(series(data), bins)
     return _entropy(np.bincount(ids))
 
 
-def conditional_entropy(data, *, bins=8, history=1, delay=1, dt=1.0):
+def conditional_entropy(data, *, bins=8, history=1, delay=1, dt=1.0) -> float:
     """Empirical H(next symbol | history) in bits per unit time, on matched words."""
     ids = symbols(series(data), bins)
     history = integer(history, "history")
@@ -54,7 +54,7 @@ def _transition(a, b, n):
     return diags(1 / np.maximum(totals, 1)) @ counts
 
 
-def markov_error(data, *, bins=8, lag=1):
+def markov_error(data, *, bins=8, lag=1) -> float:
     """Weighted total variation between observed two-step and composed one-step transitions."""
     ids = symbols(series(data), bins)
     lag = integer(lag, "lag")
