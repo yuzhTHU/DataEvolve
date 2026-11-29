@@ -65,6 +65,9 @@ def get_parser():
     parser.add_argument("--diagnostic-frames", type=count_or_all, default=2048, help="补充指标取输出的前多少帧，all 表示全部")
     parser.add_argument("--diagnostic-variables", type=count_or_all, default=16, help="补充指标取输出的前多少列，all 表示全部")
     parser.add_argument("--review-weight", type=float, help="LLMEvaluator 的模型评分权重，默认为 0（只记录评语）")
+    parser.add_argument("--log-level", type=str.upper, default="INFO",
+                        choices=("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
+                        help="终端与 run.log 的日志级别，DEBUG 显示每个操作和指标的详细日志")
     parser.add_argument("--progress-interval", type=progress_interval, default=DEFAULT_PROGRESS_INTERVAL,
                         metavar="秒", help="进度报告间隔（秒），支持小数，设为 0 关闭定时报告")
     parser.add_argument("--output-root", type=Path, default=ROOT / "results/scripts" / Path(__file__).stem,
@@ -128,10 +131,13 @@ def load_start(spec, callable_path, operations, operation_timeout=DEFAULT_OPERAT
 def main(args):
     run_dir = args.output_root.resolve() / datetime.now().strftime("%y%m%d-%H%M%S-%f-search")
     run_dir.mkdir(parents=True)
-    configure_logging(run_dir / "run.log", force=True)
-    # The timing benchmark consumes per-operation INFO records. Filter them only here.
-    for name in ("src.operations._timeout", "httpx", "httpcore", "openai"):
-        logging.getLogger(name).setLevel(logging.WARNING)
+    level = getattr(logging, args.log_level)
+    configure_logging(run_dir / "run.log", level=level, force=True)
+    # Operation timings are INFO records for the benchmark, but detailed output here.
+    quiet_level = max(level, logging.WARNING)
+    logging.getLogger("src.operations._timeout").setLevel(level if level == logging.DEBUG else quiet_level)
+    for name in ("httpx", "httpcore", "openai"):
+        logging.getLogger(name).setLevel(quiet_level)
     logging.info("开始搜索  |  %d 轮 × 每轮 %d 个候选  |  评分器 %s\n    模型  %s\n    输出  %s",
                  args.rounds, args.candidates_per_round, args.evaluator, args.model, run_dir)
     with report_progress("加载输入数据", interval=args.progress_interval) as progress:
