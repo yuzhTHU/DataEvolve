@@ -160,7 +160,9 @@ def main():
     data = load_brain_neuron_data(ROOT / "data/processed")
     trace = Trace(args.output)
     evaluator = TimedEvaluator(data, trace)
-    logging.getLogger("src.operations._timeout").addHandler(OperationLog(trace))
+    timing_logger = logging.getLogger("src.operations._timeout")
+    timing_logger.setLevel(logging.DEBUG)
+    timing_logger.addHandler(OperationLog(trace))
     write_json(args.output / "config.json", {"shape": list(data.shape), "weights": WEIGHTS, "seconds_per_metric": 10,
                "seconds_per_operation": args.operation_timeout, "first_reply_source": args.first_reply,
                "gpu": os.getenv("CUDA_VISIBLE_DEVICES"), "model": None if args.replay else "intern-s2",

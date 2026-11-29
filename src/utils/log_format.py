@@ -42,14 +42,16 @@ class ElapsedFormatter(logging.Formatter):
         return f"{style}{prefix} {message}{reset}"
 
 
-def configure_logging(log_file=None, *, level=logging.INFO, force=False):
+def configure_logging(log_file=None, *, level=logging.INFO, file_level=None, force=False):
     """Configure the root logger. Import logging near startup for accurate elapsed times."""
     console = logging.StreamHandler()
     is_terminal = getattr(console.stream, "isatty", lambda: False)()
+    console.setLevel(level)
     console.setFormatter(ElapsedFormatter(color=is_terminal))
     handlers = [console]
     if log_file is not None:
         file_handler = logging.FileHandler(log_file, encoding="utf-8", delay=True)
+        file_handler.setLevel(level if file_level is None else file_level)
         file_handler.setFormatter(ElapsedFormatter())
         handlers.append(file_handler)
-    logging.basicConfig(level=level, handlers=handlers, force=force)
+    logging.basicConfig(level=min(handler.level for handler in handlers), handlers=handlers, force=force)

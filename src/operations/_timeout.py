@@ -87,5 +87,5 @@ def run_operation(operation, data, *, name=None, timeout=DEFAULT_OPERATION_TIMEO
         raise
     finally:
         elapsed = monotonic() - start
-        logger.info("操作 %s %s，耗时 %.3f 秒", name, status, elapsed,
+        logger.debug("操作 %s %s，耗时 %.3f 秒", name, status, elapsed,
                     extra={"operation_timing": {"operation": name, "status": status, "seconds": elapsed}})
