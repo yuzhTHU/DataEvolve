@@ -1,0 +1,43 @@
+{
+  "rows": 16256,
+  "seeds": [
+    261129029,
+    261129030,
+    261129031,
+    261129032,
+    261129033,
+    261129034,
+    261129035,
+    261129036
+  ],
+  "targets": "raw two-dimensional response; exact population noise trace and R²",
+  "design": "independent uniform coordinates on [-1,1]",
+  "cases": {
+    "noise_only": "Y=E",
+    "linear_constant_noise": "Y=sqrt(3)X+E",
+    "linear_varying_noise": "Y=sqrt(3)X+sqrt(1+0.8X[0])*E",
+    "unresolved_smooth": "Y=sqrt(2)*(cos(256πX[0]),sin(256πX[0]))"
+  },
+  "error": "E~N(0,0.25I) independent of X",
+  "truth": {
+    "noise_only": [
+      0.5,
+      0.0
+    ],
+    "linear_constant_noise": [
+      0.5,
+      0.8
+    ],
+    "linear_varying_noise": [
+      0.5,
+      0.8
+    ],
+    "unresolved_smooth": [
+      0.0,
+      1.0
+    ]
+  },
+  "jackknife": "first seed, same primary method as the real data; group_frames=1024",
+  "primary": "mean raw anchor intercept / response total variance, no clipping",
+  "jobs": 3
+}

@@ -1,0 +1,23 @@
+{
+  "role": "post-forecast deterministic control; no estimator selection",
+  "forecast_dir": "results/scripts/261129复访外推噪声/261129-215446-425905-nugget",
+  "primary_lock_sha256": "9c37c4e2984d4fc1814092958d346f34908b5340741f601aa64a079cc0bb0675",
+  "source": "results/scripts/261129多方案符号回归/261129-204229-955559-comparison",
+  "cases": [
+    "nb32_h8",
+    "nb32_h32",
+    "spatial_raw",
+    "spatial_ewma8",
+    "shear_nb120"
+  ],
+  "splits": [
+    "training",
+    "test"
+  ],
+  "rules": {
+    "power": 2,
+    "width": 3
+  },
+  "unit": "divide each raw intercept by variance of observed Y",
+  "jobs": 3
+}

@@ -1,0 +1,110 @@
+{
+  "rows": 16256,
+  "original_variance": 1698.7827061526286,
+  "halves": [
+    {
+      "evaluation": [
+        0,
+        8000
+      ],
+      "pilot": [
+        8256,
+        16256
+      ],
+      "pilot_diagnostics": {
+        "k": 90,
+        "query_count": 8000,
+        "rank_deficient": 0,
+        "neighborhood_radius_p50_p99": [
+          56.72136151821229,
+          328.36485622894105
+        ],
+        "prediction_norm_in_pilot_rms_q99_max": [
+          1.989107772331705,
+          2.658478493163483
+        ],
+        "finite_condition_q99_max": [
+          4.2057457842150034,
+          10.829988766555827
+        ]
+      },
+      "pilot_predictive_r2": 0.4063885128706781,
+      "eval_variance": 1633.3381859149076,
+      "raw": {
+        "anchors": 256,
+        "supported": 256,
+        "coverage": 1.0,
+        "noise": 357.04220825612384,
+        "r2": 0.789824674478382,
+        "median_inner_distance_rms": 0.15006963061571402
+      },
+      "detrended": {
+        "anchors": 256,
+        "supported": 256,
+        "coverage": 1.0,
+        "noise": 363.5057613075686,
+        "r2": 0.7860198599909051,
+        "median_inner_distance_rms": 0.15006963061571402
+      }
+    },
+    {
+      "evaluation": [
+        8256,
+        16256
+      ],
+      "pilot": [
+        0,
+        8000
+      ],
+      "pilot_diagnostics": {
+        "k": 90,
+        "query_count": 8000,
+        "rank_deficient": 0,
+        "neighborhood_radius_p50_p99": [
+          82.38334748309735,
+          459.8238580564307
+        ],
+        "prediction_norm_in_pilot_rms_q99_max": [
+          2.43527071772036,
+          2.969987111688984
+        ],
+        "finite_condition_q99_max": [
+          10.097876532919969,
+          14.160697110802573
+        ]
+      },
+      "pilot_predictive_r2": -0.16566695078631444,
+      "eval_variance": 1778.7612530104998,
+      "raw": {
+        "anchors": 256,
+        "supported": 256,
+        "coverage": 1.0,
+        "noise": 719.6631884735751,
+        "r2": 0.5763653668788195,
+        "median_inner_distance_rms": 0.1518392728923291
+      },
+      "detrended": {
+        "anchors": 256,
+        "supported": 256,
+        "coverage": 1.0,
+        "noise": 809.8432246044597,
+        "r2": 0.523280274945477,
+        "median_inner_distance_rms": 0.1518392728923291
+      }
+    }
+  ],
+  "combined": {
+    "raw": {
+      "noise": 538.3526983648495,
+      "r2": 0.6830950206786007,
+      "supported": 512,
+      "coverage": 1.0
+    },
+    "detrended": {
+      "noise": 586.6744929560141,
+      "r2": 0.654650067468191,
+      "supported": 512,
+      "coverage": 1.0
+    }
+  }
+}

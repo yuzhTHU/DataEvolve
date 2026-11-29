@@ -1,0 +1,67 @@
+{
+  "time": "2026-11-29T21:54:46+08:00",
+  "source": "results/scripts/261129多方案符号回归/261129-204229-955559-comparison",
+  "cases": [
+    "nb32_h8",
+    "nb32_h32",
+    "spatial_raw",
+    "spatial_ewma8",
+    "shear_nb120"
+  ],
+  "splits": {
+    "training": [
+      1024,
+      17280
+    ],
+    "validation": [
+      17920,
+      23040
+    ],
+    "test": [
+      23680,
+      28800
+    ]
+  },
+  "n_anchors": 512,
+  "retained_block": 256,
+  "gap": 256,
+  "shells": "successive sqrt(2) radii in units of training total state RMS",
+  "positive_distance_predictor": "actual mean of d**power; equal occupied visit-block weights; both folds must supply visits",
+  "rules": {
+    "primary": {
+      "power": 2,
+      "width": 3
+    },
+    "linear_distance": {
+      "power": 1,
+      "width": 3
+    },
+    "four_shells": {
+      "power": 2,
+      "width": 4
+    },
+    "skip_nearest": {
+      "power": 2,
+      "width": 3,
+      "skip": 1
+    },
+    "six_blocks_per_fold": {
+      "power": 2,
+      "width": 3,
+      "visits_per_fold": 6
+    }
+  },
+  "primary_forecast": "1 - mean raw supported intercept / full training trace variance",
+  "negative_fits": "keep before averaging and scoring; projected score shown separately",
+  "primary_coverage_diagnostic": 0.8,
+  "jackknife_groups_frames": [
+    1024,
+    2048
+  ],
+  "diagnostics": [
+    "within-test same procedure",
+    "train noise divided by held-out response variance",
+    "train and within-test PySR on the same supported anchors"
+  ],
+  "primary_comparison": "training forecast minus previous frozen full-test PySR R2"
+}

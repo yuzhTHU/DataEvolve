@@ -1,0 +1,33 @@
+{
+  "time": "2026-11-29T21:54:47+08:00",
+  "hashes": {
+    "plan": "ddfc5926ae0c52bd8b9447fa42055453b743cf072efbd36441cd7b453d78ccc6",
+    "cases": {
+      "nb32_h8": {
+        "forecast": "a9629291d7f45b03e5cbe493e530ae7d8afa8cb5b8f2696ddecc480cf9f73109",
+        "anchors": "dfe594f6ed72b8595bc84a0fdcf1e8cfab1a4935c2d8a4429c0e78dc7e3a64b3",
+        "development": "1161d239a32fad96f9eb7687ce233b6637f142ac279ad2704e8bc9cd30500afc"
+      },
+      "nb32_h32": {
+        "forecast": "8332c11a80516dff8863652658347d84f8f7ba14c3fad02e643af7a542a18890",
+        "anchors": "91369b7cd3364d0a290aca75ae42aa1b3228d59fc332fc1694ec43a9378773cc",
+        "development": "1834cc5202326eb3db410c14d3e80d932f81bda2e9f7acc82ef19dd0ce560f5d"
+      },
+      "spatial_raw": {
+        "forecast": "1109245e91588c1b2875bf1a676ed6910063e8352247605b5096813d1085a91d",
+        "anchors": "3de9943099d943c201c02d50f206b2c2fe9a7426cafebe58353505114de18ba6",
+        "development": "0bc7ced2816b4e7e866637e5827088ae72634383bbdeb1d82de58ca9bf4a0aaf"
+      },
+      "spatial_ewma8": {
+        "forecast": "6ebbb596f66b293d3ffec6216891cd2c2150834ac3aea17e7583c902ed8b1bcd",
+        "anchors": "0ab5c7e4618ea1fd39c1c3bbd2ed55bef2273d1bf15a8236ed6cc4d85a4574ab",
+        "development": "d23ff4f8f8acef24b44529cfd770c89bba4db89fa6aae08636d01eae341518c6"
+      },
+      "shear_nb120": {
+        "forecast": "2ff43c03d9a3db9f45d528f0db3f9f404f5ccf63cff70afa7602fcead1043809",
+        "anchors": "c6bd49d12d27c093163545338605a51c86c94051540f80662e76c7482eb2077d",
+        "development": "9dfc755ae882156aa0b49ff976a7a6c8457e857a7c096634e1302434707cd459"
+      }
+    }
+  }
+}

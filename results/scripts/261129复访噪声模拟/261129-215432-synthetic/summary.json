@@ -1,0 +1,82 @@
+{
+  "noise_only": {
+    "population_r2": 0.0,
+    "population_noise": 0.5,
+    "mean_noise": 0.5055738617194085,
+    "mean_r2": -0.0071086169054151715,
+    "mean_r2_error": -0.0071086169054151715,
+    "r2_min": -0.04914406329065946,
+    "r2_max": 0.023925827943777733,
+    "mean_anchor_coverage": 1.0,
+    "mean_true_supported_noise": 0.5,
+    "mean_median_first_distance": 0.062373558720039496,
+    "first_seed_r2": -0.000557478743405504,
+    "first_seed_interval": {
+      "low": -0.04469096457690122,
+      "high": 0.04357600709008888,
+      "se": 0.020705855283055463,
+      "valid_replicates": 16,
+      "status": "ok"
+    }
+  },
+  "linear_constant_noise": {
+    "population_r2": 0.8,
+    "population_noise": 0.5,
+    "mean_noise": 0.5056963739212296,
+    "mean_r2": 0.7984551281560099,
+    "mean_r2_error": -0.0015448718439901032,
+    "r2_min": 0.7896196866619347,
+    "r2_max": 0.8064389397946236,
+    "mean_anchor_coverage": 1.0,
+    "mean_true_supported_noise": 0.5,
+    "mean_median_first_distance": 0.062373558720039496,
+    "first_seed_r2": 0.8001854137420357,
+    "first_seed_interval": {
+      "low": 0.7904950713298902,
+      "high": 0.8098757561541803,
+      "se": 0.004546362559851327,
+      "valid_replicates": 16,
+      "status": "ok"
+    }
+  },
+  "linear_varying_noise": {
+    "population_r2": 0.8,
+    "population_noise": 0.5,
+    "mean_noise": 0.5044818020221704,
+    "mean_r2": 0.798943698404308,
+    "mean_r2_error": -0.001056301595692033,
+    "r2_min": 0.7886541616865868,
+    "r2_max": 0.8097898911479556,
+    "mean_anchor_coverage": 1.0,
+    "mean_true_supported_noise": 0.49982332450137634,
+    "mean_median_first_distance": 0.062373558720039496,
+    "first_seed_r2": 0.8030980919096555,
+    "first_seed_interval": {
+      "low": 0.7906120524371931,
+      "high": 0.8155841313821186,
+      "se": 0.005858003769534941,
+      "valid_replicates": 16,
+      "status": "ok"
+    }
+  },
+  "unresolved_smooth": {
+    "population_r2": 1.0,
+    "population_noise": 0.0,
+    "mean_noise": 2.002422277991884,
+    "mean_r2": -0.0013036394370624788,
+    "mean_r2_error": -1.0013036394370625,
+    "r2_min": -0.019552756143686123,
+    "r2_max": 0.013854708297651341,
+    "mean_anchor_coverage": 1.0,
+    "mean_true_supported_noise": 0.0,
+    "mean_median_first_distance": 0.062373558720039496,
+    "first_seed_r2": 0.005582406333898504,
+    "first_seed_interval": {
+      "low": -0.03286914194835582,
+      "high": 0.04403395461615083,
+      "se": 0.018040093119893633,
+      "valid_replicates": 16,
+      "status": "ok"
+    }
+  }
+}

@@ -72,6 +72,10 @@ CUDA 12 机器可运行 `venv/bin/python -m pip install cupy-cuda12x` 启用大�
 
 `src.metrics.revisit.calibrate_support(x_train, y_train)` 从隔开的时间块中估计复访覆盖率和局部均值随距离的变化，返回支持半径、选定半径和连续距离壳层的响应幅度。对远期状态，`query_support` 计算同一半径内的双折复访数。可在受支持行上用 `make_modulus` 和 `epsilon_ceiling` 计算逐对约束下的最优 R² 区间，用 `audit_witness` 检查已知公式，或用 `rms_ceiling` 检验嵌套方格内的均方变化约束。全段分母、未覆盖行的处理和五方案反例见[实验笔记](../../notes/261129多尺度复访与R2上界.md)。
 
+### 从零距离半变差估计不可约噪声
+
+对一个连续时段的配对数组 `x, y`，用 `src.metrics.revisit.gather_shells(x, y)` 缓存每个锚点与隔开历史块的距离、观测数及响应半平方差。将结果交给 `fit_shells` 在有复访支持的连续壳层上外推到距离零。`block_jackknife(shells, y)` 删除相同时段内的锚点和伙伴，并重新选择壳层，给出对时间抽样波动的近似区间。跨坐标累加平方差，截距量纲为响应平方。五组真实时间序列中的误差、同一状态设计上的无噪声对照、未解析的小尺度信号和适用条件见[实验笔记](../../notes/261129复访壳层外推不可约噪声.md)。
+
 ## 模型评审
 
 `llm_review(processor, evaluation, api=api, context="")` 接受预处理函数、步骤列表或方法描述，并结合已有数值指标请求一次模型评审。返回的 `score` 在 0 到 1 之间，`reason` 给出理由。

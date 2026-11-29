@@ -1,0 +1,147 @@
+{
+  "nb32_h8": {
+    "training": {
+      "variance": 1698.7827061526318,
+      "supported": 512,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.4011071856855238,
+        "formula": 0.0028847647974298476,
+        "residual": 0.3995630110604131,
+        "cross": -0.0013405901723191338
+      },
+      "polarization_discrepancy": 2.7755575615628914e-17
+    },
+    "test": {
+      "variance": 1742.5235577103522,
+      "supported": 511,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.19340286403150017,
+        "formula": 0.014697782170805796,
+        "residual": 0.19300552449191666,
+        "cross": -0.014300442631222293
+      },
+      "polarization_discrepancy": 0.0
+    },
+    "formula_sha256": "026e20fdeaca66ae12dcd75670553d20af496e240065e7ced12a59fd2cae9e48"
+  },
+  "nb32_h32": {
+    "training": {
+      "variance": 375.7625060236696,
+      "supported": 512,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.039135471995174656,
+        "formula": 7.36060131067272e-05,
+        "residual": 0.04042652587504444,
+        "cross": -0.0013646598929765094
+      },
+      "polarization_discrepancy": 0.0
+    },
+    "test": {
+      "variance": 504.98879482659197,
+      "supported": 489,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.023796777139355258,
+        "formula": 1.6876430076775458e-05,
+        "residual": 0.01749419283919329,
+        "cross": 0.006285707870085193
+      },
+      "polarization_discrepancy": -8.673617379884035e-18
+    },
+    "formula_sha256": "efa77918f0959847148f300ba121591a2128c158fb3dcc58e0fe77b6f00f66dd"
+  },
+  "spatial_raw": {
+    "training": {
+      "variance": 236075.70789736975,
+      "supported": 512,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 1.083532072063633,
+        "formula": 0.00039334828960282064,
+        "residual": 1.0841203810762423,
+        "cross": -0.0009816573022121133
+      },
+      "polarization_discrepancy": 0.0
+    },
+    "test": {
+      "variance": 122423.59501512992,
+      "supported": 511,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 1.0139902137819696,
+        "formula": 6.607689881680895e-05,
+        "residual": 1.0227751796887166,
+        "cross": -0.008851042805563702
+      },
+      "polarization_discrepancy": 0.0
+    },
+    "formula_sha256": "1e133395993f05ae171db48be5ee536cdc639807baffcedf40e64a1e3aba45cc"
+  },
+  "spatial_ewma8": {
+    "training": {
+      "variance": 6138.636777064958,
+      "supported": 512,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 1.0690735896278958,
+        "formula": 0.0018694180558666785,
+        "residual": 1.0686709879046068,
+        "cross": -0.001466816332577725
+      },
+      "polarization_discrepancy": 0.0
+    },
+    "test": {
+      "variance": 4591.059918607095,
+      "supported": 459,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.9023362338839559,
+        "formula": 0.0005941815631494525,
+        "residual": 0.9002922182170249,
+        "cross": 0.0014498341037815221
+      },
+      "polarization_discrepancy": 1.6653345369377348e-16
+    },
+    "formula_sha256": "9c7c26b300b1bfbfce1e3fe4b176639c4ac3cbbc579cb1637f5d805168991b29"
+  },
+  "shear_nb120": {
+    "training": {
+      "variance": 0.018840815682410195,
+      "supported": 510,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.2524013952487253,
+        "formula": 0.23565983655979383,
+        "residual": 0.016324114041601105,
+        "cross": 0.00041744464733035197
+      },
+      "polarization_discrepancy": 6.938893903907228e-18
+    },
+    "test": {
+      "variance": 0.02454927891452705,
+      "supported": 442,
+      "n_anchors": 512,
+      "status": "ok",
+      "ratios": {
+        "observed": 0.3513545133576364,
+        "formula": 0.3261567562956459,
+        "residual": 0.007693742759922947,
+        "cross": 0.017504014302067564
+      },
+      "polarization_discrepancy": 1.3877787807814457e-17
+    },
+    "formula_sha256": "84e8f651eb85381ee1f3e5ffcbe26e7cda4f3a7bc558bf5012d11c41f97f3519"
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "training_estimate": {
+    "n_supported": 512,
+    "coverage": 1.0,
+    "n_anchors": 512,
+    "variance": 1698.7827061526318,
+    "state_rms": 327.2005888570024,
+    "status": "ok",
+    "noise": 681.3939503561203,
+    "r2": 0.5988928143144763,
+    "projected_r2": 0.5988928143144763,
+    "supported_variance": 1690.364306035518,
+    "supported_r2": 0.5968952089657986,
+    "negative_local_fraction": 0.0,
+    "nearest_distance_p10_med_p90": [
+      0.05353518773501394,
+      0.07803011250596917,
+      0.21475462265583678
+    ],
+    "outer_distance_median": 0.15428687417683268,
+    "inner_frames_median": 22.0,
+    "inner_blocks_median": 12.0
+  },
+  "rules": {
+    "primary": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 1698.7827061526318,
+      "state_rms": 327.2005888570024,
+      "status": "ok",
+      "noise": 681.3939503561203,
+      "r2": 0.5988928143144763,
+      "projected_r2": 0.5988928143144763,
+      "supported_variance": 1690.364306035518,
+      "supported_r2": 0.5968952089657986,
+      "negative_local_fraction": 0.0,
+      "nearest_distance_p10_med_p90": [
+        0.05353518773501394,
+        0.07803011250596917,
+        0.21475462265583678
+      ],
+      "outer_distance_median": 0.15428687417683268,
+      "inner_frames_median": 22.0,
+      "inner_blocks_median": 12.0
+    },
+    "linear_distance": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 1698.7827061526318,
+      "state_rms": 327.2005888570024,
+      "status": "ok",
+      "noise": 585.2550601425535,
+      "r2": 0.6554856262529143,
+      "projected_r2": 0.6554856262529143,
+      "supported_variance": 1690.364306035518,
+      "supported_r2": 0.6537698660265865,
+      "negative_local_fraction": 0.08984375,
+      "nearest_distance_p10_med_p90": [
+        0.05353518773501394,
+        0.07803011250596917,
+        0.21475462265583678
+      ],
+      "outer_distance_median": 0.15428687417683268,
+      "inner_frames_median": 22.0,
+      "inner_blocks_median": 12.0
+    },
+    "four_shells": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 1698.7827061526318,
+      "state_rms": 327.2005888570024,
+      "status": "ok",
+      "noise": 702.2783467742051,
+      "r2": 0.5865990722470265,
+      "projected_r2": 0.5865990722470265,
+      "supported_variance": 1690.364306035518,
+      "supported_r2": 0.5845402412564615,
+      "negative_local_fraction": 0.0,
+      "nearest_distance_p10_med_p90": [
+        0.05353518773501394,
+        0.07803011250596917,
+        0.21475462265583678
+      ],
+      "outer_distance_median": 0.21770974420902117,
+      "inner_frames_median": 22.0,
+      "inner_blocks_median": 12.0
+    },
+    "skip_nearest": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 1698.7827061526318,
+      "state_rms": 327.2005888570024,
+      "status": "ok",
+      "noise": 723.807664723016,
+      "r2": 0.573925692731897,
+      "projected_r2": 0.573925692731897,
+      "supported_variance": 1690.364306035518,
+      "supported_r2": 0.5718037454182925,
+      "negative_local_fraction": 0.0,
+      "nearest_distance_p10_med_p90": [
+        0.07569604410311231,
+        0.10941803506525238,
+        0.3022366782445886
+      ],
+      "outer_distance_median": 0.21770974420902117,
+      "inner_frames_median": 43.0,
+      "inner_blocks_median": 16.0
+    },
+    "six_blocks_per_fold": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 1698.7827061526318,
+      "state_rms": 327.2005888570024,
+      "status": "ok",
+      "noise": 730.748293627923,
+      "r2": 0.5698400442968325,
+      "projected_r2": 0.5698400442968325,
+      "supported_variance": 1690.364306035518,
+      "supported_r2": 0.5676977495213577,
+      "negative_local_fraction": 0.0,
+      "nearest_distance_p10_med_p90": [
+        0.07539118791803179,
+        0.1086877038392993,
+        0.30761159517022674
+      ],
+      "outer_distance_median": 0.21689472499780668,
+      "inner_frames_median": 38.0,
+      "inner_blocks_median": 16.0
+    }
+  },
+  "jackknife": {
+    "1024": {
+      "low": 0.5332556359308782,
+      "high": 0.6645299926980743,
+      "se": 0.030794619802440613,
+      "valid_replicates": 16,
+      "status": "ok"
+    },
+    "2048": {
+      "low": 0.4908028221368626,
+      "high": 0.70698280649209,
+      "se": 0.045711276159332924,
+      "valid_replicates": 8,
+      "status": "ok"
+    }
+  },
+  "splits": {
+    "training": {
+      "variance": 1698.7827061526318,
+      "pysr": 0.6295946476166354,
+      "noise_over_current_variance_r2": 0.5988928143144763,
+      "difference": -0.030701833302159143,
+      "pysr_supported_anchors": 0.625329679045566
+    },
+    "validation": {
+      "variance": 1488.2582605468997,
+      "pysr": 0.3419570577256369,
+      "noise_over_current_variance_r2": 0.5421534229511187,
+      "difference": 0.2569357565888394
+    },
+    "test": {
+      "variance": 1742.5235577103522,
+      "pysr": 0.3801878565017952,
+      "noise_over_current_variance_r2": 0.6089614126930594,
+      "difference": 0.21870495781268107,
+      "within_test": {
+        "n_supported": 511,
+        "coverage": 0.998046875,
+        "n_anchors": 512,
+        "variance": 1742.5235577103522,
+        "state_rms": 259.92598486964715,
+        "status": "ok",
+        "noise": 337.0090467035412,
+        "r2": 0.8065971359684998,
+        "projected_r2": 0.8065971359684998,
+        "supported_variance": 1718.3743780791872,
+        "supported_r2": 0.803879148221325,
+        "negative_local_fraction": 0.023483365949119372,
+        "nearest_distance_p10_med_p90": [
+          0.1484685191040459,
+          0.2170669622751526,
+          0.8698103225774236
+        ],
+        "outer_distance_median": 0.4312047784403592,
+        "inner_frames_median": 54.0,
+        "inner_blocks_median": 8.0,
+        "pysr_supported_anchors": 0.38293137207442585
+      }
+    }
+  }
+}

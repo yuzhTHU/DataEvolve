@@ -1,0 +1,196 @@
+{
+  "training_estimate": {
+    "n_supported": 512,
+    "coverage": 1.0,
+    "n_anchors": 512,
+    "variance": 375.7625060236696,
+    "state_rms": 102.53367098984936,
+    "status": "ok",
+    "noise": 14.705643031325968,
+    "r2": 0.9608645280048254,
+    "projected_r2": 0.9608645280048254,
+    "supported_variance": 373.65321455990636,
+    "supported_r2": 0.9606436062683243,
+    "negative_local_fraction": 0.013671875,
+    "nearest_distance_p10_med_p90": [
+      0.053003700081506885,
+      0.07746450035346444,
+      0.22061475560733418
+    ],
+    "outer_distance_median": 0.1544254383325412,
+    "inner_frames_median": 19.5,
+    "inner_blocks_median": 12.0
+  },
+  "rules": {
+    "primary": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 375.7625060236696,
+      "state_rms": 102.53367098984936,
+      "status": "ok",
+      "noise": 14.705643031325968,
+      "r2": 0.9608645280048254,
+      "projected_r2": 0.9608645280048254,
+      "supported_variance": 373.65321455990636,
+      "supported_r2": 0.9606436062683243,
+      "negative_local_fraction": 0.013671875,
+      "nearest_distance_p10_med_p90": [
+        0.053003700081506885,
+        0.07746450035346444,
+        0.22061475560733418
+      ],
+      "outer_distance_median": 0.1544254383325412,
+      "inner_frames_median": 19.5,
+      "inner_blocks_median": 12.0
+    },
+    "linear_distance": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 375.7625060236696,
+      "state_rms": 102.53367098984936,
+      "status": "ok",
+      "noise": 3.0961015910990497,
+      "r2": 0.9917604829075096,
+      "projected_r2": 0.9917604829075096,
+      "supported_variance": 373.65321455990636,
+      "supported_r2": 0.9917139704130589,
+      "negative_local_fraction": 0.236328125,
+      "nearest_distance_p10_med_p90": [
+        0.053003700081506885,
+        0.07746450035346444,
+        0.22061475560733418
+      ],
+      "outer_distance_median": 0.1544254383325412,
+      "inner_frames_median": 19.5,
+      "inner_blocks_median": 12.0
+    },
+    "four_shells": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 375.7625060236696,
+      "state_rms": 102.53367098984936,
+      "status": "ok",
+      "noise": 14.749607168449446,
+      "r2": 0.9607475282072971,
+      "projected_r2": 0.9607475282072971,
+      "supported_variance": 373.65321455990636,
+      "supported_r2": 0.9605259460009685,
+      "negative_local_fraction": 0.013671875,
+      "nearest_distance_p10_med_p90": [
+        0.053003700081506885,
+        0.07746450035346444,
+        0.22061475560733418
+      ],
+      "outer_distance_median": 0.2169689714090933,
+      "inner_frames_median": 19.5,
+      "inner_blocks_median": 12.0
+    },
+    "skip_nearest": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 375.7625060236696,
+      "state_rms": 102.53367098984936,
+      "status": "ok",
+      "noise": 14.736815375325778,
+      "r2": 0.960781570435882,
+      "projected_r2": 0.960781570435882,
+      "supported_variance": 373.65321455990636,
+      "supported_r2": 0.9605601803996708,
+      "negative_local_fraction": 0.01171875,
+      "nearest_distance_p10_med_p90": [
+        0.0752943586548378,
+        0.10897357555679027,
+        0.3093421281921176
+      ],
+      "outer_distance_median": 0.2169689714090933,
+      "inner_frames_median": 38.0,
+      "inner_blocks_median": 17.0
+    },
+    "six_blocks_per_fold": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 375.7625060236696,
+      "state_rms": 102.53367098984936,
+      "status": "ok",
+      "noise": 14.758287678405491,
+      "r2": 0.9607244271532619,
+      "projected_r2": 0.9607244271532619,
+      "supported_variance": 373.65321455990636,
+      "supported_r2": 0.9605027145403044,
+      "negative_local_fraction": 0.013671875,
+      "nearest_distance_p10_med_p90": [
+        0.07453457157785336,
+        0.10769455599769379,
+        0.3104703597740465
+      ],
+      "outer_distance_median": 0.21630546775041656,
+      "inner_frames_median": 34.0,
+      "inner_blocks_median": 17.0
+    }
+  },
+  "jackknife": {
+    "1024": {
+      "low": 0.9477907494155676,
+      "high": 0.9739383065940831,
+      "se": 0.00613374997146563,
+      "valid_replicates": 16,
+      "status": "ok"
+    },
+    "2048": {
+      "low": 0.9424439404015456,
+      "high": 0.9792851156081052,
+      "se": 0.00779006964462617,
+      "valid_replicates": 8,
+      "status": "ok"
+    }
+  },
+  "splits": {
+    "training": {
+      "variance": 375.7625060236696,
+      "pysr": 0.9568741819549413,
+      "noise_over_current_variance_r2": 0.9608645280048254,
+      "difference": 0.003990346049884019,
+      "pysr_supported_anchors": 0.9562355392418891
+    },
+    "validation": {
+      "variance": 428.13291329888017,
+      "pysr": 0.9034419282664119,
+      "noise_over_current_variance_r2": 0.9656516876546234,
+      "difference": 0.05742259973841346
+    },
+    "test": {
+      "variance": 504.98879482659197,
+      "pysr": 0.910882452692847,
+      "noise_over_current_variance_r2": 0.9708792686452068,
+      "difference": 0.0499820753119784,
+      "within_test": {
+        "n_supported": 489,
+        "coverage": 0.955078125,
+        "n_anchors": 512,
+        "variance": 504.98879482659197,
+        "state_rms": 115.19827466628355,
+        "status": "ok",
+        "noise": 12.017105808360007,
+        "r2": 0.9762032228606448,
+        "projected_r2": 0.9762032228606448,
+        "supported_variance": 472.13730694393536,
+        "supported_r2": 0.9745474343339977,
+        "negative_local_fraction": 0.06339468302658487,
+        "nearest_distance_p10_med_p90": [
+          0.15411090016641746,
+          0.30827471580180804,
+          0.8803239912181763
+        ],
+        "outer_distance_median": 0.6125981205206131,
+        "inner_frames_median": 84.0,
+        "inner_blocks_median": 8.0,
+        "pysr_supported_anchors": 0.9045853931281006
+      }
+    }
+  }
+}

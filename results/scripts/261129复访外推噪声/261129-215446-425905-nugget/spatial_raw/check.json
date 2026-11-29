@@ -1,0 +1,196 @@
+{
+  "training_estimate": {
+    "n_supported": 512,
+    "coverage": 1.0,
+    "n_anchors": 512,
+    "variance": 236075.70789736975,
+    "state_rms": 2290.9537512133693,
+    "status": "ok",
+    "noise": 255795.600941926,
+    "r2": -0.083532072063633,
+    "projected_r2": 0.0,
+    "supported_variance": 248977.09574232963,
+    "supported_r2": -0.027386074125681725,
+    "negative_local_fraction": 0.001953125,
+    "nearest_distance_p10_med_p90": [
+      0.03816129989693243,
+      0.0761045806696429,
+      0.30412742399525955
+    ],
+    "outer_distance_median": 0.1529866099099511,
+    "inner_frames_median": 25.0,
+    "inner_blocks_median": 10.0
+  },
+  "rules": {
+    "primary": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 236075.70789736975,
+      "state_rms": 2290.9537512133693,
+      "status": "ok",
+      "noise": 255795.600941926,
+      "r2": -0.083532072063633,
+      "projected_r2": 0.0,
+      "supported_variance": 248977.09574232963,
+      "supported_r2": -0.027386074125681725,
+      "negative_local_fraction": 0.001953125,
+      "nearest_distance_p10_med_p90": [
+        0.03816129989693243,
+        0.0761045806696429,
+        0.30412742399525955
+      ],
+      "outer_distance_median": 0.1529866099099511,
+      "inner_frames_median": 25.0,
+      "inner_blocks_median": 10.0
+    },
+    "linear_distance": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 236075.70789736975,
+      "state_rms": 2290.9537512133693,
+      "status": "ok",
+      "noise": 260626.13928044096,
+      "r2": -0.10399389078076648,
+      "projected_r2": 0.0,
+      "supported_variance": 248977.09574232963,
+      "supported_r2": -0.046787611139006646,
+      "negative_local_fraction": 0.017578125,
+      "nearest_distance_p10_med_p90": [
+        0.03816129989693243,
+        0.0761045806696429,
+        0.30412742399525955
+      ],
+      "outer_distance_median": 0.1529866099099511,
+      "inner_frames_median": 25.0,
+      "inner_blocks_median": 10.0
+    },
+    "four_shells": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 236075.70789736975,
+      "state_rms": 2290.9537512133693,
+      "status": "ok",
+      "noise": 251713.27974370064,
+      "r2": -0.06623964822813999,
+      "projected_r2": 0.0,
+      "supported_variance": 248977.09574232963,
+      "supported_r2": -0.010989701655941486,
+      "negative_local_fraction": 0.0,
+      "nearest_distance_p10_med_p90": [
+        0.03816129989693243,
+        0.0761045806696429,
+        0.30412742399525955
+      ],
+      "outer_distance_median": 0.21634143677187956,
+      "inner_frames_median": 25.0,
+      "inner_blocks_median": 10.0
+    },
+    "skip_nearest": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 236075.70789736975,
+      "state_rms": 2290.9537512133693,
+      "status": "ok",
+      "noise": 245262.24984639214,
+      "r2": -0.03891354189231566,
+      "projected_r2": 0.0,
+      "supported_variance": 248977.09574232963,
+      "supported_r2": 0.014920432278566098,
+      "negative_local_fraction": 0.005859375,
+      "nearest_distance_p10_med_p90": [
+        0.05354492620595714,
+        0.10770032726974921,
+        0.43324995902346475
+      ],
+      "outer_distance_median": 0.21634143677187956,
+      "inner_frames_median": 49.0,
+      "inner_blocks_median": 13.0
+    },
+    "six_blocks_per_fold": {
+      "n_supported": 512,
+      "coverage": 1.0,
+      "n_anchors": 512,
+      "variance": 236075.70789736975,
+      "state_rms": 2290.9537512133693,
+      "status": "ok",
+      "noise": 253125.29718927652,
+      "r2": -0.07222085424951397,
+      "projected_r2": 0.0,
+      "supported_variance": 248977.09574232963,
+      "supported_r2": -0.0166609761214338,
+      "negative_local_fraction": 0.001953125,
+      "nearest_distance_p10_med_p90": [
+        0.05349272816845119,
+        0.10872779015521764,
+        0.4463033108132002
+      ],
+      "outer_distance_median": 0.21684909770291116,
+      "inner_frames_median": 52.0,
+      "inner_blocks_median": 14.0
+    }
+  },
+  "jackknife": {
+    "1024": {
+      "low": -0.16097235925054953,
+      "high": -0.00609178487671648,
+      "se": 0.03633221689354069,
+      "valid_replicates": 16,
+      "status": "ok"
+    },
+    "2048": {
+      "low": -0.2173910391270649,
+      "high": 0.050326894999798893,
+      "se": 0.0566089800412332,
+      "valid_replicates": 8,
+      "status": "ok"
+    }
+  },
+  "splits": {
+    "training": {
+      "variance": 236075.70789736975,
+      "pysr": 0.01628650310899482,
+      "noise_over_current_variance_r2": -0.083532072063633,
+      "difference": -0.09981857517262782,
+      "pysr_supported_anchors": 0.006324491403939647
+    },
+    "validation": {
+      "variance": 214002.70145836845,
+      "pysr": 0.02078304457040503,
+      "noise_over_current_variance_r2": -0.1952914575318474,
+      "difference": -0.10431511663403803
+    },
+    "test": {
+      "variance": 122423.59501512992,
+      "pysr": 0.006337305778760904,
+      "noise_over_current_variance_r2": -1.089430562060468,
+      "difference": -0.0898693778423939,
+      "within_test": {
+        "n_supported": 511,
+        "coverage": 0.998046875,
+        "n_anchors": 512,
+        "variance": 122423.59501512992,
+        "state_rms": 1339.712023399447,
+        "status": "ok",
+        "noise": 124136.32728134886,
+        "r2": -0.01399021378196963,
+        "projected_r2": 0.0,
+        "supported_variance": 119950.27872533108,
+        "supported_r2": -0.034898197824143606,
+        "negative_local_fraction": 0.0,
+        "nearest_distance_p10_med_p90": [
+          0.1070324539558952,
+          0.2146153598330212,
+          0.6430947258260439
+        ],
+        "outer_distance_median": 0.42851563909849405,
+        "inner_frames_median": 67.0,
+        "inner_blocks_median": 8.0,
+        "pysr_supported_anchors": 0.006970567908091252
+      }
+    }
+  }
+}
