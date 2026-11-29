@@ -21,6 +21,7 @@ from src.utils.deadline import timeout_seconds
 from src.search import DataProcessorEvolver, build_processor
 from src.search.report import scoring_metrics
 from src.utils import write_json
+from src.utils.log_format import configure_logging
 
 WEIGHTS = {"spectral_entropy": 1, "increment_r2": 1, "wayland": -1}
 GUIDANCE = ("本实验的目标为 spectral_entropy + increment_r2 - wayland。每轮请探索三种输出规模："
@@ -155,8 +156,7 @@ def main():
                         datetime.now().strftime("%y%m%d-%H%M%S-%f"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
-                        handlers=[logging.FileHandler(args.output / "run.log"), logging.StreamHandler()])
+    configure_logging(args.output / "run.log")
     data = load_brain_neuron_data(ROOT / "data/processed")
     trace = Trace(args.output)
     evaluator = TimedEvaluator(data, trace)

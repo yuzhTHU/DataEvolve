@@ -24,6 +24,7 @@ from src.operations._timeout import allocate_output
 from src.operations.spatial import activity_groups
 from src.operations.temporal import _zscore_cpu
 from src.utils.cuda import try_cuda
+from src.utils.log_format import configure_logging
 
 
 def copy_traces(cp, x):
@@ -86,7 +87,7 @@ def main():
                         help="Compare with the previous release's GPU seeding and sklearn CPU training")
     parser.add_argument("--input", choices=["raw", "zscore"], default="zscore")
     args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    configure_logging()
     args.output.mkdir(parents=True, exist_ok=True)
     prefix = args.output / str(args.groups)
     cpu_file = ((args.reference or args.output) / str(args.groups)).with_suffix(".cpu.npz")

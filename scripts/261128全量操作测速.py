@@ -1,7 +1,6 @@
 """Measure selected preprocessing steps on every recorded frame and node."""
 
 import argparse
-import logging
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -14,6 +13,7 @@ import numpy as np
 from src.core import load_brain_neuron_data
 from src.operations import OPERATIONS, OperationTimeout, run_operation
 from src.utils import write_json
+from src.utils.log_format import configure_logging
 
 CASES = {
     "zscore": {},
@@ -32,7 +32,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    configure_logging()
     data = load_brain_neuron_data(ROOT / "data/processed")
     for name in args.operations:
         params = CASES[name].copy()

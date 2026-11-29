@@ -22,6 +22,7 @@ from src.search import DataProcessorEvolver, build_processor
 from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
 from src.utils import write_json
+from src.utils.log_format import configure_logging
 
 
 def count_or_all(value):
@@ -125,8 +126,7 @@ def load_start(spec, callable_path, operations, operation_timeout=DEFAULT_OPERAT
 def main(args):
     run_dir = args.output_root.resolve() / datetime.now().strftime("%y%m%d-%H%M%S-%f-search")
     run_dir.mkdir(parents=True)
-    logging.basicConfig(level=logging.INFO, force=True, format="%(asctime)s %(levelname)s %(message)s",
-                        handlers=[logging.FileHandler(run_dir / "run.log", encoding="utf-8"), logging.StreamHandler()])
+    configure_logging(run_dir / "run.log", force=True)
     logging.info(f"结果目录 {run_dir}")
     config = dict(vars(args))
     search = None
