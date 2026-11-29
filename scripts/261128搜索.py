@@ -5,10 +5,7 @@ import json
 import logging
 import math
 import sys
-from contextlib import contextmanager
 from datetime import datetime
-from threading import Event, Thread
-from time import monotonic
 from importlib import import_module
 from pathlib import Path
 
@@ -25,6 +22,7 @@ from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
 from src.utils import write_json
 from src.utils.log_format import configure_logging
+from src.utils.progress import report_progress
 
 
 def count_or_all(value):
@@ -125,31 +123,6 @@ def load_start(spec, callable_path, operations, operation_timeout=DEFAULT_OPERAT
     return start, steps
 
 
-@contextmanager
-def search_progress(interval=30):
-    """Report the active phase periodically, including blocking model requests."""
-    stopped = Event()
-    phase = ("加载输入数据", monotonic())
-
-    def update(message):
-        nonlocal phase
-        phase = (message, monotonic())
-        logging.debug("%s", message)
-
-    def report():
-        while not stopped.wait(interval):
-            message, started = phase
-            logging.info("进行中  |  %s  |  当前步骤已用 %.0f 秒", message, monotonic() - started)
-
-    monitor = Thread(target=report, name="search-progress", daemon=True)
-    monitor.start()
-    try:
-        yield update
-    finally:
-        stopped.set()
-        monitor.join()
-
-
 def main(args):
     run_dir = args.output_root.resolve() / datetime.now().strftime("%y%m%d-%H%M%S-%f-search")
     run_dir.mkdir(parents=True)
@@ -159,7 +132,7 @@ def main(args):
         logging.getLogger(name).setLevel(logging.WARNING)
     logging.info("开始搜索  |  %d 轮 × 每轮 %d 个候选  |  评分器 %s\n    模型  %s\n    输出  %s",
                  args.rounds, args.candidates_per_round, args.evaluator, args.model, run_dir)
-    with search_progress() as progress:
+    with report_progress("加载输入数据") as progress:
         return run_search(args, run_dir, progress)
 
 
