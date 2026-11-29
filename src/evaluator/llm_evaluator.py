@@ -1,6 +1,6 @@
 """Optional model assessment of a candidate and its numerical evaluation."""
 
-from ..metrics._timeout import MetricTimeout, MetricWorkerError, run_metric
+from ..metrics._timeout import MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.llm_review import describe_processor, llm_review
 from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
 
@@ -38,10 +38,11 @@ class LLMEvaluator(BaseEvaluator):
                                 api=self.api, context=self.context, describe=self.describe)
         except (MetricTimeout, MetricWorkerError) as exc:
             return self.result(numeric if self.weight == 0 else float("nan"), metric="llm_review",
-                               numeric=details, review=None, review_error=str(exc), review_weight=self.weight)
+                               numeric=details, review=None, review_error=str(exc), review_weight=self.weight,
+                               errors={**details.get("errors", {}), "llm_review": metric_error(exc)})
         if self.weight == 1:
             score = review["score"]
         else:
             score = (1 - self.weight) * numeric + self.weight * review["score"]
         return self.result(score, metric="llm_review", numeric=details,
-                           review=review, review_weight=self.weight)
+                           review=review, review_weight=self.weight, errors=details.get("errors", {}))

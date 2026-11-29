@@ -12,6 +12,7 @@ from pathlib import Path
 from ..api import BaseAPI
 from ..core import BrainNeuronData, Solution
 from ..evaluator import BaseEvaluator, KaplanGlassEvaluator
+from ..metrics._timeout import metric_error
 from ..metrics.utils import integer
 from ..operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, OperationTimeout
 from ..utils.deadline import timeout_seconds
@@ -89,7 +90,8 @@ class DataProcessorEvolver:
 
     def _evaluate(self, generation, steps, processor):
         score, details, report = self.evaluator(processor)
-        solution = Solution(generation, steps, score, details, processor, self.evaluator.measured_metrics(details))
+        solution = Solution(generation, steps, score, details, processor, self.evaluator.measured_metrics(details),
+                            details.get("errors", {}).copy())
         return solution, report
 
     def _complete_metrics(self, solution):
@@ -99,26 +101,46 @@ class DataProcessorEvolver:
             logger.warning("补充指标失败（步骤 %s）：%s", solution.steps, exc)
             for group in self.catalog.values():
                 for name in group:
-                    solution.metrics.setdefault(name, math.nan)
+                    if name not in solution.metrics:
+                        solution.metrics[name] = math.nan
+                        solution.metric_errors[name] = metric_error(exc)
 
-    def metric_summary(self, solution):
-        baseline = self.original.metrics if self.original is not None else {}
-        entries = []
-        for name in sorted(solution.metrics.keys() | baseline.keys()):
-            value = solution.metrics.get(name, math.nan)
-            original = baseline.get(name, math.nan)
-            change = "未定义"
-            if math.isfinite(value) and math.isfinite(original) and original != 0:
-                change = f"{(value - original) / abs(original):+.2%}"
-            reading = f"{value:.8g}" if math.isfinite(value) else "未定义"
-            entries.append(f"{name}={reading} ({change})")
-        return "，指标（相对 original） " + ", ".join(entries) if entries else ""
+    def log_metric_comparison(self, best):
+        names = {name for group in self.catalog.values() for name in group}
+        for solution in (self.original, best):
+            if solution is not None:
+                names.update(solution.metrics)
+
+        for name in sorted(names):
+            readings = []
+            reasons = []
+            for label, solution in (("original", self.original), ("best", best)):
+                if solution is None or name not in solution.metrics:
+                    readings.append("—")
+                    reasons.append(f"{label} 不存在")
+                    continue
+                value = solution.metrics[name]
+                if not math.isfinite(value):
+                    readings.append("—")
+                    reason = solution.metric_errors.get(name, "指标本身未定义")
+                    reasons.append(f"{label} {reason}")
+                else:
+                    readings.append(f"{value:.8g}")
+                    if label == "original" and value == 0:
+                        reasons.append("original 为 0")
+
+            if reasons:
+                change = "—（" + "，".join(reasons) + "）"
+            else:
+                original = self.original.metrics[name]
+                change = f"{(best.metrics[name] - original) / abs(original):+.2%}"
+            logger.info("%s  original=%s  best=%s  变化=%s", name, *readings, change)
 
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
         score = f"{topk_solutions[0].score:.8g}" if topk_solutions else "未定义"
-        metrics = self.metric_summary(topk_solutions[0]) if topk_solutions else ""
-        logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}{metrics}")
+        logger.info(f"请求下一轮候选，累计有效方案 {len(self.history)} 个，当前最高分 {score}")
+        self.log_metric_comparison(topk_solutions[0] if topk_solutions else None)
 
         catalog = [_catalog_entry(name, operation) for name, operation in self.operations.items()]
         system_lines = [
@@ -226,7 +248,7 @@ class DataProcessorEvolver:
                                                 operation_timeout=self.operation_timeout)
                     if not steps and self.original is not None:
                         solution = Solution(generation, steps, self.original.score, self.original.details,
-                                            processor, self.original.metrics.copy())
+                                            processor, self.original.metrics.copy(), self.original.metric_errors.copy())
                         report = self.evaluator.format_details(solution.details)
                     else:
                         solution, report = self._evaluate(generation, steps, processor)

@@ -2,7 +2,7 @@
 import math
 
 from ..metrics import kaplan_glass
-from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, run_metric
+from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.utils import integer
 from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
 
@@ -29,7 +29,7 @@ class KaplanGlassEvaluator(BaseEvaluator):
             score = run_metric(kaplan_glass, x, timeout=self.metric_timeout,
                                bins=self.bins, min_visits=self.min_visits)
         except (MetricTimeout, MetricWorkerError) as exc:
-            return self.result(math.nan, **details, reason=str(exc))
+            return self.result(math.nan, **details, reason=str(exc), errors={"kaplan_glass": metric_error(exc)})
         if math.isnan(score):
             details["reason"] = "No cell had enough complete nonzero traversals."
         return self.result(score, **details)

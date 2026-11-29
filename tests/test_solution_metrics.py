@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.evaluator import LLMEvaluator, WeightedEvaluator
+from src.metrics import MetricTimeout
 from src.search import DataProcessorEvolver
 
 
@@ -35,10 +36,34 @@ class SolutionMetricsTest(unittest.TestCase):
         catalog["full"]["mean"].assert_not_called()
         self.assertEqual(search.history[1].metrics, {"mean": -3., "zero": 0.})
         self.assertEqual(winner.metrics, {"mean": 0., "extra": 0., "zero": 0.})
-        for line in logs.output:
-            self.assertIn("extra=-1 (+75.00%)", line)
-            self.assertIn("zero=0 (未定义)", line)
-        self.assertIn("extra=0 (+100.00%)", search.metric_summary(winner))
+        rows = [record.getMessage() for record in logs.records]
+        self.assertEqual(rows.count("extra  original=-4  best=-1  变化=+75.00%"), 2)
+        self.assertEqual(rows.count("zero  original=0  best=0  变化=—（original 为 0）"), 2)
+        with self.assertLogs("src.search.evolve", level="INFO") as final:
+            search.log_metric_comparison(winner)
+        self.assertIn("extra  original=-4  best=0  变化=+100.00%", [r.getMessage() for r in final.records])
+
+    def test_comparison_distinguishes_missing_undefined_and_timeouts(self):
+        def timeout(x):
+            raise MetricTimeout("deadline")
+
+        data = np.ones((4, 1))
+        evaluator = WeightedEvaluator(data, {"score": np.mean, "slow": timeout},
+                                      weights={"score": 1, "slow": 0}, metric_timeout=None)
+        catalog = {"full": {"diagnostic": timeout, "undefined": lambda x: np.nan}, "window": {}}
+        with patch("src.search.evolve.scalar_catalog", return_value=catalog):
+            search = DataProcessorEvolver(data, None, evaluator)
+        best = search.evolve(rounds=0)
+        with self.assertLogs("src.search.evolve", level="INFO") as logs:
+            search.log_metric_comparison(best)
+        rows = [r.getMessage() for r in logs.records]
+        for name in ("slow", "diagnostic"):
+            self.assertIn(f"{name}  original=—  best=—  变化=—（original 计算超时（deadline），best 计算超时（deadline））", rows)
+        self.assertIn("undefined  original=—  best=—  变化=—（original 指标本身未定义，best 指标本身未定义）", rows)
+        search.original = None
+        with self.assertLogs("src.search.evolve", level="INFO") as missing:
+            search.log_metric_comparison(best)
+        self.assertIn("score  original=—  best=1  变化=—（original 不存在）", [r.getMessage() for r in missing.records])
 
     def test_review_score_cached_separately_from_weighted_objective(self):
         data = np.ones((4, 1))

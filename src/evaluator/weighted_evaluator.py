@@ -4,7 +4,7 @@ import math
 import numpy as np
 from collections.abc import Callable, Mapping
 
-from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, run_metric
+from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.utils import scalar_input
 from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
 
@@ -44,7 +44,7 @@ class WeightedEvaluator(BaseEvaluator):
                 values[name] = self._measure_metric(name, metric, x)
             except (MetricTimeout, MetricWorkerError) as exc:
                 values[name] = None
-                errors[name] = str(exc)
+                errors[name] = metric_error(exc)
         score = self.weighted_score(values, self.weights)
         return self.result(score, metric="weighted_sum", shape=list(x.shape),
                            values=values, weights=self.weights.copy(), errors=errors)

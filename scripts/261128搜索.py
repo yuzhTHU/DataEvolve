@@ -174,7 +174,8 @@ def main(args):
         write_json(run_dir / "result.json", {"status": status, "best": best, "history": history, "failures": failures})
         if best is not None:
             write_json(run_dir / "best.json", best["steps"])
-            logging.info(f"最佳得分 {best['score']:.8g}，第 {best['round']} 轮，步骤 {best['steps']}{search.metric_summary(winner)}")
+            logging.info(f"最佳得分 {best['score']:.8g}，第 {best['round']} 轮，步骤 {best['steps']}")
+            search.log_metric_comparison(winner)
         logging.info(f"状态 {status}，有效方案 {len(history)} 个，未评分记录 {len(failures)} 条")
     if winner is not None and status != "interrupted":
         try:

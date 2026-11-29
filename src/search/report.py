@@ -7,8 +7,9 @@ from math import isfinite
 import numpy as np
 
 from ..core import BrainNeuronData
+from ..core.solution import merge_metric_errors
 from ..metrics._discovery import discover_metrics
-from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, run_metric, timeout_seconds
+from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, metric_error, run_metric, timeout_seconds
 from ..metrics.neighbors import wayland
 from ..metrics.utils import integer, matrix, scalar_input, series
 
@@ -43,7 +44,7 @@ def _measure(metrics, calculate, errors):
             values[name] = _json_value(calculate(metric))
         except Exception as exc:
             values[name] = None
-            errors[name] = str(exc) or type(exc).__name__
+            errors[name] = metric_error(exc)
     return values
 
 
@@ -63,7 +64,7 @@ def _segment_report(data, bins, frames, variables, metrics, timeout):
     try:
         radii = run_metric(_radii, x, name="diagnostic_radii", timeout=timeout)
     except Exception as exc:
-        errors["diagnostic_radii"] = str(exc)
+        errors["diagnostic_radii"] = metric_error(exc)
         radii = [None, None, None]
     surrogate_options = {"alternative": "less", "method": "ft", "n_surrogates": 19, "seed": 0}
     inputs = {
@@ -124,9 +125,13 @@ def fill_scalar_metrics(solution, evaluator, catalog, *, bins, frames, variables
     output = evaluator.process(solution.processor, validate=False)
     segments = [output.data[s] for s in output.segments] if isinstance(output, BrainNeuronData) else [output]
     readings = []
+    segment_errors = []
     for segment in segments:
         report = _segment_report(segment, bins, frames, variables, missing, evaluator.metric_timeout)
-        readings.append({**report["full"], **report["window"]})
+        reading = {**report["full"], **report["window"]}
+        readings.append(reading)
+        segment_errors.append({name: reason for name, reason in report["errors"].items() if name in reading})
+    solution.metric_errors.update(merge_metric_errors(segment_errors))
     lengths = [len(s) for s in segments]
     for name in readings[0]:
         values = [reading[name] for reading in readings]

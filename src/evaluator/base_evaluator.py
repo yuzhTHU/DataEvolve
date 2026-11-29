@@ -11,7 +11,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from ..core import BrainNeuronData
-from ..core.solution import DataProcessor
+from ..core.solution import DataProcessor, merge_metric_errors
 from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
 from ..metrics.utils import matrix, series
 
@@ -39,7 +39,10 @@ class BaseEvaluator(ABC):
     def measured_metrics(self, details):
         """Extract scalar readings already computed by this evaluator."""
         name = details.get("metric")
-        return {name: details["score"]} if name and details.get("score") is not None else {}
+        if not name or "score" not in details:
+            return {}
+        score = details["score"]
+        return {name: score if score is not None else math.nan}
 
     def check_validity(self, data_processor: DataProcessor) -> bool:
         """Check the call signature without running the candidate."""
@@ -85,7 +88,8 @@ class BaseEvaluator(ABC):
         lengths = [s.stop - s.start for s in output.segments]
         score = np.average(scores, weights=lengths)
         return self.result(score, metric=details[0]["metric"], shape=list(output.shape),
-                           aggregation="frame_weighted_mean", segments=list(details))
+                           aggregation="frame_weighted_mean", segments=list(details),
+                           errors=merge_metric_errors(segment.get("errors", {}) for segment in details))
 
     @abstractmethod
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
