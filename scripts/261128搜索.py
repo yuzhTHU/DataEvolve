@@ -22,7 +22,7 @@ from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
 from src.utils import write_json
 from src.utils.log_format import configure_logging
-from src.utils.progress import report_progress
+from src.utils.progress import DEFAULT_PROGRESS_INTERVAL, progress_interval, report_progress
 
 
 def count_or_all(value):
@@ -65,6 +65,8 @@ def get_parser():
     parser.add_argument("--diagnostic-frames", type=count_or_all, default=2048, help="补充指标取输出的前多少帧，all 表示全部")
     parser.add_argument("--diagnostic-variables", type=count_or_all, default=16, help="补充指标取输出的前多少列，all 表示全部")
     parser.add_argument("--review-weight", type=float, help="LLMEvaluator 的模型评分权重，默认为 0（只记录评语）")
+    parser.add_argument("--progress-interval", type=progress_interval, default=DEFAULT_PROGRESS_INTERVAL,
+                        metavar="秒", help="进度报告间隔（秒），支持正小数")
     parser.add_argument("--output-root", type=Path, default=ROOT / "results/scripts" / Path(__file__).stem,
                         help="每次运行在此目录下新建独立子目录")
     return parser
@@ -132,7 +134,7 @@ def main(args):
         logging.getLogger(name).setLevel(logging.WARNING)
     logging.info("开始搜索  |  %d 轮 × 每轮 %d 个候选  |  评分器 %s\n    模型  %s\n    输出  %s",
                  args.rounds, args.candidates_per_round, args.evaluator, args.model, run_dir)
-    with report_progress("加载输入数据") as progress:
+    with report_progress("加载输入数据", interval=args.progress_interval) as progress:
         return run_search(args, run_dir, progress)
 
 
