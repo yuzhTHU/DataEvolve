@@ -40,7 +40,9 @@ def finite_matrix(data):
 def scalar_input(metric, data):
     """Keep native dtype for metrics that validate it directly; otherwise use float64."""
     base = metric.func if isinstance(metric, partial) else metric
-    return metric(data if getattr(base, "accepts_native_matrix", False) else series(data))
+    if getattr(base, "accepts_native_matrix", False) or getattr(base, "accepts_recording", False):
+        return metric(data)
+    return metric(series(data))
 
 
 def integer(value, name, minimum=1):

@@ -10,14 +10,16 @@ from .utils import finite_matrix, integer
 
 @report_scope(None)
 def state_increment_r2(data, *, lag=1, neighbors=8, theiler=96, spacing=40,
-                       library_size=3072, max_points=768, block_frames=None, n_bootstrap=999, seed=0):
+                       library_size=3072, max_points=768, block_frames=None, n_bootstrap=999, seed=0,
+                       score_only=False):
     """Estimate 1 - E[tr Cov(increment | state)] / tr Cov(increment) by local variance.
 
     Use the closest time-separated states, a sample covariance in each
     neighborhood, and uniformly spaced query origins. For segmented recordings,
     pool states across runs while keeping increments inside each run. Resampling
     contiguous query blocks gives a percentile interval conditional on the fixed
-    neighborhoods, lag and winning preprocessing pipeline.
+    neighborhoods, lag and winning preprocessing pipeline. Set score_only for
+    the same scalar estimate without interval or neighborhood-size diagnostics.
     """
     x = finite_matrix(data.data if isinstance(data, BrainNeuronData) else data)
     lag = integer(lag, "lag")
@@ -38,14 +40,17 @@ def state_increment_r2(data, *, lag=1, neighbors=8, theiler=96, spacing=40,
     if len(library) < neighbors:
         raise ValueError("近邻库中的有效增量不足")
     nearby = analogue_neighbors(x, library, queries, neighbors, theiler, spacing)
-    if block_frames is None:
-        stride = int(np.ceil(len(origins) / len(queries)))
-        block_frames = max(2 * theiler + 1, lag + 1, int(np.ceil(np.cbrt(len(queries)))) * stride)
-    block_frames = integer(block_frames, "block_frames", lag + 1)
-    starts = np.array([s.start for s in segments])
-    run = np.searchsorted(starts, queries, side="right") - 1
-    _, blocks = np.unique(np.column_stack((run, (queries - starts[run]) // block_frames)),
-                          axis=0, return_inverse=True)
+    if score_only:
+        blocks = np.zeros(len(queries), dtype=int)
+    else:
+        if block_frames is None:
+            stride = int(np.ceil(len(origins) / len(queries)))
+            block_frames = max(2 * theiler + 1, lag + 1, int(np.ceil(np.cbrt(len(queries)))) * stride)
+        block_frames = integer(block_frames, "block_frames", lag + 1)
+        starts = np.array([s.start for s in segments])
+        run = np.searchsorted(starts, queries, side="right") - 1
+        _, blocks = np.unique(np.column_stack((run, (queries - starts[run]) // block_frames)),
+                              axis=0, return_inverse=True)
     counts = np.bincount(blocks)
 
     squares, residuals = np.zeros(len(counts)), np.zeros(len(counts))
@@ -70,10 +75,11 @@ def state_increment_r2(data, *, lag=1, neighbors=8, theiler=96, spacing=40,
         local -= local[:, :1].copy()
         residuals += np.bincount(blocks, weights=local.var(axis=1, ddof=1).sum(axis=1))
 
-        states = x[queries, cols]
-        state_var += np.subtract(states, states[0], dtype=float).var(axis=0).sum()
-        edges = np.subtract(x[nearby[:, -1], cols], states, dtype=float)
-        radii_sq += np.einsum("ij,ij->i", edges, edges)
+        if not score_only:
+            states = x[queries, cols]
+            state_var += np.subtract(states, states[0], dtype=float).var(axis=0).sum()
+            edges = np.subtract(x[nearby[:, -1], cols], states, dtype=float)
+            radii_sq += np.einsum("ij,ij->i", edges, edges)
 
     count = len(queries)
     variance = squares.sum() / count - sum_norm / count**2
@@ -83,6 +89,9 @@ def state_increment_r2(data, *, lag=1, neighbors=8, theiler=96, spacing=40,
     if not np.isfinite(conditional_variance):
         raise ValueError("邻域增量方差未定义")
     raw = 1 - conditional_variance / variance
+    estimate = float(np.clip(raw, 0, 1))
+    if score_only:
+        return estimate
     interval = None
     if sums_gram is not None:
         rng = np.random.default_rng(seed)
@@ -95,7 +104,6 @@ def state_increment_r2(data, *, lag=1, neighbors=8, theiler=96, spacing=40,
             boot = 1 - (weights[valid] @ residuals / sizes[valid]) / variances[valid]
             interval = np.clip(np.quantile(boot, [0.025, 0.975]), 0, 1).tolist()
 
-    estimate = float(np.clip(raw, 0, 1))
     labels = ("几乎无可预测性", "低可预测性", "中可预测性", "高可预测性")
     return {"r2": estimate, "raw_r2": float(raw), "ci95": interval,
             "level": labels[np.searchsorted([0.10, 0.30, 0.60], estimate, side="right")],
@@ -104,3 +112,6 @@ def state_increment_r2(data, *, lag=1, neighbors=8, theiler=96, spacing=40,
             "blocks": len(counts), "n_bootstrap": n_bootstrap,
             "relative_median_radius": float(np.median(np.sqrt(radii_sq / state_var))) if state_var > 0 else None,
             "ci_method": "query_block_bootstrap_fixed_neighborhoods"}
+
+
+state_increment_r2.accepts_recording = True

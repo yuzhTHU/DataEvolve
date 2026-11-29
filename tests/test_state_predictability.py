@@ -3,7 +3,9 @@ import unittest
 import numpy as np
 
 from src.core import BrainNeuronData
+from src.evaluator import WeightedEvaluator
 from src.metrics import state_increment_r2
+from src.search.report import scoring_metrics
 
 
 class StatePredictabilityTests(unittest.TestCase):
@@ -17,6 +19,23 @@ class StatePredictabilityTests(unittest.TestCase):
         self.assertAlmostEqual(result["r2"], 1.0)
         np.testing.assert_allclose(result["ci95"], [1, 1])
         self.assertLess(result["relative_median_radius"], 1e-12)
+
+    def test_search_scores_the_same_estimate_over_all_segments(self):
+        phase = np.arange(31) / 31 * 2 * np.pi
+        run = np.tile(np.column_stack((np.cos(phase), np.sin(phase))), (30, 1))
+        x = np.concatenate((run, run[::-1]))
+        data = BrainNeuronData.from_array(x).with_data(x, breaks=(len(run),))
+        target = scoring_metrics(4)["state_increment_r2"]
+        evaluator = WeightedEvaluator(data, {"state_increment_r2": target}, metric_timeout=None)
+        score, details = evaluator.evaluate(lambda x: x)
+        self.assertAlmostEqual(score, state_increment_r2(data)["r2"])
+        self.assertEqual(details["values"]["state_increment_r2"], score)
+        self.assertEqual(details["shape"], [len(x), 2])
+
+        mixed = WeightedEvaluator(data, {"state_increment_r2": target, "length": len}, metric_timeout=None)
+        total, details = mixed.evaluate(lambda x: x)
+        self.assertAlmostEqual(total, score + len(run))
+        self.assertEqual(mixed.measured_metrics(details)["state_increment_r2"], score)
 
     def test_independent_states_explain_half_the_increment_variance(self):
         # In iid states, E[X(t+1) - X(t) | X(t)] = -X(t).

@@ -187,6 +187,11 @@ class DataProcessorEvolver:
         if isinstance(self.evaluator, KaplanGlassEvaluator):
             header.append(f"Kaplan–Glass 每个坐标分 {self.evaluator.bins} 箱，每格至少需要 "
                           f"{self.evaluator.min_visits} 次完整非零穿越；若无格子满足，可减少输出维数。")
+        weights = getattr(self.evaluator, "weights", None) or {}
+        if weights.get("state_increment_r2", 0):
+            header.append(f"weights: {json.dumps(weights, ensure_ascii=False)}")
+            header.append("目标包含 state_increment_r2，按邻域一步增量方差估计当前状态可解释的增量方差比例。"
+                          "尽量保留原始动态和全部帧，避免靠常量、极端平滑或人为制造振荡刷分。")
         user_lines = [
             *header,
             f"evaluator: {type(self.evaluator).__name__}",

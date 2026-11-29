@@ -3,6 +3,7 @@
 import math
 import numpy as np
 from collections.abc import Callable, Mapping
+from functools import partial
 
 from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.utils import scalar_input
@@ -31,22 +32,41 @@ class WeightedEvaluator(BaseEvaluator):
         }
 
     def evaluate(self, data_processor: DataProcessor) -> Evaluation:
-        return self.score_segments(data_processor, self._score_segment)
+        recording_metrics = {name: metric for name, metric in self.metrics.items()
+                             if getattr(getattr(metric, "func", metric), "accepts_recording", False)}
+        if not recording_metrics:
+            return self.score_segments(data_processor, self._score_segment)
+        output = self.process(data_processor, validate=False)
+        whole = self._measure_metrics(recording_metrics, output)
+        remaining = {name: metric for name, metric in self.metrics.items() if name not in recording_metrics}
+        if not remaining:
+            return self._result(output.shape, *whole)
+        return self.score_output_segments(output, partial(self._score_segment, metrics=remaining, whole=whole))
 
     def _measure_metric(self, name, metric, x):
         raw = run_metric(scalar_input, metric, x, name=name, timeout=self.metric_timeout)
         return self._value(raw, name)
 
-    def _score_segment(self, x):
+    def _measure_metrics(self, metrics, x):
         values, errors = {}, {}
-        for name, metric in self.metrics.items():
+        for name, metric in metrics.items():
             try:
                 values[name] = self._measure_metric(name, metric, x)
             except (MetricTimeout, MetricWorkerError) as exc:
                 values[name] = None
                 errors[name] = metric_error(exc)
+        return values, errors
+
+    def _score_segment(self, x, *, metrics=None, whole=None):
+        values, errors = self._measure_metrics(self.metrics if metrics is None else metrics, x)
+        if whole is not None:
+            values.update(whole[0])
+            errors.update(whole[1])
+        return self._result(x.shape, values, errors)
+
+    def _result(self, shape, values, errors):
         score = self.weighted_score(values, self.weights)
-        return self.result(score, metric="weighted_sum", shape=list(x.shape),
+        return self.result(score, metric="weighted_sum", shape=list(shape),
                            values=values, weights=self.weights.copy(), errors=errors)
 
     @staticmethod

@@ -61,7 +61,7 @@ def get_parser():
     parser.add_argument("--metric-timeout", type=timeout_seconds, default=DEFAULT_METRIC_TIMEOUT,
                         help="每个指标在每个连续片段的独立时限（秒），也用于最佳方案报告与模型评审")
     parser.add_argument("--bins", type=int, default=4, help="Kaplan–Glass 每个维度的分箱数")
-    parser.add_argument("--weights", type=json.loads, help='WeightedEvaluator 的权重，如 {"kaplan_glass":1,"spectral_entropy":0.2}，也可使用 wayland 或 increment_r2')
+    parser.add_argument("--weights", type=json.loads, help='WeightedEvaluator 的权重，如 {"kaplan_glass":1,"spectral_entropy":0.2}，也可使用 wayland、increment_r2 或 state_increment_r2')
     parser.add_argument("--diagnostic-frames", type=count_or_all, default=2048, help="补充指标取输出的前多少帧，all 表示全部")
     parser.add_argument("--diagnostic-variables", type=count_or_all, default=16, help="补充指标取输出的前多少列，all 表示全部")
     parser.add_argument("--review-weight", type=float, help="LLMEvaluator 的模型评分权重，默认为 0（只记录评语）")

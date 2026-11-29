@@ -79,6 +79,9 @@ class BaseEvaluator(ABC):
     def score_segments(self, data_processor, score_segment):
         """Evaluate each continuous trajectory and weight its score by its frame count."""
         output = self.process(data_processor, validate=False)
+        return self.score_output_segments(output, score_segment)
+
+    def score_output_segments(self, output, score_segment):
         if not isinstance(output, BrainNeuronData):
             return score_segment(output)
         if not output.breaks:

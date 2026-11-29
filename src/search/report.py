@@ -21,7 +21,8 @@ def _with_bins(metric, bins):
 
 def scoring_metrics(bins):
     """Scalar metrics available to the search objective, before weighting."""
-    return {name: _with_bins(metric, bins) for name, metric in discover_metrics()["full"].items()}
+    return {**{name: _with_bins(metric, bins) for name, metric in discover_metrics()["full"].items()},
+            "state_increment_r2": partial(state_increment_r2, score_only=True)}
 
 
 def _json_value(value):
