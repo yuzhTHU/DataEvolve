@@ -25,6 +25,7 @@ from .neighbors import (
     prediction_errors,
     wayland
 )
+from .state_predictability import state_increment_r2
 from .stochastic import (
     conditional_moments,
     innovation_residuals,

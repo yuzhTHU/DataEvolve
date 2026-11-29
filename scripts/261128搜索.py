@@ -144,6 +144,21 @@ def main(args):
         return run_search(args, run_dir, progress)
 
 
+def log_conclusion(pipeline, report):
+    chain = f"x_0 → {pipeline} → x" if pipeline else "x_0 → x（原样输入）"
+    estimate = report["state_increment_r2"]
+    if estimate is None:
+        reason = report["errors"]["state_increment_r2"]
+        conclusion = f"邻域增量方差指标 state_increment_r2 未能估计最佳 R²（{reason}）"
+    else:
+        interval = estimate["ci95"]
+        ci = (f"，近似 95% 区间 [{interval[0]:.3f}, {interval[1]:.3f}]（固定近邻库）"
+              if interval is not None else "，95% 区间不可估")
+        conclusion = (f"根据邻域增量方差指标 state_increment_r2，{estimate['lag_frames']} 帧增量 "
+                      f"Δx = f(x) 的最佳 R² 估计约为 {estimate['r2']:.3f}（{estimate['level']}）{ci}。")
+    logging.info("最佳数据处理操作为 %s\n    %s", chain, conclusion)
+
+
 def run_search(args, run_dir, progress):
     config = dict(vars(args))
     search = None
@@ -217,7 +232,7 @@ def run_search(args, run_dir, progress):
             progress("生成最佳方案指标与模型评审")
             report = metric_report(output, bins=args.bins, frames=args.diagnostic_frames,
                                    variables=args.diagnostic_variables, processor=processor, evaluation=winner.details, api=api,
-                                   metric_timeout=args.metric_timeout)
+                                   metric_timeout=args.metric_timeout, include_state_r2=True)
             if api_error is not None:
                 report["errors"]["llm_review"] = api_error
             write_json(run_dir / "best_metrics.json", report)
@@ -231,6 +246,7 @@ def run_search(args, run_dir, progress):
                 logging.warning(f"最佳方案模型评审失败：{report['errors']['llm_review']}")
             else:
                 logging.info(f"最佳方案模型评审 {review['score']:.8g}，理由：{review['reason']}")
+            log_conclusion(" → ".join(step["op"] for step in best["steps"]), report)
         except KeyboardInterrupt:
             logging.warning("指标报告已中断，搜索结果已保存")
             return 130

@@ -11,6 +11,7 @@ from ..core.solution import merge_metric_errors
 from ..metrics._discovery import discover_metrics
 from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, metric_error, run_metric, timeout_seconds
 from ..metrics.neighbors import wayland
+from ..metrics.state_predictability import state_increment_r2
 from ..metrics.utils import integer, matrix, scalar_input, series
 
 
@@ -139,7 +140,7 @@ def fill_scalar_metrics(solution, evaluator, catalog, *, bins, frames, variables
 
 
 def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None,
-                  metric_timeout=DEFAULT_METRIC_TIMEOUT):
+                  metric_timeout=DEFAULT_METRIC_TIMEOUT, include_state_r2=False):
     """Compute diagnostics within each run and request one review for the winning pipeline."""
     errors = {}
     timeout = timeout_seconds(metric_timeout)
@@ -159,6 +160,9 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
 
     if isinstance(data, BrainNeuronData):
         report["recording"] = data.summary()
+    if include_state_r2:
+        report.update(_measure({"state_increment_r2": state_increment_r2},
+                               lambda metric: run_metric(metric, data, timeout=timeout), errors))
     evaluation = {} if evaluation is None else evaluation
 
     def review_value(metric):
