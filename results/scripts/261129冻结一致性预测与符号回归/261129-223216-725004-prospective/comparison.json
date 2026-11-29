@@ -1,0 +1,158 @@
+{
+  "time": "2026-11-29T22:41:06.367414+08:00",
+  "forecast_lock_sha256": "528ae1de49ef952063e692dd8d2f6b126b08c5215dc459816164dc1155ea1de2",
+  "formula_lock_sha256": "7d4fcb08f2ff963f812c587f51484a0bac7e0ce504e3429aec64938959d757fb",
+  "cases": {
+    "global_delay8": {
+      "r2": 0.04465325320912594,
+      "pysr_test_r2": 0.049809175529624716,
+      "difference": -0.005155922320498774,
+      "absolute_difference": 0.005155922320498774,
+      "within_0.01": true,
+      "within_0.05": true,
+      "intervals": {
+        "1024": {
+          "low": -0.02141984710392124,
+          "high": 0.11072635352217312,
+          "se": 0.030999138802365885,
+          "valid_replicates": 16,
+          "status": "ok",
+          "group_count": 16,
+          "confidence": 0.95
+        },
+        "2048": {
+          "low": -0.05105719782263547,
+          "high": 0.14036370424088734,
+          "se": 0.040475966093679344,
+          "valid_replicates": 8,
+          "status": "ok",
+          "group_count": 8,
+          "confidence": 0.95
+        }
+      },
+      "contained": {
+        "1024": true,
+        "2048": true
+      },
+      "pysr_train_r2": 0.05488844654993863,
+      "pysr_validation_r2": 0.052311222592635875
+    },
+    "population_moments": {
+      "r2": -0.0695044731257739,
+      "pysr_test_r2": 0.015561708494475579,
+      "difference": -0.08506618162024948,
+      "absolute_difference": 0.08506618162024948,
+      "within_0.01": false,
+      "within_0.05": false,
+      "intervals": {
+        "1024": {
+          "low": -0.27253963159403405,
+          "high": 0.13353068534248627,
+          "se": 0.09525684475676278,
+          "valid_replicates": 16,
+          "status": "ok",
+          "group_count": 16,
+          "confidence": 0.95
+        },
+        "2048": {
+          "low": -0.34028504229039713,
+          "high": 0.20127609603884933,
+          "se": 0.11451314896319299,
+          "valid_replicates": 8,
+          "status": "ok",
+          "group_count": 8,
+          "confidence": 0.95
+        }
+      },
+      "contained": {
+        "1024": true,
+        "2048": true
+      },
+      "pysr_train_r2": 0.012653039422215295,
+      "pysr_validation_r2": 0.01892536043097648
+    },
+    "trailing_level_slope25": {
+      "r2": 0.09427985383991921,
+      "pysr_test_r2": 0.12070953206903856,
+      "difference": -0.026429678229119347,
+      "absolute_difference": 0.026429678229119347,
+      "within_0.01": false,
+      "within_0.05": true,
+      "intervals": {
+        "1024": {
+          "low": 0.022752618954552106,
+          "high": 0.16580708872528632,
+          "se": 0.03355802394402075,
+          "valid_replicates": 16,
+          "status": "ok",
+          "group_count": 16,
+          "confidence": 0.95
+        },
+        "2048": {
+          "low": 0.012870226848069141,
+          "high": 0.17568948083176927,
+          "se": 0.034428145163872645,
+          "valid_replicates": 8,
+          "status": "ok",
+          "group_count": 8,
+          "confidence": 0.95
+        }
+      },
+      "contained": {
+        "1024": true,
+        "2048": true
+      },
+      "pysr_train_r2": 0.12796951959938418,
+      "pysr_validation_r2": 0.12190889666818294
+    },
+    "spatial_dipole_xy": {
+      "r2": 0.02406317244293521,
+      "pysr_test_r2": 0.017287928915833195,
+      "difference": 0.006775243527102015,
+      "absolute_difference": 0.006775243527102015,
+      "within_0.01": true,
+      "within_0.05": true,
+      "intervals": {
+        "1024": {
+          "low": -0.09346744899953417,
+          "high": 0.1415937938854046,
+          "se": 0.055141169861284554,
+          "valid_replicates": 16,
+          "status": "ok",
+          "group_count": 16,
+          "confidence": 0.95
+        },
+        "2048": {
+          "low": -0.09754319153287334,
+          "high": 0.14566953641874375,
+          "se": 0.05142735210209228,
+          "valid_replicates": 8,
+          "status": "ok",
+          "group_count": 8,
+          "confidence": 0.95
+        }
+      },
+      "contained": {
+        "1024": true,
+        "2048": true
+      },
+      "pysr_train_r2": 0.034234656175870515,
+      "pysr_validation_r2": 0.02773357488750028
+    }
+  },
+  "summary": {
+    "n": 4,
+    "mean_absolute_error": 0.030856756424242404,
+    "mean_signed_error": -0.027469134660691397,
+    "within_0p01": 2,
+    "within_0p05": 3,
+    "interval_hits": {
+      "1024": 4,
+      "2048": 4
+    },
+    "intervals_available": {
+      "1024": 4,
+      "2048": 4
+    }
+  }
+}

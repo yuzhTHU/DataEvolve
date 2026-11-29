@@ -19,6 +19,7 @@ from .search import predict_selected
 reference = import_module("scripts.261129窄带符号回归")
 ROOT = Path(__file__).resolve().parents[2]
 SEARCH = Path(__file__).with_name("search.py")
+REFERENCE_VERSIONS = {"pysr": "2.5.0", "julia": "1.13.0", "symbolic_regression": "2.4.1"}
 FROZEN_INPUTS = ("preassessment.json", "development.npz", "state.npy")
 
 
@@ -62,12 +63,21 @@ def _runtime(python):
     python = python or env.get("PYSR_PYTHON") or (sibling_python if sibling_python.is_file() else sys.executable)
     if os.path.abspath(python) == os.path.abspath(sibling_python):
         env.setdefault("PYTHON_JULIACALL_PROJECT", str(shared / "julia_env"))
-        julia = shutil.which("julia")
+        # The machine's Juliaup default can change independently of this experiment.
+        juliaup = Path.home() / ".julia" / "juliaup"
+        versions = sorted(juliaup.glob("julia-" + REFERENCE_VERSIONS["julia"] + "+*/bin/julia"))
+        julia = str(versions[0]) if versions else shutil.which("julia")
         if julia:
             env.setdefault("PYTHON_JULIACALL_EXE", julia)
     env.update(PYTHON_JULIACALL_HANDLE_SIGNALS="yes", JULIA_NUM_THREADS="1",
                OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     return str(python), env
+
+
+def _check_versions(folder):
+    versions = _read(folder / "pysr_config.json")["versions"]
+    if versions != REFERENCE_VERSIONS:
+        raise ValueError(f"Search runtime differs from the previous experiment in {folder}: {versions}")
 
 
 def _search_case(case, forecast_hash, python, env):
@@ -84,6 +94,7 @@ def _search_case(case, forecast_hash, python, env):
             log.flush()
             subprocess.run([python, str(SEARCH), str(attempt)], env=env,
                            stdout=log, stderr=subprocess.STDOUT, check=True)
+        _check_versions(attempt)
         for name in ("pysr_config.json", "pysr_hall_real.json", "pysr_hall_imag.json", "selected.json"):
             (attempt / name).replace(case / name)
         if prior != _digest(case / "preassessment.json") or _read(case / "selected.json")["preassessment_sha256"] != prior:
@@ -104,6 +115,7 @@ def _formula_lock(run, names, forecast_hash):
         raise ValueError("Incomplete formula lock or mismatched forecast")
     for name in names:
         case = run/name
+        _check_versions(case)
         record = _read(case / "search_lock.json")
         selected_hash = _digest(case / "selected.json")
         if (lock["cases"][name]["selected.json"] != selected_hash or record["selected_sha256"] != selected_hash

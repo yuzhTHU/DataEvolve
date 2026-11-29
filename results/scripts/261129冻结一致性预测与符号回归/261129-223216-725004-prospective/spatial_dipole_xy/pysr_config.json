@@ -1,0 +1,39 @@
+{
+  "preassessment_sha256": "b6dfed2f2d2ff10916d08b4c26fb9d063ee6f5190f4c934a0ee0e92156c37927",
+  "start_utc": "2026-11-29T14:40:13.238665+00:00",
+  "versions": {
+    "pysr": "2.5.0",
+    "julia": "1.13.0",
+    "symbolic_regression": "2.4.1"
+  },
+  "parameters": {
+    "binary_operators": [
+      "+",
+      "-",
+      "*"
+    ],
+    "unary_operators": [],
+    "maxsize": 15,
+    "populations": 8,
+    "population_size": 42,
+    "niterations": 80,
+    "ncycles_per_iteration": 160,
+    "batching": true,
+    "batch_size": 128,
+    "precision": 64,
+    "parallelism": "serial",
+    "deterministic": true,
+    "progress": false,
+    "verbosity": 0,
+    "model_selection": "accuracy"
+  },
+  "seeds": [
+    261129,
+    261130
+  ],
+  "training_rows": 16256,
+  "fit_rows": 3072,
+  "fit_row_rule": "round(linspace(0, len(x_train)-1, min(3072, len(x_train))))",
+  "validation_rows": 5120,
+  "selection": "minimum full validation SSE per coordinate, ties by lower complexity"
+}

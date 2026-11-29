@@ -41,6 +41,17 @@ class ProspectiveSearchTest(unittest.TestCase):
                 protocol.search_all(self.run)
             launch.assert_not_called()
 
+    def test_different_julia_version_cannot_lock_winners(self):
+        def wrong_version(command, **kwargs):
+            versions = dict(protocol.REFERENCE_VERSIONS, julia="1.12.6")
+            protocol._write(Path(command[-1]) / "pysr_config.json", {"versions": versions})
+
+        with patch.object(protocol.subprocess, "run", side_effect=wrong_version):
+            with self.assertRaisesRegex(ValueError, "Search runtime differs"):
+                protocol.search_all(self.run, jobs=1)
+        self.assertFalse((self.run / "formulas_lock.json").exists())
+        self.assertFalse(list(self.run.glob("*/search_lock.json")))
+
     def test_score_requires_all_frozen_equations(self):
         with self.assertRaises(FileNotFoundError):
             protocol.score_all(self.run)
@@ -53,7 +64,7 @@ class ProspectiveSearchTest(unittest.TestCase):
                 selected["components"].append({"raw_expression": f"{a}*x-y", "terms": [
                     {"coefficient": a, "powers": [1,0]}, {"coefficient": -1, "powers": [0,1]}]})
             for f in ("pysr_config.json", "pysr_hall_real.json", "pysr_hall_imag.json"):
-                protocol._write(folder / f, {})
+                protocol._write(folder / f, {"versions": protocol.REFERENCE_VERSIONS} if f == "pysr_config.json" else {})
             protocol._write(folder / "selected.json", selected)
 
         with patch.object(protocol.subprocess, "run", side_effect=stub) as launch:
