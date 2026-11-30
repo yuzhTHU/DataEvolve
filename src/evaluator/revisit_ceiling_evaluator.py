@@ -6,6 +6,8 @@ import numpy as np
 
 from ..core import BrainNeuronData
 from ..metrics import assess_revisit_ceiling
+from ..metrics.predictability.explicit import empirical_formula_floor
+from ..metrics.predictability.resolution import _retain
 from ..metrics.runtime import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.utils import integer, series
 from .base_evaluator import BaseEvaluator
@@ -69,7 +71,24 @@ def _assess_output(output, block, confidence):
             return dict(status="unavailable", conditional_upper=1., screened_upper=1., conservative_upper=1.,
                         witness=dict(witness=None, status=reason))
     x, y = one_step_pairs(output)
-    return assess_revisit_ceiling(x, y, block=block, confidence=confidence)
+    report = assess_revisit_ceiling(x, y, block=block, confidence=confidence)
+    if report["witness"].get("witness_r2") is not None:
+        # Use exactly the pilot and audit rows seen by the revisit predictor.
+        # These audit scores enter the search feedback, so only an empirical
+        # floor on those rows is reported for each round.
+        mid = len(x) // 2
+        pilot, _, _ = _retain(0, mid, block)
+        audit, _, _ = _retain(mid + block, len(x), block)
+        try:
+            floor = empirical_formula_floor(x[pilot], y[pilot], x[audit], y[audit])
+            name = floor["empirical_witness"]
+            if name is not None:
+                report["training_formula_floor"] = dict(empirical_lower=floor["empirical_lower"],
+                                                        empirical_witness=name, audit_rows=len(audit))
+                report["training_witness_formula"] = floor["formula"]
+        except (ValueError, np.linalg.LinAlgError, FloatingPointError) as exc:
+            report["training_formula_floor"] = {"reason": str(exc)}
+    return report
 
 
 class RevisitCeilingEvaluator(BaseEvaluator):
@@ -97,6 +116,9 @@ class RevisitCeilingEvaluator(BaseEvaluator):
                               ("status", "conditional_upper", "screened_upper", "conservative_upper")}
         witness = report["witness"]
         details["witness"] = witness["witness"]
+        for key in ("training_formula_floor", "training_witness_formula"):
+            if key in report:
+                details[key] = report[key]
         score = witness.get("witness_r2")
         if score is None or not math.isfinite(score):
             return self.result(math.nan, **details, reason=f"No held-block prediction score: {witness['status']}.")

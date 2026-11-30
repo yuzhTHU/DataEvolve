@@ -1,4 +1,6 @@
 """Estimate a population R² ceiling from separated training visits and audit its assumptions."""
+from .achievable import formula_r2_bound
+from .explicit import explicit_formula_floor
 from .resolution import revisit_resolution_ceiling
 from .hidden_layer import hidden_resolution_audit
 from .witness import revisit_witness_audit

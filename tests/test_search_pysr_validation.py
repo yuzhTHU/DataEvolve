@@ -7,10 +7,41 @@ from unittest.mock import patch
 
 import numpy as np
 
+from src.metrics.predictability.explicit import empirical_formula_floor, explicit_formula_floor
 from src.search.pysr_validation import heldout_baselines, run_pysr_validation
 
 
 class PySRValidationTests(unittest.TestCase):
+    def test_exported_empirical_winner_reproduces_multivariate_predictions(self):
+        rng = np.random.default_rng(17)
+        x = rng.normal(size=(96, 2))
+        y = x @ np.array([[2., -1.], [.5, 3.]]) + [1., -4.]
+        floor = empirical_formula_floor(x[:64], y[:64], x[64:], y[64:])
+        self.assertEqual(floor["empirical_witness"], "affine")
+        form = floor["formula"]
+        predicted = (x[64:] - form["origin"]) @ form["coefficients"] + form["offset"]
+        np.testing.assert_allclose(predicted, y[64:])
+        self.assertAlmostEqual(floor["empirical_lower"], 1.)
+
+    def test_family_error_is_allocated_before_comparing_frozen_formulas(self):
+        rng = np.random.default_rng(43)
+        x = rng.normal(size=(500, 1))
+        y = x*x + rng.normal(scale=.2, size=x.shape)
+        args = (x[:200], y[:200], x[200:], y[200:])
+        floor = explicit_formula_floor(*args, block=10, confidence=.95, run_lengths=[140, 160],
+                                       include_pysr=True, pysr_prediction=x[200:]**2, pysr_equations=["x0**2"])
+        self.assertEqual(floor["family_size"], 3)
+        self.assertEqual(floor["empirical_witness"], "pysr")
+        self.assertEqual(floor["population_witness"], "pysr")
+        self.assertLess(floor["population_lower"], 1.)
+        self.assertGreater(floor["population_lower"], .8)
+        for row in floor["witnesses"].values():
+            self.assertAlmostEqual(row["confidence"], 1-.05/3)
+        missing = explicit_formula_floor(*args, block=10, confidence=.95, include_pysr=True)
+        self.assertEqual(missing["family_size"], 3)
+        self.assertEqual(missing["witnesses"]["pysr"]["status"], "no_frozen_formula")
+        self.assertAlmostEqual(missing["witnesses"]["affine"]["confidence"], 1-.05/3)
+
     def test_both_reference_predictions_are_fitted_on_training_only(self):
         x = np.arange(3.)[:, None]
         query = np.array([[3.], [4.]])
@@ -29,7 +60,7 @@ class PySRValidationTests(unittest.TestCase):
                 self.assertEqual(set(arrays.files), {"x", "y", "query"})
                 np.testing.assert_array_equal(arrays["y"], y)
                 np.testing.assert_array_equal(arrays["query"][:, 0], x+4)
-            (work / "equations.json").write_text(json.dumps({"equations": []}))
+            (work / "equations.json").write_text(json.dumps({"equations": ["x0-3", "10*(x0-4)"]}))
             np.save(work / "prediction.npy", prediction)
             return SimpleNamespace(returncode=0)
 
@@ -38,6 +69,11 @@ class PySRValidationTests(unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         self.assertAlmostEqual(result["test_r2"], 1 - 3 / 202)
         self.assertAlmostEqual(result["baselines"]["train_mean_r2"], 0.)
+        floor = result["formula_floor"]
+        self.assertEqual(floor["empirical_witness"], "pysr")
+        self.assertAlmostEqual(floor["empirical_lower"], result["test_r2"])
+        self.assertIsNone(floor["population_lower"])
+        self.assertEqual(floor["witnesses"]["pysr"]["formula"], ["x0-3", "10*(x0-4)"])
 
     def test_score_frozen_formula_on_each_control_without_sharing_control_targets(self):
         x = np.arange(4.)
@@ -86,3 +122,5 @@ class PySRValidationTests(unittest.TestCase):
         self.assertEqual(result["status"], "failed")
         self.assertIsNone(result["test_r2"])
         self.assertIn("/missing/pysr/python", result["reason"])
+        self.assertEqual(result["formula_floor"]["empirical_witness"], "affine")
+        self.assertEqual(result["formula_floor"]["family_size"], 3)

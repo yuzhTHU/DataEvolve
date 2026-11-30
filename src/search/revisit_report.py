@@ -82,6 +82,28 @@ def _ceiling_result(ceiling, pysr):
     return f"{reason}。保守上界回到 1，这次无法据此排除得分更高的公式。"
 
 
+def _formula_floor_result(training, pysr):
+    names = {"constant": "常数公式", "affine": "线性公式", "pysr": "PySR 公式"}
+    floor = pysr.get("formula_floor") or {}
+    if floor.get("empirical_lower") is None:
+        trial = training.get("training_formula_floor") or {}
+        if trial.get("empirical_lower") is None:
+            return None
+        return (f"{names[trial['empirical_witness']]}在训练内审核块已做到 R² ≈ {trial['empirical_lower']:.5f}。"
+                "这个下界只描述搜索时用过的那些样本。")
+    name = names[floor["empirical_witness"]]
+    line = f"留出段已有明确公式做到 R² ≈ {floor['empirical_lower']:.5f}（{name}），同一批样本上的最佳公式至少可以做到这个水平。"
+    lower = floor["population_lower"]
+    if lower is None:
+        return line + " 现有时间块不足以可靠估计总体下限。"
+    row = floor["witnesses"][floor["population_witness"]]
+    line += (f" 在时段有代表性且各块近似独立的条件下，{row['n_blocks']} 个间隔块给出的"
+             f"名义单侧 {floor['confidence']:.0%} 总体下限约为 {lower:.5f}（{names[floor['population_witness']]}）。")
+    if lower <= 0:
+        line += " 见证公式尚未支持正的总体下限；若允许任意常数，最佳总体 R² 自有零分保底。"
+    return line
+
+
 def describe_revisit_result(training, pysr, *, steps=(), original=None, candidates=()):
     """Summarize a frozen winner; candidates are the finite-score records in result.json."""
     steps = list(steps)
@@ -109,6 +131,9 @@ def describe_revisit_result(training, pysr, *, steps=(), original=None, candidat
             text += f"（原始输入 {original['witness_r2']:.4f}）"
         text += "。"
     lines = [_test_result(pysr), text, _ceiling_result(training["ceiling"], pysr)]
+    floor_result = _formula_floor_result(training, pysr)
+    if floor_result:
+        lines.insert(1, floor_result)
 
     if len(candidates) > 1:
         bounds = []

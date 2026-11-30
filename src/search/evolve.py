@@ -178,7 +178,8 @@ class DataProcessorEvolver:
         if len(shape) == 1:
             shape.append(1)
         solutions = [
-            {"round": s.round, "steps": s.steps, "score": s.score, "details": s.details}
+            {"round": s.round, "steps": s.steps, "score": s.score,
+             "details": {k: v for k, v in s.details.items() if k != "training_witness_formula"}}
             for s in topk_solutions
         ]
         header = [f"shape: {shape}"]
@@ -324,6 +325,10 @@ class DataProcessorEvolver:
                        if ceiling["status"] == "supported" else "复访未能给出有支持的上限")
                 pipeline = " → ".join(step["op"] for step in round_best.steps) or "原样输入"
                 summary += f"\n    本轮最佳 {pipeline}  |  训练内跨时段预测 R² {round_best.score:.4g}  |  {cap}"
+                floor = round_best.details.get("training_formula_floor", {})
+                if floor.get("empirical_lower") is not None:
+                    name = "线性公式" if floor["empirical_witness"] == "affine" else "常数公式"
+                    summary += f"\n    {name}在训练内审核块实测 R² ≈ {floor['empirical_lower']:.5f}（同批样本的公式下界）"
             if feedback:
                 summary += f"\n    问题 {len(feedback)} 条，首条：{shorten(feedback[0]['error'], 160, placeholder='…')}"
             (logger.info if round_solutions else logger.warning)(summary)

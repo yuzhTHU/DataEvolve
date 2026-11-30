@@ -4,6 +4,16 @@
 
 ## 组合示例
 
+要问“最佳公式至少能达到多少 R²”，可以传入已按时间分好的状态与增量。下例用训练段拟合常数和线性公式，返回留出段实际取得的最佳分数、具体公式，以及用间隔时间块估计的总体下限。允许的公式集合只需包含给出的公式；更复杂的公式仍可超过这个分数。对单条已冻结的自定义公式，可以直接调用 `formula_r2_bound(y_test, prediction, block=256)`。
+
+```python
+from src.metrics import explicit_formula_floor
+
+floor = explicit_formula_floor(x_train, y_train, x_test, y_test, block=256)
+print(floor["empirical_lower"], floor["witnesses"][floor["empirical_witness"]]["formula"])
+print(floor["population_lower"])  # 块数不足或不确定性无法估计时为 None
+```
+
 ```python
 import numpy as np
 from src.metrics import kaplan_glass, prediction_errors, spectral_entropy, surrogate_test, wayland

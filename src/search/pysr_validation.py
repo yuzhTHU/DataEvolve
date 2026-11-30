@@ -37,28 +37,13 @@ def _matrix(values):
     return a[:, None] if a.ndim == 1 else a
 
 
-def _r2(target, prediction):
-    """Center each test output separately, then pool its SSE and SST in original units."""
-    if target.shape != prediction.shape or not np.isfinite(prediction).all():
-        raise ValueError("Frozen formula produced invalid predictions on the test segment")
-    denominator = np.square(target - target.mean(axis=0)).sum()
-    if denominator <= 0:
-        raise ValueError("Test increments have zero total variance")
-    score = float(1 - np.square(target - prediction).sum() / denominator)
-    if not np.isfinite(score):
-        raise ValueError("Test R² is nonfinite")
-    return score
-
-
 def heldout_baselines(x_train, y_train, x_test, y_test):
     """Score training-mean and affine predictions on the same test pairs as PySR."""
-    x_train, y_train, x_test, y_test = map(_matrix, (x_train, y_train, x_test, y_test))
-    mean_x = x_train.mean(axis=0)
-    mean_y = y_train.mean(axis=0)
-    constant = np.broadcast_to(mean_y, y_test.shape)
-    coefficients = np.linalg.lstsq(x_train - mean_x, y_train - mean_y, rcond=None)[0]
-    affine = mean_y + (x_test - mean_x) @ coefficients
-    return {"train_mean_r2": _r2(y_test, constant), "affine_r2": _r2(y_test, affine)}
+    from ..metrics.predictability.explicit import constant_affine_witnesses, pooled_r2
+
+    predictions = constant_affine_witnesses(x_train, y_train, x_test)
+    return {"train_mean_r2": pooled_r2(y_test, predictions["constant"][1]),
+            "affine_r2": pooled_r2(y_test, predictions["affine"][1])}
 
 
 def _write_control_inputs(work, controls, state_dim, response_dim):
@@ -78,12 +63,16 @@ def _write_control_inputs(work, controls, state_dim, response_dim):
 
 
 def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds=30,
-                        options=None, seed=0, python=None, controls=()):
+                        options=None, seed=0, python=None, controls=(), block=256, confidence=.95, run_lengths=None):
     """Run the installed PySR interpreter. Only this parent process receives test targets."""
+    from ..metrics.predictability.explicit import constant_affine_witnesses, pooled_r2, score_formula_floor
+
     output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     log_path = output_dir / "pysr.log"
     result = {"status": "failed", "test_r2": None, "log": str(log_path)}
+    target = None
+    witnesses = {}
     try:
         arrays = []
         for values in (x_train, y_train, x_test, y_test):
@@ -98,7 +87,9 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
         if not np.isfinite(seconds) or seconds <= 0:
             raise ValueError("seconds must be positive and finite")
         try:
-            result["baselines"] = heldout_baselines(x, y, query, target)
+            witnesses = constant_affine_witnesses(x, y, query)
+            result["baselines"] = {"train_mean_r2": pooled_r2(target, witnesses["constant"][1]),
+                                   "affine_r2": pooled_r2(target, witnesses["affine"][1])}
         except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
             result["baseline_error"] = str(exc)
         python, env = _runtime(python)
@@ -130,13 +121,16 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
                 lines = log_path.read_text(errors="replace").strip().splitlines()
                 reason = lines[-1] if lines else f"worker exited with status {proc.returncode}"
                 raise RuntimeError(reason)
-            result["test_r2"] = _r2(target, np.load(work / "prediction.npy"))
+            prediction = np.load(work / "prediction.npy")
+            result["test_r2"] = pooled_r2(target, prediction)
+            if result.get("equations"):
+                witnesses["pysr"] = (result["equations"], prediction)
             if control_targets:
                 try:
                     if (work / "control_error.txt").exists():
                         raise ValueError((work / "control_error.txt").read_text())
                     with np.load(work / "control_predictions.npz") as predictions:
-                        scores = [_r2(response, predictions[f"control{i}"])
+                        scores = [pooled_r2(response, predictions[f"control{i}"])
                                   for i, response in enumerate(control_targets)]
                     result["time_shuffle_control"] = {
                         "status": "ok", "n": len(scores), "r2": scores, "median_r2": float(np.median(scores)),
@@ -146,6 +140,12 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
         result["status"] = "ok"
     except (OSError, RuntimeError, TypeError, ValueError) as exc:
         result["reason"] = str(exc)
+    if target is not None and witnesses:
+        try:
+            result["formula_floor"] = score_formula_floor(target, witnesses, include_pysr=True, block=block,
+                                                         confidence=confidence, run_lengths=run_lengths)
+        except (ValueError, ArithmeticError) as exc:
+            result["formula_floor_error"] = str(exc)
     return result
 
 
@@ -184,7 +184,8 @@ def _worker(work):
                                  ("maxsize", "niterations", "populations", "population_size", "model_selection")}
                 model.fit(x, (col-center)/scale, variable_names=names)
                 best = model.get_best()
-                equation = {"expression": str(center + scale * model.sympy()), "complexity": int(best["complexity"])}
+                equation = {"expression": str(center + scale * model.sympy()),
+                            "standardized_expression": str(best["equation"]), "complexity": int(best["complexity"])}
             models.append((center, scale, model))
             equations.append(dict(equation, output=j, target_center=center, target_scale=scale))
         (work / "equations.json").write_text(json.dumps(dict(

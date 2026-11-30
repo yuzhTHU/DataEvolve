@@ -11,6 +11,14 @@ def reading(status, upper, *, method="constant", score=-.00003):
 
 
 class RevisitReportTests(unittest.TestCase):
+    def test_attainable_floor_separates_the_observed_and_population_witnesses(self):
+        floor = {"empirical_witness": "pysr", "empirical_lower": .94, "population_lower": .89,
+                 "population_witness": "affine", "confidence": .95, "witnesses": {"affine": {"n_blocks": 7}}}
+        text = describe_revisit_result(reading("supported", 1), {"status": "ok", "test_r2": .94, "formula_floor": floor})
+        self.assertIn("0.94000（PySR 公式）", text)
+        self.assertIn("7 个间隔块", text)
+        self.assertIn("0.89000（线性公式）", text)
+
     def test_uninformative_winner_but_another_representation_can_be_screened(self):
         steps = [{"op": "node_mean"}]
         train = reading("inconclusive", .0577)

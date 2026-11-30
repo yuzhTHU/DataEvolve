@@ -232,7 +232,8 @@ def report_revisit_winner(args, run_dir, progress, winner, search, test_data, hi
                 controls = shuffled_test_pairs(test_data, winner.processor, seed=args.seed, state_columns=state_columns)
             report["pysr"] = run_pysr_validation(
                 x_train, y_train, x_test, y_test, output_dir=run_dir / "pysr", seconds=args.pysr_seconds,
-                options=args.pysr_options, python=args.pysr_python, seed=args.seed, controls=controls)
+                options=args.pysr_options, python=args.pysr_python, seed=args.seed, controls=controls,
+                block=args.revisit_block, run_lengths=[s.stop - s.start - 1 for s in test.segments])
             if filtered and "time_shuffle_control" in report["pysr"]:
                 report["pysr"]["time_shuffle_control"].update(seed=args.seed, within_state_columns=sorted(state_columns))
         except KeyboardInterrupt:

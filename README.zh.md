@@ -20,6 +20,8 @@ scripts/261128搜索.sh
 
 每次运行在 `results/scripts/261128搜索/` 下新建目录。`result.json` 记录每个候选的训练结果，`best.json` 保存最佳方案。`best_metrics.json` 在打开留出测试段前锁定训练诊断，再记录各坐标的公式、测试分数、基线和对照。
 
+每轮还会显示**明确公式已经做到的 R²**。常数和线性公式在训练前半拟合，在后半隔开的审核块打分，这个数只约束同一批样本上的最佳公式。最后在完整留出段比较预先约定的常数、线性和 PySR 公式，并保存每个公式及其分数至 `best_metrics.json` 的 `pysr.formula_floor`。另用间隔时间块估计名义 95% 单侧总体下限，同时校正三式比较；其解释依赖时段有代表性、块间依赖较弱。若只关心特定 PySR 运算符或复杂度预算，请看 `witnesses.pysr`。可达下界的数学依据见[证明笔记](notes/261130显式公式能达到的R2下界.md)。
+
 默认每个输出坐标给 PySR 30 秒搜索时间，另计 Julia 启动和编译。`--pysr-seconds` 调整预算，`--pysr-options '{"maxsize":40,"niterations":200}'` 等参数可调整搜索空间。`--pysr-python` 可指定已有 PySR/Julia 环境的 Python。`--no-pysr` 只做训练段搜索。原有评分方式可用 `--evaluator KaplanGlassEvaluator` 等参数选择。
 
 ## 代码结构

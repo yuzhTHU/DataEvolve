@@ -9,4 +9,4 @@ rev = "v4.24.0"
 
 [[lean_lib]]
 name = "Revisit"
-roots = ["Agreement", "GrammarCeiling", "HiddenLayer", "LipschitzCeiling", "Noise", "ResolutionCeiling", "Revisit", "Shells", "Shrinkage"]
+roots = ["AchievableLower", "Agreement", "GrammarCeiling", "HiddenLayer", "LipschitzCeiling", "Noise", "ResolutionCeiling", "Revisit", "Shells", "Shrinkage"]

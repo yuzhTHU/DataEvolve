@@ -20,6 +20,8 @@ Read the final terminal output or `summary.txt` in the run directory. It compare
 
 Each run creates a directory under `results/scripts/261128搜索/`. `result.json` contains the candidates' training scores and ceilings. `best.json` contains the winner's steps. `best_metrics.json` freezes its training audit before recording the formulas, held-out scores, baselines and controls.
 
+Each round reports an empirical floor from explicit constant and affine formulas fitted on earlier training blocks. The final `pysr.formula_floor` in `best_metrics.json` compares the actual held-out scores of the frozen constant, affine and PySR formulas. Their best attained score lower-bounds the best formula on those same rows. The separate approximate one-sided 95% population lower limit uses spaced time blocks, adjusts for comparing the three witnesses and assumes representative, weakly dependent blocks. For a specific PySR grammar or budget, use the PySR witness itself. [Mathematical note](notes/261130显式公式能达到的R2下界.md)
+
 PySR gets 30 search seconds per output, plus Julia startup and compilation. Use `--pysr-seconds` to change the budget, `--pysr-options '{"maxsize":40,"niterations":200}'` to change the search configuration, and `--pysr-python` to select a Python environment with PySR and Julia. Use `--no-pysr` for training-only search. Other evaluators remain available through `--evaluator`.
 
 ## Code structure

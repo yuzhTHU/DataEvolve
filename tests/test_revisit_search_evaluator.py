@@ -37,6 +37,23 @@ class RevisitSearchTests(unittest.TestCase):
         self.assertEqual(details["ceiling"]["conservative_upper"], 1.)
         self.assertIn("insufficient_time_blocks", details["reason"])
 
+    def test_formula_in_history_reproduces_its_training_audit_floor(self):
+        t = np.arange(512.) * .2
+        z = np.column_stack((np.cos(t), np.sin(t)))
+        evaluator = RevisitCeilingEvaluator(z, block=8, metric_timeout=None)
+        _, details = evaluator.evaluate(lambda x: x)
+        floor = details["training_formula_floor"]
+        self.assertEqual(floor["empirical_witness"], "affine")
+        formula = details["training_witness_formula"]
+        x, y = one_step_pairs(z)
+        mid = len(x) // 2
+        audit = np.concatenate([np.arange(i, i + 8) for i in range(mid + 8, len(x) - 7, 16)])
+        pred = (x[audit] - formula["origin"]) @ formula["coefficients"] + formula["offset"]
+        value = 1 - np.square(pred - y[audit]).sum() / np.square(y[audit] - y[audit].mean(axis=0)).sum()
+        self.assertEqual(floor["audit_rows"], len(audit))
+        self.assertAlmostEqual(floor["empirical_lower"], value)
+        self.assertAlmostEqual(value, 1.)
+
     def test_wide_output_can_be_proved_unsupported_before_copying_matrix(self):
         z = np.random.default_rng(1).normal(size=(512, 32))
         evaluator = RevisitCeilingEvaluator(z, block=8, metric_timeout=None)

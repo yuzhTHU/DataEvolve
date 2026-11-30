@@ -26,7 +26,7 @@ from .neighbors import (
     wayland
 )
 from .state_predictability import state_increment_r2
-from .predictability import assess_revisit_ceiling
+from .predictability import assess_revisit_ceiling, explicit_formula_floor, formula_r2_bound
 from .stochastic import (
     conditional_moments,
     innovation_residuals,

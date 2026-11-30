@@ -36,6 +36,8 @@ class RevisitSearchLauncherTest(unittest.TestCase):
                 np.testing.assert_array_equal(y_train, np.diff(z[:768], axis=0))
                 np.testing.assert_array_equal(x_test, z[776:-1])
                 np.testing.assert_array_equal(y_test, np.diff(z[776:], axis=0))
+                self.assertEqual(runtime["block"], 8)
+                self.assertEqual(runtime["run_lengths"], [len(x_test)])
                 return {"status": "ok", "test_r2": .25}
 
             with patch("src.search.pysr_validation.run_pysr_validation", side_effect=validate) as worker:
