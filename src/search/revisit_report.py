@@ -4,6 +4,32 @@
 from reprlib import repr as short_repr
 
 
+FORMULA_NAMES = {"constant": "常数公式", "affine": "线性公式", "chebyshev2": "二次多项式",
+                 "chebyshev3": "三次多项式", "pysr": "PySR 公式"}
+
+
+def polynomial_comparison(floor):
+    """Summarize the held-out change relative to the affine formula."""
+    rows = (floor or {}).get("witnesses", {})
+    affine = rows.get("affine", {}).get("empirical_r2")
+    scores = {name: rows[name]["empirical_r2"] for name in ("chebyshev2", "chebyshev3")
+              if rows.get(name, {}).get("empirical_r2") is not None}
+    if not scores or affine is None:
+        return ""
+    best = max(scores, key=scores.get)
+    return f"已测低阶多项式中，{FORMULA_NAMES[best]}达到 R² {scores[best]:.5f}，相对线性公式 ΔR² {scores[best] - affine:+.5f}。"
+
+
+def _simple_scores(pysr):
+    baselines = pysr.get("baselines", {})
+    scores = {name: baselines[key] for name, key in (("constant", "train_mean_r2"), ("affine", "affine_r2"))
+              if baselines.get(key) is not None}
+    rows = (pysr.get("formula_floor") or {}).get("witnesses", {})
+    scores.update((name, row["empirical_r2"]) for name, row in rows.items()
+                  if name != "pysr" and row.get("empirical_r2") is not None)
+    return scores
+
+
 def describe_pipeline(steps):
     """Name a pipeline with the parameters that distinguish its candidates."""
     names = []
@@ -53,9 +79,10 @@ def _test_result(pysr):
     if "affine_r2" in baselines:
         affine = baselines["affine_r2"]
         text += f" 同一测试段上，训练出的线性公式 R² 为 {affine:.4f}。"
-    if "train_mean_r2" in baselines and score <= max(reference, baselines.get("affine_r2", reference)):
-        simpler = "线性公式" if baselines.get("affine_r2", reference) > reference else "平均增量预测"
-        text += f" 按本次测试误差，直接用{simpler}即可达到同等或更好的结果。"
+    simple = _simple_scores(pysr)
+    if simple and max(simple.values()) >= score:
+        best = max(simple, key=simple.get)
+        text += f" 按本次测试误差，{FORMULA_NAMES[best]}也达到了至少同样的 R²。"
     return text
 
 
@@ -72,9 +99,10 @@ def _ceiling_result(ceiling, pysr):
                 text += f" 这次测试高出上界估计 {-gap:.4f}，用它筛除此方案需重新核查。"
             else:
                 text += f" 这次公式低于该估计 {gap:.4f}。"
-        affine = pysr.get("baselines", {}).get("affine_r2")
-        if affine is not None and affine > cap:
-            text += f" 线性基线在测试段已达到 {affine:.4f}，超过这项上界估计，暂缓用它筛除此方案。"
+        simple = _simple_scores(pysr)
+        if simple and max(simple.values()) > cap:
+            best = max(simple, key=simple.get)
+            text += f" {FORMULA_NAMES[best]}在测试段已达到 {simple[best]:.4f}，超过这项上界估计，暂缓用它筛除此方案。"
         return text
     if status == "inconclusive":
         reason = f"复访数据不足以确认筛查估计 {ceiling['screened_upper']:.4f}"
@@ -88,22 +116,24 @@ def _ceiling_result(ceiling, pysr):
 
 
 def _formula_floor_result(training, pysr):
-    names = {"constant": "常数公式", "affine": "线性公式", "pysr": "PySR 公式"}
     floor = pysr.get("formula_floor") or {}
     if floor.get("empirical_lower") is None:
         trial = training.get("training_formula_floor") or {}
         if trial.get("empirical_lower") is None:
             return None
-        return (f"{names[trial['empirical_witness']]}在训练内审核块已做到 R² ≈ {trial['empirical_lower']:.5f}。"
+        return (f"{FORMULA_NAMES[trial['empirical_witness']]}在训练内审核块已做到 R² ≈ {trial['empirical_lower']:.5f}。"
                 "这个下界只描述搜索时用过的那些样本。")
-    name = names[floor["empirical_witness"]]
+    name = FORMULA_NAMES[floor["empirical_witness"]]
     line = f"留出段已有明确公式做到 R² ≈ {floor['empirical_lower']:.5f}（{name}），同一批样本上的最佳公式至少可以做到这个水平。"
+    comparison = polynomial_comparison(floor)
+    if comparison:
+        line += " " + comparison
     lower = floor["population_lower"]
     if lower is None:
         return line + " 现有时间块不足以可靠估计总体下限。"
     row = floor["witnesses"][floor["population_witness"]]
     line += (f" 在时段有代表性且各块近似独立的条件下，{row['n_blocks']} 个间隔块给出的"
-             f"名义单侧 {floor['confidence']:.0%} 总体下限约为 {lower:.5f}（{names[floor['population_witness']]}）。")
+             f"名义单侧 {floor['confidence']:.0%} 总体下限约为 {lower:.5f}（{FORMULA_NAMES[floor['population_witness']]}）。")
     if lower <= 0:
         line += " 见证公式尚未支持正的总体下限；若允许任意常数，最佳总体 R² 自有零分保底。"
     return line
@@ -142,7 +172,7 @@ def describe_revisit_result(training, pysr, *, steps=(), original=None, candidat
 
     if len(candidates) > 1:
         bounds = []
-        winner_scores = (pysr.get("test_r2"), pysr.get("baselines", {}).get("affine_r2"))
+        winner_scores = (pysr.get("test_r2"), *_simple_scores(pysr).values())
         for row in candidates:
             ceiling = row["details"].get("ceiling") or {}
             if ceiling.get("status") == "supported" and ceiling["conservative_upper"] < 1.:

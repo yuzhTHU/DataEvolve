@@ -62,3 +62,25 @@ class RevisitReportTests(unittest.TestCase):
                                        candidates=rows)
         self.assertIn("超过这项上界估计", text)
         self.assertIn("没有可用来筛除方案的上界", text)
+
+    def test_polynomial_witness_can_exceed_affine_and_challenge_screening(self):
+        train = reading("supported", .5)
+        rows = [{"round": 0, "steps": [], "score": .2, "details": train},
+                {"round": 1, "steps": [{"op": "node_mean"}], "score": .1, "details": reading("unavailable", 1.)}]
+        floor = {"empirical_lower": .61, "empirical_witness": "chebyshev2",
+                 "population_lower": .53, "population_witness": "chebyshev2", "confidence": .95,
+                 "witnesses": {"affine": {"empirical_r2": .45}, "chebyshev2": {"empirical_r2": .61, "n_blocks": 8},
+                               "chebyshev3": {"empirical_r2": .58}}}
+        result = describe_revisit_result(train, {"status": "ok", "test_r2": .48, "formula_floor": floor},
+                                         candidates=rows)
+        for expected in ("0.61000（二次多项式）", "ΔR² +0.16000", "0.53000（二次多项式）",
+                         "超过这项上界估计", "没有可用来筛除方案的上界"):
+            self.assertIn(expected, result)
+
+    def test_polynomial_loss_is_shown_when_another_degree_is_unavailable(self):
+        floor = {"empirical_lower": .8, "empirical_witness": "affine", "population_lower": None,
+                 "witnesses": {"affine": {"empirical_r2": .8}, "chebyshev2": {"empirical_r2": .79},
+                               "chebyshev3": {"empirical_r2": None}}}
+        text = describe_revisit_result(reading("supported", 1), {"status": "ok", "test_r2": .76, "formula_floor": floor})
+        self.assertIn("0.80000（线性公式）", text)
+        self.assertIn("ΔR² -0.01000", text)

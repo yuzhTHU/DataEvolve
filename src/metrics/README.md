@@ -4,7 +4,7 @@
 
 ## 组合示例
 
-要问“最佳公式至少能达到多少 R²”，可以传入已按时间分好的状态与增量。下例用训练段拟合常数和线性公式，返回留出段实际取得的最佳分数、具体公式，以及用间隔时间块估计的总体下限。允许的公式集合只需包含给出的公式；更复杂的公式仍可超过这个分数。对单条已冻结的自定义公式，可以直接调用 `formula_r2_bound(y_test, prediction, block=256)`。
+要问“最佳公式至少能达到多少 R²”，可以传入已按时间分好的状态与增量。下例只用训练段拟合训练均值、线性公式和含交互项的二、三次多项式。返回值记录各式在留出段的实际分数，以及用间隔时间块估计的总体下限。允许的公式集合只需包含取得下界的公式。对单条已冻结的自定义公式，也可以直接调用 `formula_r2_bound(y_test, prediction, block=256)`。
 
 ```python
 from src.metrics import explicit_formula_floor
@@ -13,6 +13,8 @@ floor = explicit_formula_floor(x_train, y_train, x_test, y_test, block=256)
 print(floor["empirical_lower"], floor["witnesses"][floor["empirical_witness"]]["formula"])
 print(floor["population_lower"])  # 块数不足或不确定性无法估计时为 None
 ```
+
+比较 `witnesses.affine` 与 `witnesses.chebyshev2`、`witnesses.chebyshev3` 的 `empirical_r2`，即可看出在同一留出段加曲率和交互项有没有收益。`formula_degree` 是最高总次数，可设为 1、2 或默认的 3。两个多项式用训练取值范围缩放输入，按总次数展开切比雪夫基，再做最小二乘拟合。训练样本过少、设计矩阵秩不足或超过计算预算时，相应阶数缺席，`empirical_r2` 为 `None`。总体下限仍按预先声明的公式数校正。
 
 ```python
 import numpy as np

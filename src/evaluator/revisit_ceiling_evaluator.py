@@ -6,7 +6,7 @@ import numpy as np
 
 from ..core import BrainNeuronData
 from ..metrics import assess_revisit_ceiling
-from ..metrics.predictability.explicit import empirical_formula_floor
+from ..metrics.predictability.explicit import empirical_formula_floor, polynomial_degrees
 from ..metrics.predictability.resolution import _retain
 from ..metrics.runtime import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.utils import integer, series
@@ -41,7 +41,7 @@ def one_step_pairs(output):
     return np.concatenate([run[:-1] for run in runs]), np.concatenate([np.diff(run, axis=0) for run in runs])
 
 
-def _assess_output(output, block, confidence):
+def _assess_output(output, block, confidence, formula_degree=3):
     # One octave in p varying coordinates needs 2**p leaves, each visited by
     # at least four pilot blocks. Check a necessary condition before allocating
     # float64 states and increments for whole-brain recordings.
@@ -80,11 +80,11 @@ def _assess_output(output, block, confidence):
         pilot, _, _ = _retain(0, mid, block)
         audit, _, _ = _retain(mid + block, len(x), block)
         try:
-            floor = empirical_formula_floor(x[pilot], y[pilot], x[audit], y[audit])
+            floor = empirical_formula_floor(x[pilot], y[pilot], x[audit], y[audit], formula_degree=formula_degree)
             name = floor["empirical_witness"]
             if name is not None:
                 report["training_formula_floor"] = dict(empirical_lower=floor["empirical_lower"],
-                                                        empirical_witness=name, audit_rows=len(audit))
+                                                        empirical_witness=name, scores=floor["scores"], audit_rows=len(audit))
                 report["training_witness_formula"] = floor["formula"]
         except (ValueError, np.linalg.LinAlgError, FloatingPointError) as exc:
             report["training_formula_floor"] = {"reason": str(exc)}
@@ -94,9 +94,11 @@ def _assess_output(output, block, confidence):
 class RevisitCeilingEvaluator(BaseEvaluator):
     """Report the conditional R² ceiling and rank by its held-block prediction witness."""
 
-    def __init__(self, data, *, block=256, confidence=.95, metric_timeout=DEFAULT_METRIC_TIMEOUT):
+    def __init__(self, data, *, block=256, confidence=.95, metric_timeout=DEFAULT_METRIC_TIMEOUT, formula_degree=3):
         super().__init__(data, metric_timeout=metric_timeout)
         self.block = integer(block, "block")
+        polynomial_degrees(formula_degree)
+        self.formula_degree = int(formula_degree)
         if not .5 < confidence < 1:
             raise ValueError("confidence must be strictly between 0.5 and 1")
         self.confidence = float(confidence)
@@ -108,7 +110,7 @@ class RevisitCeilingEvaluator(BaseEvaluator):
                        n_pairs=output.shape[0] - runs, block=self.block, confidence=self.confidence,
                        ceiling=None, witness=None, witness_r2=None)
         try:
-            report = run_metric(_assess_output, output, self.block, self.confidence,
+            report = run_metric(_assess_output, output, self.block, self.confidence, self.formula_degree,
                                 name="assess_revisit_ceiling", timeout=self.metric_timeout)
         except (MetricTimeout, MetricWorkerError, ValueError) as exc:
             return self.result(math.nan, **details, reason=str(exc), errors={"revisit_witness_r2": metric_error(exc)})

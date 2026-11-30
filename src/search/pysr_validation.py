@@ -63,9 +63,10 @@ def _write_control_inputs(work, controls, state_dim, response_dim):
 
 
 def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds=30,
-                        options=None, seed=0, python=None, controls=(), block=256, confidence=.95, run_lengths=None):
+                        options=None, seed=0, python=None, controls=(), block=256, confidence=.95, run_lengths=None,
+                        formula_degree=3):
     """Run the installed PySR interpreter. Only this parent process receives test targets."""
-    from ..metrics.predictability.explicit import constant_affine_witnesses, pooled_r2, score_formula_floor
+    from ..metrics.predictability.explicit import simple_formula_witnesses, pooled_r2, score_formula_floor
 
     output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -87,7 +88,7 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
         if not np.isfinite(seconds) or seconds <= 0:
             raise ValueError("seconds must be positive and finite")
         try:
-            witnesses = constant_affine_witnesses(x, y, query)
+            witnesses = simple_formula_witnesses(x, y, query, formula_degree=formula_degree)
             result["baselines"] = {"train_mean_r2": pooled_r2(target, witnesses["constant"][1]),
                                    "affine_r2": pooled_r2(target, witnesses["affine"][1])}
         except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
@@ -143,7 +144,8 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
     if target is not None and witnesses:
         try:
             result["formula_floor"] = score_formula_floor(target, witnesses, include_pysr=True, block=block,
-                                                         confidence=confidence, run_lengths=run_lengths)
+                                                         confidence=confidence, run_lengths=run_lengths,
+                                                         formula_degree=formula_degree)
         except (ValueError, ArithmeticError) as exc:
             result["formula_floor_error"] = str(exc)
     return result

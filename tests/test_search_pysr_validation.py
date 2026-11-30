@@ -29,7 +29,8 @@ class PySRValidationTests(unittest.TestCase):
         y = x*x + rng.normal(scale=.2, size=x.shape)
         args = (x[:200], y[:200], x[200:], y[200:])
         floor = explicit_formula_floor(*args, block=10, confidence=.95, run_lengths=[140, 160],
-                                       include_pysr=True, pysr_prediction=x[200:]**2, pysr_equations=["x0**2"])
+                                       formula_degree=1, include_pysr=True,
+                                       pysr_prediction=x[200:]**2, pysr_equations=["x0**2"])
         self.assertEqual(floor["family_size"], 3)
         self.assertEqual(floor["empirical_witness"], "pysr")
         self.assertEqual(floor["population_witness"], "pysr")
@@ -38,9 +39,27 @@ class PySRValidationTests(unittest.TestCase):
         for row in floor["witnesses"].values():
             self.assertAlmostEqual(row["confidence"], 1-.05/3)
         missing = explicit_formula_floor(*args, block=10, confidence=.95, include_pysr=True)
-        self.assertEqual(missing["family_size"], 3)
+        self.assertEqual(missing["family_size"], 5)
         self.assertEqual(missing["witnesses"]["pysr"]["status"], "no_frozen_formula")
-        self.assertAlmostEqual(missing["witnesses"]["affine"]["confidence"], 1-.05/3)
+        self.assertAlmostEqual(missing["witnesses"]["affine"]["confidence"], 1-.05/5)
+
+    def test_formulas_expose_heldout_nonlinearity_and_keep_unavailable_slots(self):
+        rng = np.random.default_rng(97)
+        x = rng.uniform(-1, 1, size=(600, 2))
+        y = (4 * x[:, 0]**3 - 3 * x[:, 0]) * .3 + x[:, 0] * x[:, 1]
+        args = (x[:300], y[:300], x[300:], y[300:])
+        cubic = explicit_formula_floor(*args, block=8)
+        self.assertEqual(cubic["family_size"], 4)
+        self.assertEqual(cubic["empirical_witness"], "chebyshev3")
+        self.assertAlmostEqual(cubic["empirical_lower"], 1.)
+        quadratic = explicit_formula_floor(*args, formula_degree=2, block=8)
+        self.assertLess(quadratic["empirical_lower"], .95)
+        self.assertEqual(quadratic["family_size"], 3)
+        tiny = explicit_formula_floor(x[:5], y[:5], x[5:], y[5:], block=8)
+        self.assertEqual(tiny["witnesses"]["chebyshev2"]["status"], "no_frozen_formula")
+        self.assertEqual(tiny["family_size"], 4)
+        with self.assertRaisesRegex(ValueError, "formula_degree"):
+            explicit_formula_floor(*args, formula_degree=True)
 
     def test_both_reference_predictions_are_fitted_on_training_only(self):
         x = np.arange(3.)[:, None]
@@ -123,4 +142,4 @@ class PySRValidationTests(unittest.TestCase):
         self.assertIsNone(result["test_r2"])
         self.assertIn("/missing/pysr/python", result["reason"])
         self.assertEqual(result["formula_floor"]["empirical_witness"], "affine")
-        self.assertEqual(result["formula_floor"]["family_size"], 3)
+        self.assertEqual(result["formula_floor"]["family_size"], 5)

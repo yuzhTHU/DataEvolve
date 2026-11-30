@@ -4,7 +4,7 @@ import Mathlib.Data.Real.Archimedean
 import Mathlib.Tactic.Linarith
 
 /-! Lower bounds supplied by explicit formulas. Squared loss may be empirical
-or population loss. The final theorem transfers three marginal error bounds to
+or population loss. The finite-family theorem transfers marginal error bounds to
 the maximum reported endpoint on a finite probability space. It makes no
 independence assumption and does not derive the marginal bounds. -/
 
@@ -73,5 +73,34 @@ theorem three_witness_miss_bound {Ω : Type*} [Fintype Ω] (w a b c : Ω → ℝ
         ((missMass_max_le w b c hw oracle).trans
           (add_le_add (missMass_mono_truth w b hw hob) (missMass_mono_truth w c hw hoc)))
     _ ≤ alpha := by linarith
+
+/-- For any predeclared finite, nonempty family, the mass where the largest
+endpoint overshoots the oracle is at most the sum of the marginal budgets.
+Taking budgets summing to alpha gives simultaneous coverage with normalized
+weights, conditional on the individual bounds and without independence. -/
+theorem finite_witness_miss_bound {Ω I : Type*} [Fintype Ω]
+    (family : Finset I) (hne : family.Nonempty) (w : Ω → ℝ) (hw : ∀ ω, 0 ≤ w ω)
+    (lower : I → Ω → ℝ) (score budget : I → ℝ) (oracle : ℝ)
+    (hscore : ∀ i ∈ family, score i ≤ oracle)
+    (hmarginal : ∀ i ∈ family, missMass w (lower i) (score i) ≤ budget i) :
+    missMass w (fun ω => family.sup' hne (fun i => lower i ω)) oracle ≤
+      ∑ i ∈ family, budget i := by
+  classical
+  calc
+    _ ≤ ∑ ω, ∑ i ∈ family, (if oracle < lower i ω then w ω else 0) := by
+      apply Finset.sum_le_sum
+      intro ω _
+      by_cases h : oracle < family.sup' hne (fun i => lower i ω)
+      · obtain ⟨i, hi, hmiss⟩ := (Finset.lt_sup'_iff hne).mp h
+        rw [if_pos h]
+        calc
+          w ω = (if oracle < lower i ω then w ω else 0) := (if_pos hmiss).symm
+          _ ≤ _ := Finset.single_le_sum (f := fun j => if oracle < lower j ω then w ω else 0)
+            (fun j _ => by by_cases hj : oracle < lower j ω <;> simp [hj, hw]) hi
+      · rw [if_neg h]
+        exact Finset.sum_nonneg (fun j _ => by split <;> simp [hw])
+    _ = ∑ i ∈ family, missMass w (lower i) oracle := Finset.sum_comm
+    _ ≤ _ := Finset.sum_le_sum fun i hi =>
+      (missMass_mono_truth w (lower i) hw (hscore i hi)).trans (hmarginal i hi)
 
 end Revisit.AchievableLower

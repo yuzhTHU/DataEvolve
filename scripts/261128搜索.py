@@ -24,7 +24,7 @@ from src.operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, sample_node_in
 from src.search import DataProcessorEvolver, build_processor
 from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
-from src.search.revisit_report import describe_pipeline, describe_revisit_result
+from src.search.revisit_report import describe_pipeline, describe_revisit_result, polynomial_comparison
 from src.search.revisit_starts import revisit_initial_candidates
 from src.utils import write_json
 from src.utils.log_format import configure_logging
@@ -126,6 +126,8 @@ Intern-S2 从环境变量或项目根目录的 .env 读取 INTERN_API_KEY。""")
     scoring.add_argument("--evaluator", choices=["RevisitCeilingEvaluator", "KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
                          default="RevisitCeilingEvaluator", help="默认 %(default)s，按训练段内跨时段预测 R² 排名")
     scoring.add_argument("--revisit-block", type=int, default=256, metavar="N", help="复访块长及训练和留出段间隔（默认 %(default)s 帧）")
+    scoring.add_argument("--formula-degree", type=int, choices=(1, 2, 3), default=3,
+                         help="快速下界使用的最高多项式次数（1 为仿射，默认 %(default)s），不限制 PySR")
     scoring.add_argument("--pysr-seconds", type=int, default=30, metavar="秒",
                          help="每个输出坐标的 PySR 搜索预算（默认 %(default)s 秒，另计 Julia 初始化）")
     scoring.add_argument("--pysr-options", type=json_object, metavar="JSON", help='PySR 参数，例如 \'{"maxsize":40,"niterations":200}\'')
@@ -177,7 +179,8 @@ def make_evaluator(args, data, api):
     if args.review_weight is not None and args.evaluator != "LLMEvaluator":
         raise ValueError("--review-weight 需要与 --evaluator LLMEvaluator 一起使用")
     if args.evaluator == "RevisitCeilingEvaluator":
-        return RevisitCeilingEvaluator(data, block=args.revisit_block, metric_timeout=args.metric_timeout)
+        return RevisitCeilingEvaluator(data, block=args.revisit_block, metric_timeout=args.metric_timeout,
+                                      formula_degree=args.formula_degree)
     if args.evaluator == "WeightedEvaluator":
         metrics = scoring_metrics(args.bins)
         weights = {"kaplan_glass": 1.0} if args.weights is None else args.weights
@@ -299,7 +302,8 @@ def report_revisit_winner(args, run_dir, progress, winner, search, test_data, hi
             report["pysr"] = run_pysr_validation(
                 x_train, y_train, x_test, y_test, output_dir=run_dir / "pysr", seconds=args.pysr_seconds,
                 options=args.pysr_options, python=args.pysr_python, seed=args.seed, controls=controls,
-                block=args.revisit_block, run_lengths=[s.stop - s.start - 1 for s in test.segments])
+                block=args.revisit_block, formula_degree=args.formula_degree,
+                run_lengths=[s.stop - s.start - 1 for s in test.segments])
             if filtered and "time_shuffle_control" in report["pysr"]:
                 report["pysr"]["time_shuffle_control"].update(seed=args.seed, within_state_columns=sorted(state_columns))
         except KeyboardInterrupt:
@@ -335,6 +339,9 @@ def report_revisit_winner(args, run_dir, progress, winner, search, test_data, hi
                 logging.warning("缺少时序打乱对照，无法区分滤波器自身的贡献")
     elif args.pysr:
         logging.error("PySR 留出验证未完成 · %s", result.get("reason") or result["status"])
+    comparison = polynomial_comparison(result.get("formula_floor"))
+    if comparison:
+        logging.info("%s", comparison)
     logging.debug("%s", summary)
     return result["status"] in ("ok", "disabled")
 
