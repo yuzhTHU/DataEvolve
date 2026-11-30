@@ -1,0 +1,26 @@
+{
+  "cases": [
+    "nb32_h32",
+    "nb32_h8",
+    "shear_nb120",
+    "spatial_ewma8",
+    "spatial_raw",
+    "global_delay8",
+    "population_moments",
+    "spatial_dipole_xy",
+    "trailing_level_slope25"
+  ],
+  "maxsize": 15,
+  "splits": [
+    "test",
+    "train"
+  ],
+  "ablation": [
+    "trivial",
+    "degree_only",
+    "coordinate_leaf_allocations"
+  ],
+  "inputs": "PySR standardized binary64 inputs using training data only",
+  "lower": "budget-feasible Horner polynomials",
+  "arithmetic": "exact dyadic data and rational normal equations; output rounded upward"
+}

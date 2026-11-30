@@ -1,0 +1,1370 @@
+[
+  {
+    "case": "nb32_h32",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.9401931881716398,
+        "matching_upper": 0.9623688921921877,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.9515251028632096,
+        "matching_upper": 0.9643200760702125,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.9623882882525923,
+        "matching_upper": 0.9675881034884957,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.9687174486856074,
+        "matching_upper": 0.9722851521409942,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.011843266730666047
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.9753638020227903,
+        "matching_upper": 0.9781867186335093,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.018489620067848933
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.9830787039835359,
+        "matching_upper": 0.9848993336230891,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.02620452202859458
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 1.0394722544328148,
+        "upper": 0.9627884548394693,
+        "matching_upper": 0.9678150454552004,
+        "edges": 145575,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.005914272884527949
+      }
+    ]
+  },
+  {
+    "case": "nb32_h32",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.8540938280610224,
+        "matching_upper": 0.9803086402394172,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.9273487679730514,
+        "matching_upper": 0.9834715957002715,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.9845579383088995,
+        "matching_upper": 0.9879719156281264,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.9906222722017911,
+        "matching_upper": 0.9920152642178934,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07973981950894415
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.9944439623612062,
+        "matching_upper": 0.9951192963609277,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.08356150966835929
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.9973357840309756,
+        "matching_upper": 0.9975655333498442,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.0864533313381286
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 1.0394722544328139,
+        "upper": 0.9851720148452661,
+        "matching_upper": 0.988236008230491,
+        "edges": 46310,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07428956215241911
+      }
+    ]
+  },
+  {
+    "case": "nb32_h8",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.6082703007378312,
+        "matching_upper": 0.6691427005814574,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.6279712204644846,
+        "matching_upper": 0.6742983165855567,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.6510484604975261,
+        "matching_upper": 0.6839416831402335,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.671343566389122,
+        "matching_upper": 0.7001423437463293,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.04174891877248654
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.6974543662842058,
+        "matching_upper": 0.7261122168883823,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.06785971866757035
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.7367051173513578,
+        "matching_upper": 0.7646169811875831,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.10711046973472238
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 1.4673502863646646,
+        "upper": 0.6622404105810622,
+        "matching_upper": 0.6920151980992145,
+        "edges": 146147,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.03264576296442678
+      }
+    ]
+  },
+  {
+    "case": "nb32_h8",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.6621250344693997,
+        "matching_upper": 0.7967996721716437,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.7180881776025272,
+        "matching_upper": 0.804545038065713,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.7825724478324108,
+        "matching_upper": 0.8176759892555402,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.8173072400042934,
+        "matching_upper": 0.8384225050252784,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.4371193835024981
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.847409567320708,
+        "matching_upper": 0.8649440649956552,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.4672217108189127
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.8844423772392432,
+        "matching_upper": 0.8977901910166248,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.5042545207374479
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 1.4297946495012024,
+        "upper": 0.803346374438326,
+        "matching_upper": 0.8275215378142592,
+        "edges": 46456,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.4231585179365307
+      }
+    ]
+  },
+  {
+    "case": "shear_nb120",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.3785978119392042,
+        "matching_upper": 0.7657831794293587,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.4126998231995003,
+        "matching_upper": 0.7703916036540756,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.47322394119073824,
+        "matching_upper": 0.7813820265593644,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.5704807137434189,
+        "matching_upper": 0.80142423850284,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.7046697378326198,
+        "matching_upper": 0.8357246464734689,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.842391844288795,
+        "matching_upper": 0.8872968114062321,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 58.85505995145821,
+        "upper": 0.9995423459829955,
+        "matching_upper": 0.9995479525647966,
+        "edges": 147706,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.018697623022213117
+      }
+    ]
+  },
+  {
+    "case": "shear_nb120",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.1959211799587344,
+        "matching_upper": 0.562340723282689,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.24255594060491417,
+        "matching_upper": 0.5751616847641248,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.320377763628603,
+        "matching_upper": 0.6007190856866201,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.43919177097882606,
+        "matching_upper": 0.6435913006474736,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.6034096356194267,
+        "matching_upper": 0.713930725669885,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.7826652808215852,
+        "matching_upper": 0.8202493565021315,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 49.38937736784452,
+        "upper": 0.9999313714010164,
+        "matching_upper": 0.9999313916700618,
+        "edges": 47591,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.018690858439453284
+      }
+    ]
+  },
+  {
+    "case": "spatial_ewma8",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.02426162777912189,
+        "matching_upper": 0.14371280535711664,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.03341724510284417,
+        "matching_upper": 0.14943305519328423,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.049304460626497855,
+        "matching_upper": 0.16026198623439838,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.04570524716652425
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.07544575888806816,
+        "matching_upper": 0.18064159845632546,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07184654542809456
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.11689369578672949,
+        "matching_upper": 0.21781588135194666,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.11329448232675589
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.18221914063088177,
+        "matching_upper": 0.2800560254698344,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.17861992717090816
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.9903183389958006,
+        "upper": 0.04901844264158751,
+        "matching_upper": 0.16004096347030042,
+        "edges": 149875,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.0454192291816139
+      }
+    ]
+  },
+  {
+    "case": "spatial_ewma8",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.023859046058651193,
+        "matching_upper": 0.14433088158952326,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.0351304754691042,
+        "matching_upper": 0.15099518028946848,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.05460024104413575,
+        "matching_upper": 0.16565020653580678,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.06522162119233643
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.08636568127284029,
+        "matching_upper": 0.1906242351549862,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.09698706142104098
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.13595282685837753,
+        "matching_upper": 0.2343640742644241,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.14657420700657822
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.21045548683646223,
+        "matching_upper": 0.30473314599997464,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.22107686698466292
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.8795255468388702,
+        "upper": 0.0501837625495184,
+        "matching_upper": 0.1617333941686733,
+        "edges": 47430,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.06080514269771909
+      }
+    ]
+  },
+  {
+    "case": "spatial_raw",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.037670478305415485,
+        "matching_upper": 0.1607336074449274,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.04674282708261646,
+        "matching_upper": 0.16694806404132836,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.03045632397362153
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.06231089560345238,
+        "matching_upper": 0.17824055766477723,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.04602439249445745
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.08810008865408316,
+        "matching_upper": 0.20066620984062136,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07181358554508822
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.13074118784132285,
+        "matching_upper": 0.2400147339919019,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.11445468473232792
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.20048807732136412,
+        "matching_upper": 0.3063376414555616,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.18420157421236918
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.34302834742048877,
+        "upper": 0.0411910652938673,
+        "matching_upper": 0.16302582782729927,
+        "edges": 146387,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.024904562184872366
+      }
+    ]
+  },
+  {
+    "case": "spatial_raw",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.042326692453999566,
+        "matching_upper": 0.15432382169397788,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.05531115015937594,
+        "matching_upper": 0.16350878475110456,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.0489738443806147
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.07688264806269586,
+        "matching_upper": 0.18152500168833832,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07054534228393462
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.11217628243509116,
+        "matching_upper": 0.2133634698907574,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.10583897665632992
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.16898245491853273,
+        "matching_upper": 0.2652967520132971,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.1626451491397715
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.2584402685221751,
+        "matching_upper": 0.3493101912267392,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.25210296274341387
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.3430283474204886,
+        "upper": 0.047428524926450895,
+        "matching_upper": 0.1575798970757625,
+        "edges": 46868,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.04109121914768966
+      }
+    ]
+  },
+  {
+    "case": "global_delay8",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.0605266132517971,
+        "matching_upper": 0.19625666814425738,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.07051704618318301,
+        "matching_upper": 0.20242722693988593,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.08726614775265519,
+        "matching_upper": 0.21407950176971072,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.03237770120271001
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.11436245289988702,
+        "matching_upper": 0.23560715846713046,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.059474006349941835
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.15830982660518414,
+        "matching_upper": 0.2749042522584672,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.10342138005523896
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.22915708474570753,
+        "matching_upper": 0.33976292691377014,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.17426863819576235
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.893089286952488,
+        "upper": 0.08394929731504676,
+        "matching_upper": 0.21161874732395172,
+        "edges": 146746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.02906085076510158
+      }
+    ]
+  },
+  {
+    "case": "global_delay8",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.08009389280378444,
+        "matching_upper": 0.20844665925262,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.09804963714875582,
+        "matching_upper": 0.2200220982723531,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.12569877489795947,
+        "matching_upper": 0.2397058507011909,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07588959936833375
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.16718334013683947,
+        "matching_upper": 0.2753839207592022,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.11737416460721375
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.2301098748136187,
+        "matching_upper": 0.3325416791689689,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.18030069928399298
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.3242522886372224,
+        "matching_upper": 0.41881487678044454,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.27444311310759667
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.8930892869524495,
+        "upper": 0.12036139842536665,
+        "matching_upper": 0.23565290007169573,
+        "edges": 46892,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07055222289574094
+      }
+    ]
+  },
+  {
+    "case": "population_moments",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.02927505175793588,
+        "matching_upper": 0.12181615975843009,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.03667166314757531,
+        "matching_upper": 0.12694886929249408,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.024018623725352913
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.04936446763426051,
+        "matching_upper": 0.13702855517921544,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.03671142821203811
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.07044139889846192,
+        "matching_upper": 0.15604294997810966,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.05778835947623952
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.10519775260494714,
+        "matching_upper": 0.19069059591749452,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.09254471318272474
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.162259972696757,
+        "matching_upper": 0.24827952086775099,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.1496069332745346
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.40109540719945025,
+        "upper": 0.03386393828600954,
+        "matching_upper": 0.12493454885190437,
+        "edges": 147248,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.021210898863787138
+      }
+    ]
+  },
+  {
+    "case": "population_moments",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.035958229315794406,
+        "matching_upper": 0.11770014075575709,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.04589729466560922,
+        "matching_upper": 0.1251124775531021,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.030335586171137192
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.06265348766446312,
+        "matching_upper": 0.13928302441511722,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.04709177916999109
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.09032001161584903,
+        "matching_upper": 0.16469243539099113,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.074758303121377
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.135704706495027,
+        "matching_upper": 0.20937317452212148,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.12014299800055497
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.2085830860576349,
+        "matching_upper": 0.28192352663323955,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.19302137756316287
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.36331451821894806,
+        "upper": 0.04065724617843015,
+        "matching_upper": 0.12120490903627225,
+        "edges": 46947,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.02509553768395812
+      }
+    ]
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.06513007264158989,
+        "matching_upper": 0.17973719804118551,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.0768127034606605,
+        "matching_upper": 0.18751804432363475,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.04257804728479099
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.09650570129837356,
+        "matching_upper": 0.2027240933400353,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.062271045122504046
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.12877451547962573,
+        "matching_upper": 0.2311029212675463,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.09453985930375622
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.18010254864290656,
+        "matching_upper": 0.27917627388864114,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.14586789246703705
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.2579252971959209,
+        "matching_upper": 0.3541302018932985,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.22369064102005137
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.360659116416795,
+        "upper": 0.07052442388426451,
+        "matching_upper": 0.1831971222746789,
+        "edges": 146423,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.036289767708394996
+      }
+    ]
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.06713321416388475,
+        "matching_upper": 0.18581083235083365,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.08521795368502395,
+        "matching_upper": 0.19834588561251768,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.0679300247691912
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.11451144205485177,
+        "matching_upper": 0.22180527835337296,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.09722351313901902
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.16090842772489536,
+        "matching_upper": 0.26137386184101935,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.1436204988090626
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.23319682131278055,
+        "matching_upper": 0.3279285742537434,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.2159088923969478
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.3378242038248968,
+        "matching_upper": 0.4285560309564536,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.32053627490906406
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.360659116416774,
+        "upper": 0.07557117641640444,
+        "matching_upper": 0.1913683188070844,
+        "edges": 46746,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.05828324750057169
+      }
+    ]
+  },
+  {
+    "case": "trailing_level_slope25",
+    "split": "train",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.17899082509235267,
+        "matching_upper": 0.2573599726822206,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.1910835925130773,
+        "matching_upper": 0.2639723244434999,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.21001844936035377,
+        "matching_upper": 0.27679634475152576,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.08204892976096825
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.23831655482970207,
+        "matching_upper": 0.3004392362905319,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.11034703523031655
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.28044766096769086,
+        "matching_upper": 0.3408015578334653,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.15247814136830534
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.3439343113138002,
+        "matching_upper": 0.40538567124000585,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.21596479171441468
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.91356205561948,
+        "upper": 0.2070874663520507,
+        "matching_upper": 0.2744001446148791,
+        "edges": 147534,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.07911794675266517
+      }
+    ]
+  },
+  {
+    "case": "trailing_level_slope25",
+    "split": "test",
+    "fixed_and_audit": [
+      {
+        "source": "fixed",
+        "L": 0.25,
+        "upper": 0.20489368493776985,
+        "matching_upper": 0.3185992232574872,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 0.5,
+        "upper": 0.22763081402551602,
+        "matching_upper": 0.32954703626327836,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": false,
+        "gap_to_locked_formula": null
+      },
+      {
+        "source": "fixed",
+        "L": 1.0,
+        "upper": 0.26283771779550275,
+        "matching_upper": 0.34945358816813693,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.14212818572646452
+      },
+      {
+        "source": "fixed",
+        "L": 2.0,
+        "upper": 0.31149150740928583,
+        "matching_upper": 0.3839358311545991,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.1907819753402476
+      },
+      {
+        "source": "fixed",
+        "L": 4.0,
+        "upper": 0.376134214129537,
+        "matching_upper": 0.4404758935484457,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.2554246820604988
+      },
+      {
+        "source": "fixed",
+        "L": 8.0,
+        "upper": 0.45941529144343835,
+        "matching_upper": 0.5184046327439754,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.3387057593744001
+      },
+      {
+        "source": "posthoc_formula",
+        "L": 0.9135620556194588,
+        "upper": 0.25748354977852644,
+        "matching_upper": 0.34606233852393736,
+        "edges": 47234,
+        "iterations": 80,
+        "formula_eligible": true,
+        "gap_to_locked_formula": 0.13677401770948822
+      }
+    ]
+  }
+]

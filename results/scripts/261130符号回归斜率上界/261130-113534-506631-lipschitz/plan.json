@@ -1,0 +1,50 @@
+{
+  "cases": [
+    "nb32_h32",
+    "nb32_h8",
+    "shear_nb120",
+    "spatial_ewma8",
+    "spatial_raw",
+    "global_delay8",
+    "population_moments",
+    "spatial_dipole_xy",
+    "trailing_level_slope25"
+  ],
+  "sources": [
+    "results/scripts/261129多方案符号回归/261129-204229-955559-comparison/nb32_h32",
+    "results/scripts/261129多方案符号回归/261129-204229-955559-comparison/nb32_h8",
+    "results/scripts/261129多方案符号回归/261129-204229-955559-comparison/shear_nb120",
+    "results/scripts/261129多方案符号回归/261129-204229-955559-comparison/spatial_ewma8",
+    "results/scripts/261129多方案符号回归/261129-204229-955559-comparison/spatial_raw",
+    "results/scripts/261129冻结一致性预测与符号回归/261129-223216-725004-prospective/global_delay8",
+    "results/scripts/261129冻结一致性预测与符号回归/261129-223216-725004-prospective/population_moments",
+    "results/scripts/261129冻结一致性预测与符号回归/261129-223216-725004-prospective/spatial_dipole_xy",
+    "results/scripts/261129冻结一致性预测与符号回归/261129-223216-725004-prospective/trailing_level_slope25"
+  ],
+  "splits": {
+    "train": [
+      1024,
+      17280
+    ],
+    "test": [
+      23680,
+      28800
+    ]
+  },
+  "sample": "all rows",
+  "fixed_profile": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "unbounded_reference": 1.0,
+  "neighbors": 16,
+  "iterations": 80,
+  "units": "one common centered train RMS per vector",
+  "posthoc": "all-pair slope of locked formula on this split plus floating rounding margin",
+  "comparisons": "unconstrained baseline U=1; disjoint matching; joint multipliers on same graph",
+  "interpretation": "train and test are each in-sample upper bounds using their own labels"
+}
