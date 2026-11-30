@@ -46,7 +46,7 @@ def get_parser():
     parser.add_argument("--api", default="InternAPI", help="已注册的 API 类名")
     parser.add_argument("--model", default="intern-s2", help="候选生成模型")
     parser.add_argument("--thinking-mode", action="store_true", help="开启 Intern 模型的思考模式")
-    parser.add_argument("--rounds", type=int, default=5, help="生成候选的轮数，0 表示只评起点")
+    parser.add_argument("--rounds", type=int, default=50, help="生成候选的轮数，0 表示只评起点")
     parser.add_argument("--candidates-per-round", type=int, default=3, help="每轮候选数")
     parser.add_argument("--top-k", type=int, default=3, help="反馈给模型的高分方案数")
     parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件，默认为原样输入')
