@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 import numpy as np
 
+from src.core import BrainNeuronData
+
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/261128搜索.py"
 spec = spec_from_file_location("revisit_search_script", SCRIPT)
@@ -24,7 +26,7 @@ class RevisitSearchLauncherTest(unittest.TestCase):
             z = np.random.default_rng(17).normal(size=(1024, 1))
             z[776:] += 100
             np.save(directory / "data.npy", z)
-            args = launcher.get_parser().parse_args(["--rounds", "0", "--data-dir", tmp, "--revisit-block", "8"])
+            args = launcher.get_parser().parse_args(["--rounds", "0", "--start", "[]", "--data-dir", tmp, "--revisit-block", "8"])
 
             def validate(x_train, y_train, x_test, y_test, **runtime):
                 frozen = json.loads((run_dir / "best_metrics.json").read_text())
@@ -42,3 +44,26 @@ class RevisitSearchLauncherTest(unittest.TestCase):
             report = json.loads((run_dir / "best_metrics.json").read_text())
             self.assertAlmostEqual(report["comparison"]["screened_upper_minus_test_r2"],
                                    report["training"]["ceiling"]["screened_upper"] - .25)
+            self.assertEqual((run_dir / "summary.txt").read_text().strip(), report["summary"])
+
+    def test_control_shuffles_whole_frames_within_states_and_recording_breaks_before_processing(self):
+        t = np.arange(40)
+        values = np.column_stack((t, -t))
+        source = BrainNeuronData.from_array(values)
+        source.time_info["state"] = np.repeat(["A", "B"], 20)
+        source = source.with_data(values, breaks=(10,))
+        orders = []
+
+        def processor(shuffled):
+            orders.append(shuffled.data[:, 0].copy())
+            np.testing.assert_array_equal(shuffled.data[:, 0], -shuffled.data[:, 1])
+            return shuffled
+
+        pairs = list(launcher.shuffled_test_pairs(source, processor, seed=5, state_columns=["state"], count=2))
+        self.assertEqual(len(pairs), 2)
+        self.assertFalse(np.array_equal(orders[0], orders[1]))
+        for order, (x, _) in zip(orders, pairs):
+            self.assertEqual(len(x), 38)
+            for start, stop in [(0, 10), (10, 20), (20, 40)]:
+                np.testing.assert_array_equal(np.sort(order[start:stop]), t[start:stop])
+        np.testing.assert_array_equal(source.data, values)

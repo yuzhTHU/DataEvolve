@@ -9,6 +9,8 @@ from datetime import datetime
 from importlib import import_module
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -21,6 +23,7 @@ from src.operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, sample_node_in
 from src.search import DataProcessorEvolver, build_processor
 from src.search.report import metric_report, scoring_metrics
 from src.search.pipeline import start_name
+from src.search.revisit_starts import revisit_initial_candidates
 from src.utils import write_json
 from src.utils.log_format import configure_logging
 from src.utils.progress import DEFAULT_PROGRESS_INTERVAL, progress_interval, report_progress
@@ -55,7 +58,7 @@ def get_parser():
     parser.add_argument("--rounds", type=int, default=50, help="模型提议候选的轮数，0 表示只比较起点")
     parser.add_argument("--candidates-per-round", type=int, default=3, help="每轮候选数")
     parser.add_argument("--top-k", type=int, default=3, help="反馈给模型的高分方案数")
-    parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件，默认为原样输入')
+    parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件；复访搜索默认先比较预设起点')
     parser.add_argument("--start-callable", metavar="MODULE:FUNCTION", help="用指定 Python 函数作为起点，或重放 JSON 中的起点函数")
     operation_names = sorted(OPERATIONS)
     parser.add_argument("--operations", nargs="+", choices=operation_names, metavar="OP",
@@ -171,8 +174,28 @@ def log_conclusion(pipeline, report):
     logging.info("最佳数据处理操作为 %s\n    %s", chain, conclusion)
 
 
-def report_revisit_winner(args, run_dir, progress, winner, search, test_data):
+def shuffled_test_pairs(recording, processor, *, seed, state_columns, count=8):
+    """Shuffle whole frames inside continuous runs of the same annotated state."""
+    cuts = {0, recording.time_num, *recording.breaks}
+    for col in state_columns:
+        labels = recording.time_info[col].astype("category").cat.codes.to_numpy()
+        cuts.update(np.flatnonzero(labels[1:] != labels[:-1]) + 1)
+    cuts = sorted(cuts)
+    runs = [slice(a, b) for a, b in zip(cuts, cuts[1:]) if b - a > 1]
+    if not runs:
+        raise ValueError("每个连续状态段均只有一帧，无法打乱时序")
+    rng = np.random.default_rng(seed)
+    for _ in range(count):
+        order = np.arange(recording.time_num)
+        for run in runs:
+            rng.shuffle(order[run])
+        replay = processor(recording.with_data(recording.data[order]))
+        yield one_step_pairs(replay)
+
+
+def report_revisit_winner(args, run_dir, progress, winner, search, test_data, history):
     from src.search.pysr_validation import run_pysr_validation
+    from src.search.revisit_report import describe_revisit_result
 
     ceiling = winner.details["ceiling"]
     report = {"target": "z[t+1] - z[t] from z[t]", "steps": winner.steps,
@@ -180,20 +203,16 @@ def report_revisit_winner(args, run_dir, progress, winner, search, test_data):
               "pysr": {"status": "pending" if args.pysr else "disabled"}}
     path = run_dir / "best_metrics.json"
     write_json(path, report)  # Freeze the winning audit before opening the test segment.
-    logging.info("最佳方案  |  训练内跨块预测 R² %.4f  |  筛查上界 %.4f  |  保守上界 %.4f  |  %s",
-                 winner.score, ceiling["screened_upper"], ceiling["conservative_upper"], ceiling["status"])
-    if not args.pysr:
-        return True
 
     # Refitting PCA, clustering or standardization on a new recording changes
     # the target coordinates. A centered smoother also observes future frames.
     replayable = {*REVISIT_OPERATIONS, "state_slices"}
     unsupported = [s["op"] for s in winner.steps if s["op"] not in replayable
                    or (s["op"] == "sample_nodes" and s.get("seed", 0) is None)]
-    if unsupported:
+    if args.pysr and unsupported:
         reason = f"测试段没有已验证的同坐标因果重放实现：{', '.join(unsupported)}"
         report["pysr"] = {"status": "unsupported_preprocessing", "reason": reason}
-    else:
+    elif args.pysr:
         try:
             progress("在最佳方案上训练 PySR 并核对留出测试段")
             train = search.evaluator.process(winner.processor, validate=False)
@@ -202,9 +221,20 @@ def report_revisit_winner(args, run_dir, progress, winner, search, test_data):
                 raise ValueError("训练段和测试段的输出坐标不同")
             x_train, y_train = one_step_pairs(train)
             x_test, y_test = one_step_pairs(test)
+            controls = ()
+            state_columns = set()
+            filtered = any(step["op"] == "causal_narrowband" for step in winner.steps)
+            if filtered:
+                state_columns.update(step.get("column", "stimuli") for step in winner.steps
+                                     if step["op"] == "state_slices")
+                if "stimuli" in test_data.time_info:
+                    state_columns.add("stimuli")
+                controls = shuffled_test_pairs(test_data, winner.processor, seed=args.seed, state_columns=state_columns)
             report["pysr"] = run_pysr_validation(
                 x_train, y_train, x_test, y_test, output_dir=run_dir / "pysr", seconds=args.pysr_seconds,
-                options=args.pysr_options, python=args.pysr_python, seed=args.seed)
+                options=args.pysr_options, python=args.pysr_python, seed=args.seed, controls=controls)
+            if filtered and "time_shuffle_control" in report["pysr"]:
+                report["pysr"]["time_shuffle_control"].update(seed=args.seed, within_state_columns=sorted(state_columns))
         except KeyboardInterrupt:
             report["pysr"] = {"status": "interrupted"}
             write_json(path, report)
@@ -217,14 +247,15 @@ def report_revisit_winner(args, run_dir, progress, winner, search, test_data):
         report["comparison"] = {"status": ceiling["status"], "pysr_test_r2": measured,
                                 "screened_upper_minus_test_r2": ceiling["screened_upper"] - measured,
                                 "conservative_upper_minus_test_r2": ceiling["conservative_upper"] - measured}
-        logging.info("PySR 留出测试 R² %.4f  |  筛查上界 − 测试 R² %+.4f  |  保守上界 − 测试 R² %+.4f",
-                     measured, ceiling["screened_upper"] - measured, ceiling["conservative_upper"] - measured)
-        if ceiling["status"] != "supported":
-            logging.info("本次复访诊断为 %s；保守上界已回退为 1，差值不能衡量外推精度。", ceiling["status"])
-    else:
+    elif args.pysr:
         logging.error("PySR 对照未完成  |  %s  |  %s", result["status"], result.get("reason", ""))
+    summary = describe_revisit_result(winner.details, result, steps=winner.steps,
+                                      original=report["original_training"], candidates=history)
+    report["summary"] = summary
     write_json(path, report)
-    return result["status"] == "ok"
+    (run_dir / "summary.txt").write_text(summary + "\n", encoding="utf-8")
+    logging.info("\n%s\n    %s", summary, run_dir / "summary.txt")
+    return result["status"] in ("ok", "disabled")
 
 
 def run_search(args, run_dir, progress):
@@ -258,8 +289,8 @@ def run_search(args, run_dir, progress):
                                "test_frames": [test_start, stop_frame], "intervals": "half-open"}
             logging.info("按原始帧先切分  |  训练 [%d,%d)  |  隔离 %d 帧  |  留出测试 [%d,%d)",
                          start_frame, train_stop, test_start - train_stop, test_start, stop_frame)
-            if start is None and node_count > 1 and "node_mean" in operations:
-                initial_candidates = [[{"op": "node_mean"}]]
+            if start is None:
+                initial_candidates = revisit_initial_candidates(node_count, operations)
         config["initial_candidates"] = initial_candidates
         write_json(run_dir / "config.json", config)
         progress("初始化评分器与搜索器")
@@ -301,20 +332,18 @@ def run_search(args, run_dir, progress):
         if best is not None:
             write_json(run_dir / "best.json", best["steps"])
             pipeline = " → ".join(step["op"] for step in best["steps"]) or "原样输入"
-            logging.info("最佳方案  |  得分 %.6g  |  第 %d 轮\n    流程  %s\n    参数  best.json",
-                         best["score"], best["round"], pipeline)
             if revisit:
-                if search.original is not None and math.isfinite(search.original.score):
-                    logging.info("训练内跨块预测 R²  |  原始 %.5f  |  最佳 %.5f  |  差值 %+.5f",
-                                 search.original.score, winner.score, winner.score - search.original.score)
+                logging.info("训练段选出的方案为 %s（第 %d 轮）。已锁定步骤和上界。", pipeline, best["round"])
             else:
+                logging.info("最佳方案  |  得分 %.6g  |  第 %d 轮\n    流程  %s\n    参数  best.json",
+                             best["score"], best["round"], pipeline)
                 search.log_metric_comparison(winner)
         logging.info("搜索结果已保存  |  %s  |  有效方案 %d 个  |  问题记录 %d 条",
                      {"completed": "搜索完成", "interrupted": "已中断", "failed": "搜索失败"}[status], len(history), len(failures))
     if winner is not None and status != "interrupted":
         try:
             if revisit:
-                success = report_revisit_winner(args, run_dir, progress, winner, search, test_data)
+                success = report_revisit_winner(args, run_dir, progress, winner, search, test_data, history)
                 return 0 if success and status == "completed" else 1
             logging.info("正在重放最佳方案，计算 best_metrics.json")
             progress("重放最佳方案")

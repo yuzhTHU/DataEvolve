@@ -45,7 +45,7 @@ class SolutionMetricsTest(unittest.TestCase):
         feedback = api.ask.call_args.args[0][1]["content"]
         self.assertIn('"status": "inconclusive"', feedback)
         self.assertIn("回退到 1", feedback)
-        self.assertIn("保守上界 1.0000（inconclusive）", logs.output[0])
+        self.assertIn("复访未能给出有支持的上限", logs.output[0])
 
     def test_round_winners_fill_only_missing_metrics_against_identity(self):
         data = np.full((8, 1), -4.)

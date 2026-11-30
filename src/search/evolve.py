@@ -193,7 +193,9 @@ class DataProcessorEvolver:
                           "ceiling.status 和 conservative_upper 表示复访数据支持的条件上界；"
                           "证据不足时 conservative_upper 会回退到 1。"
                           "优先探索保留足够长连续记录的低维状态，可以先试 1–3 个有物理意义的变量。"
-                          "考虑比较不同的节点或空间分组，避免只靠强滤波制造容易预测的振荡。")
+                          "保留一个无时间滤波的空间方案作比较。分箱后若每个节点仍独占一箱，输出仅重排了输入。")
+            if "causal_narrowband" in self.operations:
+                header.append("因果窄带会把列数翻倍，优先在一维输入上尝试。滤波记忆本身可以产生容易预测的振荡。")
         weights = getattr(self.evaluator, "weights", None) or {}
         if weights.get("state_increment_r2", 0):
             header.append(f"weights: {json.dumps(weights, ensure_ascii=False)}")
@@ -264,6 +266,8 @@ class DataProcessorEvolver:
                 try:
                     key = json.dumps(steps, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
                     if key in self._tried:
+                        if isinstance(self.evaluator, RevisitCeilingEvaluator):
+                            raise ValueError("此方案已评估，参数和步骤均重复")
                         raise ValueError("this pipeline was already tried")
                     self._tried[key] = None
                     processor = build_processor(steps, self.operations, start=callable_start,
@@ -277,7 +281,13 @@ class DataProcessorEvolver:
                         if not steps:
                             self.original = solution
                     if not math.isfinite(solution.score):
-                        feedback.append({"steps": steps, "error": f"undefined score: {report}"})
+                        reason = f"undefined score: {report}"
+                        if isinstance(self.evaluator, RevisitCeilingEvaluator):
+                            reason = solution.details.get("reason") or report
+                            if "no_full_refinement" in reason:
+                                dimension = solution.details["shape"][1]
+                                reason = f"这 {dimension} 维输出缺少足够跨时段复访，建议先减少输出维数。"
+                        feedback.append({"steps": steps, "error": reason})
                         continue
                 except OperationTimeout as exc:
                     feedback.append({"steps": steps, "error": str(exc)})
@@ -310,8 +320,10 @@ class DataProcessorEvolver:
                        f"  |  历史最高分 {best_score}  |  耗时 {monotonic() - started:.1f} 秒")
             if round_solutions and isinstance(self.evaluator, RevisitCeilingEvaluator):
                 ceiling = round_best.details["ceiling"]
-                summary += (f"\n    本轮最佳  |  跨时段预测 R² {round_best.details['witness_r2']:.4f}"
-                            f"  |  保守上界 {ceiling['conservative_upper']:.4f}（{ceiling['status']}）")
+                cap = (f"复访支持的条件上界 {ceiling['conservative_upper']:.3f}"
+                       if ceiling["status"] == "supported" else "复访未能给出有支持的上限")
+                pipeline = " → ".join(step["op"] for step in round_best.steps) or "原样输入"
+                summary += f"\n    本轮最佳 {pipeline}  |  训练内跨时段预测 R² {round_best.score:.4g}  |  {cap}"
             if feedback:
                 summary += f"\n    问题 {len(feedback)} 条，首条：{shorten(feedback[0]['error'], 160, placeholder='…')}"
             (logger.info if round_solutions else logger.warning)(summary)

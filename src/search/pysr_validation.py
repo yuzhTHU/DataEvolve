@@ -32,6 +32,11 @@ def _runtime(python):
     return str(selected), env
 
 
+def _matrix(values):
+    a = np.asarray(values, dtype=float)
+    return a[:, None] if a.ndim == 1 else a
+
+
 def _r2(target, prediction):
     """Center each test output separately, then pool its SSE and SST in original units."""
     if target.shape != prediction.shape or not np.isfinite(prediction).all():
@@ -45,8 +50,35 @@ def _r2(target, prediction):
     return score
 
 
+def heldout_baselines(x_train, y_train, x_test, y_test):
+    """Score training-mean and affine predictions on the same test pairs as PySR."""
+    x_train, y_train, x_test, y_test = map(_matrix, (x_train, y_train, x_test, y_test))
+    mean_x = x_train.mean(axis=0)
+    mean_y = y_train.mean(axis=0)
+    constant = np.broadcast_to(mean_y, y_test.shape)
+    coefficients = np.linalg.lstsq(x_train - mean_x, y_train - mean_y, rcond=None)[0]
+    affine = mean_y + (x_test - mean_x) @ coefficients
+    return {"train_mean_r2": _r2(y_test, constant), "affine_r2": _r2(y_test, affine)}
+
+
+def _write_control_inputs(work, controls, state_dim, response_dim):
+    """Share control states with the worker, keeping all responses in this process."""
+    queries, targets = {}, []
+    for i, (states, response) in enumerate(controls):
+        states, response = _matrix(states), _matrix(response)
+        if (states.ndim != 2 or not len(states) or states.shape[1] != state_dim
+                or response.shape != (len(states), response_dim)
+                or not np.isfinite(states).all() or not np.isfinite(response).all()):
+            raise ValueError("Control pairs require finite states and responses in the winner's coordinates")
+        queries[f"control{i}"] = states
+        targets.append(response)
+    if queries:
+        np.savez(work / "control_inputs.npz", **queries)
+    return targets
+
+
 def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds=30,
-                        options=None, seed=0, python=None):
+                        options=None, seed=0, python=None, controls=()):
     """Run the installed PySR interpreter. Only this parent process receives test targets."""
     output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -55,8 +87,7 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
     try:
         arrays = []
         for values in (x_train, y_train, x_test, y_test):
-            a = np.asarray(values, dtype=float)
-            a = a[:, None] if a.ndim == 1 else a
+            a = _matrix(values)
             if a.ndim != 2 or not a.size or not np.isfinite(a).all():
                 raise ValueError("PySR requires nonempty finite state and increment matrices")
             arrays.append(a)
@@ -66,6 +97,10 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
             raise ValueError("Incompatible train/test state or response shapes")
         if not np.isfinite(seconds) or seconds <= 0:
             raise ValueError("seconds must be positive and finite")
+        try:
+            result["baselines"] = heldout_baselines(x, y, query, target)
+        except (ValueError, FloatingPointError, np.linalg.LinAlgError) as exc:
+            result["baseline_error"] = str(exc)
         python, env = _runtime(python)
         config = dict(binary_operators=["+", "-", "*", "/"],
                       unary_operators=["sin", "cos", "exp", "log", "sqrt"],
@@ -79,6 +114,11 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
             work = Path(temp)
             np.savez(work / "inputs.npz", x=x, y=y, query=query)
             (work / "config.json").write_text(json.dumps(dict(options=config, seed=seed)))
+            try:
+                control_targets = _write_control_inputs(work, controls, x.shape[1], y.shape[1])
+            except Exception as exc:
+                control_targets = []
+                result["time_shuffle_control"] = {"status": "failed", "reason": str(exc)}
             with log_path.open("w") as log:
                 proc = subprocess.run([python, __file__, str(work)], env=env,
                                       stdout=log, stderr=subprocess.STDOUT)
@@ -86,15 +126,35 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
             if selected.exists():
                 result.update(json.loads(selected.read_text()))
                 selected.replace(output_dir / "selected.json")
-            if proc.returncode:
+            if proc.returncode and not (control_targets and (work / "prediction.npy").exists()):
                 lines = log_path.read_text(errors="replace").strip().splitlines()
                 reason = lines[-1] if lines else f"worker exited with status {proc.returncode}"
                 raise RuntimeError(reason)
             result["test_r2"] = _r2(target, np.load(work / "prediction.npy"))
+            if control_targets:
+                try:
+                    if (work / "control_error.txt").exists():
+                        raise ValueError((work / "control_error.txt").read_text())
+                    with np.load(work / "control_predictions.npz") as predictions:
+                        scores = [_r2(response, predictions[f"control{i}"])
+                                  for i, response in enumerate(control_targets)]
+                    result["time_shuffle_control"] = {
+                        "status": "ok", "n": len(scores), "r2": scores, "median_r2": float(np.median(scores)),
+                        "min_r2": min(scores), "max_r2": max(scores)}
+                except Exception as exc:
+                    result["time_shuffle_control"] = {"status": "failed", "reason": str(exc)}
         result["status"] = "ok"
     except (OSError, RuntimeError, TypeError, ValueError) as exc:
         result["reason"] = str(exc)
     return result
+
+
+def _predict(models, query):
+    predictions = []
+    for center, scale, model in models:
+        prediction = np.full(len(query), center) if model is None else center + scale * model.predict(query)
+        predictions.append(prediction)
+    return np.column_stack(predictions)
 
 
 def _worker(work):
@@ -105,7 +165,6 @@ def _worker(work):
     options = settings["options"]
     effective = {}
     equations = []
-    predictions = []
     with np.load(work / "inputs.npz") as data:
         x, y = data["x"], data["y"]
         names = [f"x{i}" for i in range(x.shape[1])]
@@ -132,11 +191,14 @@ def _worker(work):
             equations=equations, effective_search=effective, pysr_version=pysr.__version__, julia_version=str(jl.VERSION),
             symbolic_regression_version=str(jl.seval("pkgversion(SymbolicRegression)")))))
         # Materialize held-out inputs only after all equations are frozen.
-        query = data["query"]
-        for center, scale, model in models:
-            prediction = np.full(len(query), center) if model is None else center + scale * model.predict(query)
-            predictions.append(prediction)
-    np.save(work / "prediction.npy", np.column_stack(predictions))
+        np.save(work / "prediction.npy", _predict(models, data["query"]))
+    if (work / "control_inputs.npz").is_file():
+        try:
+            with np.load(work / "control_inputs.npz") as queries:
+                predictions = {name: _predict(models, queries[name]) for name in queries.files}
+            np.savez(work / "control_predictions.npz", **predictions)
+        except Exception as exc:
+            (work / "control_error.txt").write_text(str(exc))
 
 
 if __name__ == "__main__":
