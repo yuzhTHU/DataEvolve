@@ -4,7 +4,9 @@ import logging
 import math
 import multiprocessing as mp
 import pickle
+import signal
 import tempfile
+from threading import current_thread, main_thread
 from time import monotonic
 
 logger = logging.getLogger(__name__)
@@ -19,7 +21,30 @@ def timeout_seconds(value):
     return seconds
 
 
-def _compute(result, function, args, kwargs, worker_error):
+def _start_worker(worker):
+    # CPython can discard KeyboardInterrupt raised inside a logging at-fork hook.
+    # Let start() register the child first so the caller can always reap it.
+    if current_thread() is not main_thread() or signal.getsignal(signal.SIGINT) != signal.default_int_handler:
+        worker.start()
+        return
+    interrupted = False
+
+    def defer_interrupt(signum, frame):
+        nonlocal interrupted
+        interrupted = True
+
+    signal.signal(signal.SIGINT, defer_interrupt)
+    try:
+        worker.start()
+    finally:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+    if interrupted:
+        raise KeyboardInterrupt
+
+
+def _compute(result, function, args, kwargs, worker_error, interrupt_handler):
+    if interrupt_handler is not None:
+        signal.signal(signal.SIGINT, interrupt_handler)
     try:
         value = function(*args, **kwargs)
         pickle.dump((True, value), result, protocol=pickle.HIGHEST_PROTOCOL)
@@ -43,9 +68,10 @@ def run_bounded(kind, timeout_error, worker_error, function, *args, timeout, nam
     deadline = monotonic() + seconds
     # A file also accommodates array-valued metrics without blocking a full IPC pipe.
     with tempfile.TemporaryFile() as result:
-        worker = mp.get_context("fork").Process(target=_compute, args=(result, function, args, kwargs, worker_error))
+        worker = mp.get_context("fork").Process(target=_compute, args=(result, function, args, kwargs, worker_error,
+                                                                        signal.getsignal(signal.SIGINT)))
         try:
-            worker.start()
+            _start_worker(worker)
             worker.join(max(0, deadline - monotonic()))
             if worker.is_alive():
                 message = f"{kind} {name!r} timed out after {seconds:g} seconds"

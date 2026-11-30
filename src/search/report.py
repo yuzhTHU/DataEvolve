@@ -141,7 +141,7 @@ def fill_scalar_metrics(solution, evaluator, catalog, *, bins, frames, variables
 
 
 def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, evaluation=None, api=None,
-                  metric_timeout=DEFAULT_METRIC_TIMEOUT, include_state_r2=False):
+                  metric_timeout=DEFAULT_METRIC_TIMEOUT, include_state_r2=False, include_review=True):
     """Compute diagnostics within each run and request one review for the winning pipeline."""
     errors = {}
     timeout = timeout_seconds(metric_timeout)
@@ -179,6 +179,10 @@ def metric_report(data, *, bins=4, frames=2048, variables=16, processor=None, ev
             evidence["segment_lengths"] = lengths
         return run_metric(metric, processor, evidence, api=api, timeout=timeout)
 
-    report.update(_measure(metrics["review"], review_value, errors))
+    if include_review:
+        report.update(_measure(metrics["review"], review_value, errors))
+    else:
+        report.update(dict.fromkeys(metrics["review"]))
+        report["llm_review_status"] = "skipped"
     report["errors"].update(errors)
     return report

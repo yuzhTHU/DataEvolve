@@ -15,9 +15,22 @@ from src.evaluator import WeightedEvaluator
 from src.operations import OperationTimeout, run_operation, smooth
 from src.operations._timeout import allocate_output
 from src.search import DataProcessorEvolver, build_processor
+from src.utils.deadline import _start_worker
 
 
 class OperationDeadlineTests(unittest.TestCase):
+    def test_interrupt_during_worker_start_is_delivered_after_registration(self):
+        registered = []
+
+        def start():
+            signal.raise_signal(signal.SIGINT)
+            registered.append(True)
+
+        with self.assertRaises(KeyboardInterrupt):
+            _start_worker(Mock(start=start))
+        self.assertEqual(registered, [True])
+        self.assertIs(signal.getsignal(signal.SIGINT), signal.default_int_handler)
+
     def test_worker_is_reaped_after_native_timeout_and_interrupt(self):
         with tempfile.TemporaryDirectory() as tmp:
             pidfile = Path(tmp) / "pid"

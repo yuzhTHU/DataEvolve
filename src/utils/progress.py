@@ -22,7 +22,7 @@ def progress_interval(value):
 def report_progress(initial_phase, *, interval=DEFAULT_PROGRESS_INTERVAL, logger=None):
     """Yield a function that updates the phase and resets its elapsed time.
 
-    The interval is in seconds. Each tick logs the latest phase at INFO. Zero disables ticks.
+    Report a phase at INFO only after it has lasted a full interval. Zero disables ticks.
     Pass a logger to route messages through the caller's logging configuration.
     """
     interval = progress_interval(interval)
@@ -42,9 +42,16 @@ def report_progress(initial_phase, *, interval=DEFAULT_PROGRESS_INTERVAL, logger
     stopped = Event()
 
     def report():
-        while not stopped.wait(interval):
+        delay = interval
+        while not stopped.wait(delay):
             message, started = phase
-            logger.info("进行中  |  %s  |  当前步骤已用 %.0f 秒", message, monotonic() - started)
+            elapsed = monotonic() - started
+            if elapsed < interval:
+                delay = interval - elapsed
+                continue
+            duration = f"{elapsed:.0f}" if elapsed >= 1 else f"{elapsed:.2g}"
+            logger.info("%s，已用 %s 秒", message, duration)
+            delay = interval
 
     monitor = Thread(target=report, name="progress-reporter", daemon=True)
     monitor.start()

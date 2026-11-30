@@ -24,15 +24,31 @@ class ElapsedFormatter(logging.Formatter):
         logging.CRITICAL: "\x1b[1;35m",
     }
 
-    def __init__(self, *, color=False):
+    def __init__(self, *, color=False, compact=False, tracebacks=True):
         super().__init__()
         self.color = color
+        self.compact = compact
+        self.tracebacks = tracebacks
 
     def format(self, record):
-        timestamp = self.formatTime(record, "%Y-%m-%d %H:%M:%S")
-        elapsed = _elapsed(record.relativeCreated / 1000)
-        prefix = f"[{timestamp} | {record.levelname} | {elapsed} ]"
-        message = super().format(record)
+        if self.compact:
+            prefix = self.formatTime(record, "%H:%M:%S")
+            if record.levelno != logging.INFO:
+                prefix += f" {record.levelname}"
+        else:
+            timestamp = self.formatTime(record, "%Y-%m-%d %H:%M:%S")
+            elapsed = _elapsed(record.relativeCreated / 1000)
+            prefix = f"[{timestamp} | {record.levelname} | {elapsed} ]"
+        if self.tracebacks or not record.exc_info:
+            message = super().format(record)
+        else:
+            message = " ".join(record.getMessage().split())
+            error = record.exc_info[1]
+            reason = " ".join(str(error).split()) or type(error).__name__
+            if reason not in message:
+                message += f"：{reason}"
+            if len(message) > 240:
+                message = message[:239] + "…"
         style = self._styles.get(record.levelno) if self.color else None
         if not style:
             return f"{prefix} {message}"
@@ -42,12 +58,13 @@ class ElapsedFormatter(logging.Formatter):
         return f"{style}{prefix} {message}{reset}"
 
 
-def configure_logging(log_file=None, *, level=logging.INFO, file_level=None, force=False):
+def configure_logging(log_file=None, *, level=logging.INFO, file_level=None, force=False, compact_console=False):
     """Configure the root logger. Import logging near startup for accurate elapsed times."""
     console = logging.StreamHandler()
     is_terminal = getattr(console.stream, "isatty", lambda: False)()
     console.setLevel(level)
-    console.setFormatter(ElapsedFormatter(color=is_terminal))
+    console.setFormatter(ElapsedFormatter(color=is_terminal, compact=compact_console,
+                                         tracebacks=not compact_console or console.level <= logging.DEBUG))
     handlers = [console]
     if log_file is not None:
         file_handler = logging.FileHandler(log_file, encoding="utf-8", delay=True)

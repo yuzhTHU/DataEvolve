@@ -14,15 +14,25 @@ Set `INTERN_API_KEY` in the environment or in the project's `.env` file, then ru
 scripts/261128搜索.sh
 ```
 
-The defaults use four reproducibly sampled nodes and the first 16,384 frames. The first 75% of frames form the training segment, followed by a 256-frame gap and a held-out test segment. Round zero compares the identity, one node, the node mean and a fixed causal narrowband filter applied to that mean. Intern-S2 then proposes three candidates per round for 50 rounds. Use `--rounds 3` for a short search or `--rounds 0` for a local baseline comparison including PySR. The default operations can be replayed causally in the same coordinates on a new segment.
+The default search uses every frame. If the recording has more than 512 nodes, the search samples 512 with seed 0. Use `--nodes all` to include every node. The first 75% of frames form the training segment, followed by a 256-frame gap and a held-out test segment. Round zero compares the identity, one node, the node mean and a fixed causal narrowband filter applied to that mean. Intern-S2 then proposes three candidates per round for 50 rounds. The default operations can be replayed causally in the same coordinates on a new segment.
 
-Read the final terminal output or `summary.txt` in the run directory. It compares the formula's held-out squared error with always guessing the training mean increment, reports the score of a simple affine fit, and identifies candidates whose supported conditional ceilings could help allocate search time. When the winner uses a narrowband filter, the same frozen formulas are also scored on eight synchronized shuffles of the raw test frames, replaying the same filter. Shuffles stay within continuous runs and annotated states.
+For a small local comparison of the starting pipelines, run the following command. Omit `--no-pysr` to validate the winner with PySR as well. With `--rounds 0`, only the explicit choice of `LLMEvaluator` calls a language model.
 
-Each run creates a directory under `results/scripts/261128搜索/`. `result.json` contains the candidates' training scores and ceilings. `best.json` contains the winner's steps. `best_metrics.json` freezes its training audit before recording the formulas, held-out scores, baselines and controls.
+```bash
+scripts/261128搜索.sh --frames 16384 --nodes 4 --rounds 0 --no-pysr
+```
 
-Each round reports an empirical floor from explicit constant and affine formulas fitted on earlier training blocks. The final `pysr.formula_floor` in `best_metrics.json` compares the actual held-out scores of the frozen constant, affine and PySR formulas. Their best attained score lower-bounds the best formula on those same rows. The separate approximate one-sided 95% population lower limit uses spaced time blocks, adjusts for comparing the three witnesses and assumes representative, weakly dependent blocks. For a specific PySR grammar or budget, use the PySR witness itself. [Mathematical note](notes/261130显式公式能达到的R2下界.md)
+The terminal prints one progress line per round and marks each new leader. The default evaluator ranks candidates by **prediction R² across training blocks**. The final **PySR test R²** measures how the frozen formulas perform on the reserved segment. For other objectives, use `--evaluator`. `KaplanGlassEvaluator` scores direction consistency when a trajectory revisits a region. `WeightedEvaluator` combines numerical scores according to `--weights`. `LLMEvaluator` adds a model review to Kaplan–Glass scoring, with zero review weight by default.
 
-PySR gets 30 search seconds per output, plus Julia startup and compilation. Use `--pysr-seconds` to change the budget, `--pysr-options '{"maxsize":40,"niterations":200}'` to change the search configuration, and `--pysr-python` to select a Python environment with PySR and Julia. Use `--no-pysr` for training-only search. Other evaluators remain available through `--evaluator`.
+Read `summary.txt` in the run directory for the full revisit search results. It compares PySR's held-out squared error with always guessing the training mean increment, reports the score of a simple affine fit, and identifies candidates with informative conditional ceilings. When the winner uses a narrowband filter, the frozen PySR formula is also scored on eight synchronized shuffles of the raw test frames, replaying the same filter. Shuffles stay within continuous runs and annotated states.
+
+Each run creates a directory under `results/scripts/261128搜索/`. Operation details and diagnostic messages go to `run.log` by default. Use `--log-level DEBUG` to see them in the terminal. `result.json` contains candidate scores and reasons for failures. `best.json` contains the winner's steps. The revisit search freezes its training audit in `best_metrics.json` before recording the formulas, held-out scores, baselines and controls.
+
+Ctrl+C exits with code 130. The run keeps evaluated candidates and failure reasons in `result.json` and writes `best.json` when a candidate has a valid score. If interrupted during PySR validation, the training report remains in `best_metrics.json`. A search or validation failure exits with code 1. See `run.log` for the cause.
+
+Training diagnostics record an empirical floor from explicit constant and affine formulas fitted on earlier training blocks. The final `pysr.formula_floor` in `best_metrics.json` compares the actual held-out scores of the frozen constant, affine and PySR formulas. Their best attained score lower-bounds the best formula on those same rows. The separate approximate one-sided 95% population lower limit uses spaced time blocks, adjusts for comparing the three witnesses and assumes representative, weakly dependent blocks. For a specific PySR grammar or budget, use the PySR witness itself. [Mathematical note](notes/261130显式公式能达到的R2下界.md)
+
+PySR gets 30 search seconds per output, plus Julia startup and compilation. Use `--pysr-seconds` to change the budget, `--pysr-options '{"maxsize":40,"niterations":200}'` to change the search configuration, and `--pysr-python` to select a Python environment with PySR and Julia.
 
 ## Code structure
 

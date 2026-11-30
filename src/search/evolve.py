@@ -20,6 +20,7 @@ from ..operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, OperationTimeout
 from ..utils.deadline import timeout_seconds
 from .report import fill_scalar_metrics, scalar_catalog
 from .pipeline import build_processor, start_name
+from .revisit_report import describe_pipeline
 
 
 logger = logging.getLogger(__name__)
@@ -64,6 +65,20 @@ def _candidates(reply):
     if not isinstance(obj, dict) or not isinstance(obj.get("candidates"), list) or not obj["candidates"]:
         raise ValueError("expected a JSON object with a nonempty 'candidates' list")
     return obj["candidates"]
+
+
+def _score_failure(details):
+    numeric = details.get("numeric", details)
+    reason = numeric.get("reason")
+    if reason == "No cell had enough complete nonzero traversals.":
+        return "没有分箱记录到足够的重复穿越，可减少分箱数或增加帧数。"
+    if reason:
+        return reason
+    errors = details.get("errors") or {}
+    if errors:
+        name, message = next(iter(errors.items()))
+        return f"{name} · {message}"
+    return f"评分指标 {numeric.get('metric', '')} 未产生有效数值。"
 
 
 class DataProcessorEvolver:
@@ -138,7 +153,7 @@ class DataProcessorEvolver:
                 original = self.original.metrics[name]
                 change = f"{(best.metrics[name] - original) / abs(original):+.2%}"
             rows.append(f"    {name:<26} {readings[0]:>12}  {readings[1]:>12}  {change}")
-        logger.info("最佳方案与原始输入的指标对照\n%s", "\n".join(rows))
+        logger.debug("最佳方案与原始输入的指标对照\n%s", "\n".join(rows))
 
     def get_prompt(self, topk_solutions, candidates_per_round=3, feedback=(), *, start=None):
         """Build the next API request from scored leaders and recent failures."""
@@ -246,19 +261,19 @@ class DataProcessorEvolver:
         for generation in range(rounds + 1):
             started = monotonic()
             label = f"第 {generation}/{rounds} 轮" if generation else "起点评估"
+            first_failure = len(self.failures)
             if generation > 0:
                 progress(f"{label} · 等待模型生成 {candidates_per_round} 个候选")
                 messages = self.get_prompt(leaders, candidates_per_round, feedback, start=callable_start)
                 request = getattr(self.api, "ask_json", self.api.ask)
                 reply = request(messages)
-                feedback = []
                 try:
                     candidates = _candidates(reply)
                     if len(candidates) != candidates_per_round:
-                        feedback.append({"error": f"Expected {candidates_per_round} candidate arrays, got {len(candidates)}."})
+                        self.failures.append({"round": generation, "error": f"Expected {candidates_per_round} candidate arrays, got {len(candidates)}."})
                 except ValueError as exc:
                     candidates = []
-                    feedback.append({"error": str(exc)})
+                    self.failures.append({"round": generation, "error": str(exc)})
 
             round_solutions = []
             batch = candidates if generation == 0 else candidates[:candidates_per_round]
@@ -282,25 +297,27 @@ class DataProcessorEvolver:
                         if not steps:
                             self.original = solution
                     if not math.isfinite(solution.score):
-                        reason = f"undefined score: {report}"
+                        logger.debug("%s候选 %d 评分无效，评估详情 %s", label, index, report)
+                        reason = _score_failure(solution.details)
                         if isinstance(self.evaluator, RevisitCeilingEvaluator):
-                            reason = solution.details.get("reason") or report
-                            if "no_full_refinement" in reason:
+                            if "insufficient_time_blocks" in reason:
+                                reason = (f"训练段有 {solution.details['n_pairs']} 对连续帧，按 {self.evaluator.block} 帧"
+                                          "分块后可用的时间块不足。请增加帧数或缩短复访块长。")
+                            elif "no_full_refinement" in reason:
                                 dimension = solution.details["shape"][1]
                                 reason = f"这 {dimension} 维输出缺少足够跨时段复访，建议先减少输出维数。"
-                        feedback.append({"steps": steps, "error": reason})
+                        self.failures.append({"round": generation, "steps": steps, "error": reason})
                         continue
                 except OperationTimeout as exc:
-                    feedback.append({"steps": steps, "error": str(exc)})
+                    self.failures.append({"round": generation, "steps": steps, "error": str(exc)})
                     continue
                 except (ValueError, TypeError, ArithmeticError, LookupError) as exc:
+                    self.failures.append({"round": generation, "steps": steps, "error": str(exc)})
                     if generation == 0 and start is not None:
                         raise ValueError(f"invalid search start: {exc}") from exc
-                    feedback.append({"steps": steps, "error": str(exc)})
                     continue
                 round_solutions.append(solution)
                 self.history.append(solution)
-                leaders.append(solution)
 
             if round_solutions:
                 round_best = max(round_solutions, key=lambda s: s.score)
@@ -315,25 +332,28 @@ class DataProcessorEvolver:
                     progress(f"{label} · 补充原始输入与本轮最佳方案的指标")
                     self._complete_metrics(self.original)
                     self._complete_metrics(round_best)
-            leaders = sorted(leaders, key=lambda s: s.score, reverse=True)[:top_k]
-            best_score = f"{leaders[0].score:.6g}" if leaders else "暂无"
-            summary = (f"{label}结束  |  有效 {len(round_solutions)}/{len(batch)}"
-                       f"  |  历史最高分 {best_score}  |  耗时 {monotonic() - started:.1f} 秒")
-            if round_solutions and isinstance(self.evaluator, RevisitCeilingEvaluator):
-                ceiling = round_best.details["ceiling"]
-                cap = (f"复访支持的条件上界 {ceiling['conservative_upper']:.3f}"
-                       if ceiling["status"] == "supported" else "复访未能给出有支持的上限")
-                pipeline = " → ".join(step["op"] for step in round_best.steps) or "原样输入"
-                summary += f"\n    本轮最佳 {pipeline}  |  训练内跨时段预测 R² {round_best.score:.4g}  |  {cap}"
-                floor = round_best.details.get("training_formula_floor", {})
-                if floor.get("empirical_lower") is not None:
-                    name = "线性公式" if floor["empirical_witness"] == "affine" else "常数公式"
-                    summary += f"\n    {name}在训练内审核块实测 R² ≈ {floor['empirical_lower']:.5f}（同批样本的公式下界）"
-            if feedback:
-                summary += f"\n    问题 {len(feedback)} 条，首条：{shorten(feedback[0]['error'], 160, placeholder='…')}"
-            (logger.info if round_solutions else logger.warning)(summary)
-            self.failures.extend({"round": generation, **item} for item in feedback)
+            leaders = sorted([*leaders, *round_solutions], key=lambda s: s.score, reverse=True)[:top_k]
+            expected = candidates_per_round if generation else len(batch)
+            summary = f"{label} · 有效 {len(round_solutions)}/{expected}"
+            if leaders:
+                best = leaders[0]
+                metric = "最高训练预测 R²" if isinstance(self.evaluator, RevisitCeilingEvaluator) else "最高得分"
+                summary += f" · {metric} {best.score:.6g}"
+                if best.round == generation:
+                    summary += f" · 领先方案 {describe_pipeline(best.steps)}"
+            feedback = self.failures[first_failure:]
+            if round_solutions:
+                logger.info("%s", summary)
+                logger.debug("%s最佳方案 %s，得分 %.8g，耗时 %.1f 秒，评估详情 %s",
+                             label, round_best.steps, round_best.score, monotonic() - started, round_best.details)
+            else:
+                reason = shorten(feedback[0]["error"], width=140, placeholder="…")
+                if not batch:
+                    reason = "模型未给出可评估的候选列表"
+                logger.warning("%s · %s", summary, reason)
+            for problem in feedback:
+                logger.debug("%s候选问题 %s", label, problem)
 
         if not leaders:
-            raise RuntimeError(f"No pipeline received a finite score. Last round: {feedback}")
+            raise RuntimeError(f"没有候选获得有效得分。{reason}")
         return leaders[0]

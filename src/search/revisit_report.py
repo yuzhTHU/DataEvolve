@@ -1,7 +1,11 @@
 """Explain what the training audit and the held-out formula test established."""
 
 
-def _name(steps):
+from reprlib import repr as short_repr
+
+
+def describe_pipeline(steps):
+    """Name a pipeline with the parameters that distinguish its candidates."""
     names = []
     for step in steps:
         op = step["op"]
@@ -10,14 +14,15 @@ def _name(steps):
         elif op == "group_mean":
             labels = step.get("labels")
             names.append(f"按 {labels} 分组取均值" if isinstance(labels, str) else "按标签分组取均值")
-        elif op == "sample_nodes":
+        elif op == "sample_nodes" and "count" in step:
             names.append(f"抽取 {step['count']} 个节点（种子 {step.get('seed', 0)}）")
-        elif op == "spatial_bins":
+        elif op == "spatial_bins" and "bins" in step:
             names.append(f"空间分箱（{step['bins']}）")
-        elif op == "causal_narrowband":
+        elif op == "causal_narrowband" and {"period", "half_life"} <= step.keys():
             names.append(f"因果窄带滤波（周期 {step['period']} 帧，半衰期 {step['half_life']} 帧，{step.get('stages', 1)} 级）")
         else:
-            names.append(op)
+            params = ", ".join(f"{k}={short_repr(v)}" for k, v in step.items() if k != "op")
+            names.append(f"{op}({params})" if params else op)
     return " → ".join(names) or "原始输入"
 
 
@@ -109,7 +114,7 @@ def describe_revisit_result(training, pysr, *, steps=(), original=None, candidat
     steps = list(steps)
     candidates = list(candidates)
     round_id = next((row["round"] for row in candidates if row["steps"] == steps), None)
-    text = f"训练中排名第一的是「{_name(steps)}」"
+    text = f"训练中排名第一的是「{describe_pipeline(steps)}」"
     if candidates:
         text += f"（共 {len(candidates)} 项有效配置）"
     if round_id == 0:
@@ -143,7 +148,7 @@ def describe_revisit_result(training, pysr, *, steps=(), original=None, candidat
             if ceiling.get("status") == "supported" and ceiling["conservative_upper"] < 1.:
                 if row["steps"] == steps and any(s is not None and s > ceiling["conservative_upper"] for s in winner_scores):
                     continue
-                bounds.append((ceiling["conservative_upper"], _name(row["steps"])))
+                bounds.append((ceiling["conservative_upper"], describe_pipeline(row["steps"])))
         if bounds:
             examples = "、".join(f"「{name}」{cap:.4f}" for cap, name in sorted(bounds)[:2])
             lines.append(f"筛查时有 {len(bounds)}/{len(candidates)} 项配置得到低于 1 的受支持上界，"
