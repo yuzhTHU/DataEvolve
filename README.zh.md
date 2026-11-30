@@ -20,6 +20,10 @@ venv/bin/python scripts/261128搜索.py
 
 ## 代码结构
 
+搜索使用的评分函数见[指标说明](src/metrics/README.md)。要对给定训练状态和增量评估可预测 R²，可从 `src.metrics` 导入 `assess_revisit_ceiling`。[训练复访指标实现](src/metrics/predictability/)
+
+早期壳层外推、窄带 PySR 对照和原生测速程序归档在 [playground/legacy](playground/legacy/README.md)。复访指标的 [Lean 证明工程](notes/261130复访可预测性指标的Lean证明/) 与研究笔记放在一起。
+
 ```mermaid
 flowchart TD
     A["scripts/*.sh\n（脚本入口）"] --> B["scripts/*.py\n（实验脚本）"]

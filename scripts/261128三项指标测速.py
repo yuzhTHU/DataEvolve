@@ -80,7 +80,7 @@ def main():
                 np.testing.assert_allclose(b, a, rtol=1e-11, atol=1e-12, err_msg=f"{label}: {name}")
                 # Exercise the production GPU ranker even on manageable reference datasets.
                 if name != "spectral_entropy" and label in ("noise-f64", "tied-states-changing-successors", "dc-offset"):
-                    with patch("src.metrics._analogues.GPU_MIN_PRODUCTS", 0):
+                    with patch("src.metrics.neighbors.GPU_MIN_PRODUCTS", 0):
                         gpu = getattr(metrics, name)(x, **kwargs)
                     np.testing.assert_allclose(gpu, a, rtol=1e-11, atol=1e-12, err_msg=f"{label}: GPU {name}")
                 save(dataset=label, shape=list(x.shape), metric=name, kwargs=kwargs,

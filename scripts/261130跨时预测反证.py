@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from src.metrics.revisit._prediction_witness import revisit_witness_audit
+from src.metrics.predictability.witness import revisit_witness_audit
 
 base = import_module("scripts.261130训练复访分辨率")
 SCRIPT = Path(__file__).resolve()
@@ -41,9 +41,9 @@ def main():
     stamp = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%y%m%d-%H%M%S-%f")
     run = args.run_dir or base.RESULTS / SCRIPT.stem / (stamp+"-witness")
     run.mkdir(parents=True, exist_ok=False)
-    sources = [SCRIPT, base.ROOT/"src/metrics/revisit/_prediction_witness.py",
-               base.ROOT/"src/metrics/revisit/_resolution_audit.py",
-               base.ROOT/"src/metrics/revisit/_resolution_ceiling.py", Path(base.__file__)]
+    sources = [SCRIPT, base.ROOT/"src/metrics/predictability/witness.py",
+               base.ROOT/"src/metrics/predictability/hidden_layer.py",
+               base.ROOT/"src/metrics/predictability/resolution.py", Path(base.__file__)]
     plan = dict(selection="Leave one separated pilot block out, choose smallest mean squared error. "
                 "Use the constant, or a local mean/affine prediction from one nearest row per block "
                 "on each single coordinate and the full state; use 4,8,... distinct blocks.",

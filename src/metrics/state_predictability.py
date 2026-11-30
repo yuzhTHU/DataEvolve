@@ -3,8 +3,8 @@
 import numpy as np
 
 from ..core import BrainNeuronData
-from ._analogues import analogue_neighbors
-from ._discovery import report_scope
+from .neighbors import analogue_neighbors
+from .registry import report_scope
 from .utils import finite_matrix, integer
 
 

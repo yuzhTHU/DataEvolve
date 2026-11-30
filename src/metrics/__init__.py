@@ -1,6 +1,6 @@
 """Dynamics and information metrics on continuous (time, variables) segments."""
 
-from ._timeout import MetricTimeout, run_metric
+from .runtime import MetricTimeout, run_metric
 from .geometry import (
     correlation_dimension,
     correlation_sum,
@@ -8,7 +8,6 @@ from .geometry import (
     finite_size_lyapunov,
     lyapunov_exponent,
     recurrence_stats,
-    kaplan_glass,
 )
 from .information import (
     conditional_entropy,
@@ -16,7 +15,7 @@ from .information import (
     spectral_entropy,
     state_entropy,
 )
-from .lipschitz import lipschitz_slope_interval
+from .kaplan_glass import kaplan_glass
 from .llm_review import llm_review
 from .neighbors import (
     delay_embed,
@@ -27,6 +26,7 @@ from .neighbors import (
     wayland
 )
 from .state_predictability import state_increment_r2
+from .predictability import assess_revisit_ceiling
 from .stochastic import (
     conditional_moments,
     innovation_residuals,

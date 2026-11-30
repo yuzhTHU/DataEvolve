@@ -62,23 +62,19 @@ CUDA 12 机器可运行 `venv/bin/python -m pip install cupy-cuda12x` 启用大�
 
 `r2` 和区间端点约束到 [0, 1]，`raw_r2` 保留未截断估计。日志采用 0.10、0.30、0.60 作为展示分界，依次对应几乎无、低、中、高可预测性。近似 95% 区间使用连续时间块的百分位 bootstrap，条件是预处理方案、近邻库和近邻匹配固定。区间反映参考时刻的采样波动。近邻有限半径、库估计和方案筛选都会带来额外不确定性。区块不足时 `ci95` 为 `null`。报告的 `relative_median_radius` 是最远入选近邻距离的中位数，除以参考状态的均方离散半径，可用来理解当前估计的局域性。
 
-## 达到目标 R² 所需的平滑尺度
+## 用训练段复访估计可预测 R² 上限
 
-`from src.metrics import lipschitz_slope_interval` 后，可调用 `lipschitz_slope_interval(x, y, target_r2=0.55)`。输入是固定评分点及对应的标量或向量标签。返回值的 `lower`、`upper` 夹住达到该样本 R² 所需的最小无量纲 Lipschitz 常数；乘以 `y_scale / x_scale` 得原始单位下的斜率。容许的斜率低于下端时，所有符合该限制的方程都达不到目标；高于上端时，存在一个符合限制的函数可以达到目标。要证明一个简短公式能达到多少，需要给出公式并实际计分。
+`predictability/` 处理按时间排序的训练状态和目标。函数在隔开的时间块内选择有复访支持的空间尺度，再用另一组训练块检验由粗到细的外推和跨块预测误差。若预测一步增量，可直接用训练轨迹构造输入。
 
-实现逐一检查点对，内存消耗随评分点数平方增长，适用于已选定的一批评分点。既有 `state_increment_r2` 使用邻居内部的散布，可能高于或低于一个已知公式的得分。窄带数据的复算、总体噪声上限、曲率约束和假设见[研究笔记](../../notes/261129符号回归的平滑尺度与R2上界.md)。
+```python
+from src.metrics import assess_revisit_ceiling
 
-### 用历史复访校准空间尺度
+x, y = trajectory_train[:-1], trajectory_train[1:] - trajectory_train[:-1]
+assessment = assess_revisit_ceiling(x, y)
+print(assessment["status"], assessment["screened_upper"], assessment["conservative_upper"])
+```
 
-`src.metrics.revisit.calibrate_support(x_train, y_train)` 从隔开的时间块中估计复访覆盖率和局部均值随距离的变化，返回支持半径、选定半径和连续距离壳层的响应幅度。对远期状态，`query_support` 计算同一半径内的双折复访数。可在受支持行上用 `make_modulus` 和 `epsilon_ceiling` 计算逐对约束下的最优 R² 区间，用 `audit_witness` 检查已知公式，或用 `rms_ceiling` 检验嵌套方格内的均方变化约束。全段分母、未覆盖行的处理和五方案反例见[实验笔记](../../notes/261129多尺度复访与R2上界.md)。
-
-### 从零距离半变差估计不可约噪声
-
-对一个连续时段的配对数组 `x, y`，用 `src.metrics.revisit.gather_shells(x, y)` 缓存每个锚点与隔开历史块的距离、观测数及响应半平方差。将结果交给 `fit_shells` 在有复访支持的连续壳层上外推到距离零。`block_jackknife(shells, y)` 删除相同时段内的锚点和伙伴，并重新选择壳层，给出对时间抽样波动的近似区间。跨坐标累加平方差，截距量纲为响应平方。五组真实时间序列中的误差、同一状态设计上的无噪声对照、未解析的小尺度信号和适用条件见[实验笔记](../../notes/261129复访壳层外推不可约噪声.md)。
-
-### 用异时段复访决定趋势扣除比例
-
-`src.metrics.revisit.gated_local_trend(x_pilot, y_pilot, x_query)` 在 pilot 的四个隔离验证段上测量邻域预测技能，返回每个查询状态的收缩权重及对应的预测。`agreement_local_trend` 用四个分开时段学到的局部场在同一点的向量一致性确定局部权重，并用跨时段预测技能限制权重。两者只接受查询状态，不需要查询标签。`trend_gate_jackknife` 可对三壳噪声外推做配对删组，包含趋势与权重重训。适用范围、五方案与有真值的正反对照见[实验笔记](../../notes/261129数据决定趋势扣除比例.md)。
+`conditional_upper` 假设比最细格更小的结构可解释的方差至多等于最后一次细分的增益。`screened_upper` 在藏层或跨块预测揭示矛盾、或者无法进行检验时回退到 1。`conservative_upper` 在藏层证据不足时也回退到 1。源码中保留了每项诊断的独立入口，证明与早期试验分别可查。[当前实现](predictability/) · [Lean 证明](../../notes/261130复访可预测性指标的Lean证明/) · [早期复访方法](../../playground/legacy/revisit/README.md)
 
 ## 模型评审
 
@@ -98,4 +94,4 @@ review = llm_review([{"op": "node_mean"}], {"kaplan_glass": 0.72}, api=api)
 
 `llm_review.score` 和 `llm_review.reason` 记录最佳方案的模型评审。若搜索时已经评审过该方案，报告沿用原评审。否则，脚本使用 `--api` 和 `--model` 指定的模型，提交最佳方案、搜索评分明细和完整输出上的标量指标。仅评估起点（`--rounds 0`）也会执行此步。API 不可用时，`llm_review` 为 `null`，原因记在 `errors.llm_review`。
 
-报告自动发现 `src/metrics` 指标模块中定义的公开函数。例如，新增 `def activity_range(data)` 后，下次运行即可在 `window.activity_range` 看到结果。首个参数默认接收诊断窗口，也支持按参数名使用 `train`、`test`、`points`、`residuals` 和报告中的尺度参数。其他参数可设函数默认值。用 `@report_scope("full")` 标记可参与加权搜索的完整输出标量，用 `@report_scope(None)` 标记公开辅助函数（从 `._discovery` 导入）。私有模块、测试模块以及 `utils.py`、`report.py` 中的函数不参与发现。
+报告自动发现 `src/metrics` 指标模块中定义的公开函数。例如，新增 `def activity_range(data)` 后，下次运行即可在 `window.activity_range` 看到结果。首个参数默认接收诊断窗口，也支持按参数名使用 `train`、`test`、`points`、`residuals` 和报告中的尺度参数。其他参数可设函数默认值。用 `@report_scope("full")` 标记可参与加权搜索的完整输出标量，用 `@report_scope(None)` 标记公开辅助函数（从 `src.metrics.registry` 导入）。接收状态与目标两个数组的复访上限由 Python 显式调用。发现器跳过 `predictability/`、`registry.py`、`runtime.py`、`utils.py` 以及私有和测试模块。

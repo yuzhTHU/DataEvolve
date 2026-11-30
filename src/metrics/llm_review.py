@@ -4,7 +4,7 @@ import inspect
 import json
 from textwrap import dedent
 
-from ._discovery import report_scope
+from .registry import report_scope
 
 
 @report_scope(None)

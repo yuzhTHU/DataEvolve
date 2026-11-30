@@ -14,7 +14,7 @@ from textwrap import shorten
 from ..api import BaseAPI
 from ..core import BrainNeuronData, Solution
 from ..evaluator import BaseEvaluator, KaplanGlassEvaluator
-from ..metrics._timeout import metric_error
+from ..metrics.runtime import metric_error
 from ..metrics.utils import integer
 from ..operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, OperationTimeout
 from ..utils.deadline import timeout_seconds

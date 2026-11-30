@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from src.metrics import kaplan_glass
-from src.metrics._kaplan_glass import wide_score
+from src.metrics.kaplan_glass import wide_score
 
 
 class WideKaplanGlassTest(unittest.TestCase):

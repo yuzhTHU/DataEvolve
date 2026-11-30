@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from src.metrics.revisit._resolution_audit import hidden_resolution_audit
-from src.metrics.revisit._resolution_ceiling import revisit_resolution_ceiling
+from src.metrics.predictability.hidden_layer import hidden_resolution_audit
+from src.metrics.predictability.resolution import revisit_resolution_ceiling
 
 
 prior = import_module("scripts.261130训练复访分辨率")
@@ -20,9 +20,9 @@ PREVIOUS = prior.RESULTS / "261130训练复访分辨率/261130-120105-556865-rev
 SEED_GROUPS = {"original": prior.SEEDS, "fresh": tuple(range(113017, 113033))}
 POLICIES = ("base_upper", "guarded_upper", "point_guarded_upper", "rejection_guarded_upper")
 SOURCES = [
-    Path(__file__).resolve(), ROOT / "src/metrics/revisit/_resolution_audit.py",
-    ROOT / "src/metrics/revisit/_resolution_ceiling.py",
-    ROOT / "src/metrics/revisit/_resolution_formula.py", Path(prior.__file__).resolve(),
+    Path(__file__).resolve(), ROOT / "src/metrics/predictability/hidden_layer.py",
+    ROOT / "src/metrics/predictability/resolution.py",
+    ROOT / "src/metrics/predictability/formula_bound.py", Path(prior.__file__).resolve(),
 ]
 
 

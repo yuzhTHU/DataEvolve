@@ -2,7 +2,7 @@
 import math
 
 from ..metrics import kaplan_glass
-from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
+from ..metrics.runtime import DEFAULT_METRIC_TIMEOUT, MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.utils import integer
 from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
 

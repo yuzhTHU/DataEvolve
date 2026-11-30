@@ -8,8 +8,8 @@ import numpy as np
 
 from ..core import BrainNeuronData
 from ..core.solution import merge_metric_errors
-from ..metrics._discovery import discover_metrics
-from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, metric_error, run_metric, timeout_seconds
+from ..metrics.registry import discover_metrics
+from ..metrics.runtime import DEFAULT_METRIC_TIMEOUT, metric_error, run_metric, timeout_seconds
 from ..metrics.neighbors import wayland
 from ..metrics.state_predictability import state_increment_r2
 from ..metrics.utils import integer, matrix, scalar_input, series

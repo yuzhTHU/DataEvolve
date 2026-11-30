@@ -1,7 +1,7 @@
 import numpy as np
 import unittest
 
-from src.metrics.revisit._resolution_ceiling import _risks, _stats, revisit_resolution_ceiling
+from src.metrics.predictability.resolution import _risks, _stats, revisit_resolution_ceiling
 
 
 class ResolutionCeilingTest(unittest.TestCase):

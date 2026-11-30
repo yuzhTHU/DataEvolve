@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from src.metrics.revisit._resolution_audit import _assess_reveal, _forecast, hidden_resolution_audit
-from src.metrics.revisit._resolution_ceiling import revisit_resolution_ceiling
+from src.metrics.predictability.hidden_layer import _assess_reveal, _forecast, hidden_resolution_audit
+from src.metrics.predictability.resolution import revisit_resolution_ceiling
 
 
 class HiddenResolutionTest(unittest.TestCase):

@@ -5,7 +5,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from src.metrics import increment_r2, spectral_entropy, wayland
-from src.metrics._analogues import analogue_neighbors
+from src.metrics.neighbors import analogue_neighbors
 
 
 class FullMetricTests(unittest.TestCase):
@@ -48,7 +48,7 @@ class FullMetricTests(unittest.TestCase):
                                 if len(selected) == 3:
                                     break
                         expected.append(selected)
-                    with patch("src.metrics._analogues.wide", return_value=True):
+                    with patch("src.metrics.neighbors._wide", return_value=True):
                         actual = analogue_neighbors(data, lib, queries, 3, 5, spacing)
                     np.testing.assert_array_equal(actual, expected)
 
@@ -65,6 +65,6 @@ class FullMetricTests(unittest.TestCase):
 
     def test_impossible_temporal_spacing(self):
         x = np.random.default_rng(5).normal(size=(70, 64))
-        with patch("src.metrics._analogues.wide", return_value=True):
+        with patch("src.metrics.neighbors._wide", return_value=True):
             with self.assertRaisesRegex(ValueError, "time-separated"):
                 increment_r2(x, theiler=2, spacing=100, library_size=None, max_points=None)

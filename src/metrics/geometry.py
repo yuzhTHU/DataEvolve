@@ -3,9 +3,7 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-from ._discovery import report_scope
-from ._kaplan_glass import crossing as _crossing, wide_score as _wide_score
-from .utils import grid, centers, integer, lagged, positive, series, time_neighbors
+from .utils import centers, integer, lagged, positive, series, time_neighbors
 
 
 def divergence_curve(data, max_lag, *, theiler=1, max_points=512):
@@ -110,37 +108,3 @@ def recurrence_stats(data, epsilon, *, theiler=1, min_line=2):
         recurrent += int(lengths.sum())
         on_lines += int(lengths[lengths >= min_line].sum())
     return {"rate": recurrent / eligible, "determinism": on_lines / recurrent if recurrent else np.nan}
-
-
-@report_scope("full")
-def kaplan_glass(data, *, bins=8, min_visits=2):
-    """Visit-weighted mean direction length in revisited boxes (0..1, or NaN).
-
-    Entry/exit points of complete sampled visits are linearly interpolated.
-    Consecutive frames in one box count as one visit.
-    """
-    x = np.asarray(data)
-    integer(min_visits, "min_visits", 2)
-    integer(bins, "bins", 2)
-    if x.ndim == 2 and x.dtype.kind in "biuf" and x.shape[1] >= 128 and x.size >= 1_000_000:
-        return _wide_score(x, bins, min_visits)
-    x = series(x)
-    boxes, origin, width = grid(x, bins)
-    switches = np.flatnonzero(np.any(boxes[1:] != boxes[:-1], axis=1)) + 1
-    start, end = switches[:-1], switches[1:] - 1
-    lower = origin + boxes[start] * width
-    entry = _crossing(x[start], x[start - 1], lower, width)
-    exit_point = _crossing(x[end], x[end + 1], lower, width)
-    direction = exit_point - entry
-    lengths = np.linalg.norm(direction, axis=1)
-    moving = lengths > 0
-    _, labels, visits = np.unique(boxes[start[moving]], axis=0, return_inverse=True, return_counts=True)
-    sums = np.zeros((len(visits), x.shape[1]))
-    np.add.at(sums, labels.reshape(-1), direction[moving] / lengths[moving, None])
-    repeated = visits >= min_visits
-    if not repeated.any():
-        return np.nan
-    return float(np.linalg.norm(sums[repeated], axis=1).sum() / visits[repeated].sum())
-
-
-kaplan_glass.accepts_native_matrix = True

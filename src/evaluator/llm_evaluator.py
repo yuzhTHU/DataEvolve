@@ -1,6 +1,6 @@
 """Optional model assessment of a candidate and its numerical evaluation."""
 
-from ..metrics._timeout import MetricTimeout, MetricWorkerError, metric_error, run_metric
+from ..metrics.runtime import MetricTimeout, MetricWorkerError, metric_error, run_metric
 from ..metrics.llm_review import describe_processor, llm_review
 from .base_evaluator import BaseEvaluator, DataProcessor, Evaluation
 

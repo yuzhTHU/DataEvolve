@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from src.api import load_api
 from src.core import load_brain_neuron_data
 from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
-from src.metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
+from src.metrics.runtime import DEFAULT_METRIC_TIMEOUT, timeout_seconds
 from src.operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, sample_node_indices
 from src.search import DataProcessorEvolver, build_processor
 from src.search.report import metric_report, scoring_metrics

@@ -39,6 +39,8 @@ class MetricReportTest(unittest.TestCase):
         self.assertIn("optional dependency", report["errors"]["src.metrics.unavailable_metric"])
         for helper in ("wayland", "delay_embed", "surrogate", "describe_processor"):
             self.assertNotIn(helper, report["window"])
+        self.assertNotIn("assess_revisit_ceiling", report["window"])
+        self.assertNotIn("assess_revisit_ceiling", report["errors"])
         self.assertEqual(report["llm_review"], self.review)
         self.api.ask.assert_called_once()
         message = json.loads(self.api.ask.call_args.args[0][1]["content"])

@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from src.metrics.revisit._resolution_formula import resolution_formula_bound
+from src.metrics.predictability.formula_bound import resolution_formula_bound
 
 
 class ResolutionFormulaTest(unittest.TestCase):

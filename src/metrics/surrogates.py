@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from ._discovery import report_scope
+from .registry import report_scope
 from .utils import integer, series
 
 

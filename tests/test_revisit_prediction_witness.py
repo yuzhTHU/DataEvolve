@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from src.metrics.revisit._prediction_witness import _fit_witness, _nearest_visits
-from src.metrics.revisit import assess_revisit_ceiling
+from src.metrics.predictability.witness import _fit_witness, _nearest_visits
+from src.metrics import assess_revisit_ceiling
 
 
 class PredictionWitnessTest(unittest.TestCase):

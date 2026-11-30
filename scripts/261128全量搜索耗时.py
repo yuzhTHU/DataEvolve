@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from src.api import InternAPI
 from src.core import load_brain_neuron_data
 from src.evaluator import WeightedEvaluator
-from src.metrics._timeout import MetricTimeout
+from src.metrics.runtime import MetricTimeout
 from src.operations import DEFAULT_OPERATION_TIMEOUT, OperationTimeout
 from src.utils.deadline import timeout_seconds
 from src.search import DataProcessorEvolver, build_processor

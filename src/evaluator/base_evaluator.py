@@ -12,7 +12,7 @@ from numpy.typing import ArrayLike
 
 from ..core import BrainNeuronData
 from ..core.solution import DataProcessor, merge_metric_errors
-from ..metrics._timeout import DEFAULT_METRIC_TIMEOUT, timeout_seconds
+from ..metrics.runtime import DEFAULT_METRIC_TIMEOUT, timeout_seconds
 from ..metrics.utils import matrix, series
 
 Evaluation = tuple[float, dict[str, Any]]

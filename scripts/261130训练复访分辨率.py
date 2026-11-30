@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from src.metrics.revisit._resolution_ceiling import revisit_resolution_ceiling
+from src.metrics.predictability.resolution import revisit_resolution_ceiling
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,8 +158,8 @@ def run_lock(folder, jobs):
         validation="Existing cases and scores were known in earlier research. "
                    "The estimate stage does not open any validation, test or PySR score arrays.",
         script_sha256=digest(Path(__file__)),
-        metric_sha256=digest(ROOT / "src/metrics/revisit/_resolution_ceiling.py"),
-        formula_bound_sha256=digest(ROOT / "src/metrics/revisit/_resolution_formula.py"),
+        metric_sha256=digest(ROOT / "src/metrics/predictability/resolution.py"),
+        formula_bound_sha256=digest(ROOT / "src/metrics/predictability/formula_bound.py"),
     )
     save(folder / "plan.json", meta)
     with (folder / "run.log").open("w") as log, ProcessPoolExecutor(jobs) as pool:
@@ -175,8 +175,8 @@ def run_lock(folder, jobs):
         save(folder / "simulations.json", simulations)
         save(folder / "simulation_summary.json", simulation_summary(simulations))
     if (meta["script_sha256"] != digest(Path(__file__)) or
-            meta["metric_sha256"] != digest(ROOT / "src/metrics/revisit/_resolution_ceiling.py") or
-            meta["formula_bound_sha256"] != digest(ROOT / "src/metrics/revisit/_resolution_formula.py")):
+            meta["metric_sha256"] != digest(ROOT / "src/metrics/predictability/resolution.py") or
+            meta["formula_bound_sha256"] != digest(ROOT / "src/metrics/predictability/formula_bound.py")):
         raise RuntimeError("An experiment source changed during assessment; start a new run")
     files = ("plan.json", "train_estimates.json", "simulations.json", "simulation_summary.json")
     save(folder / "lock.json", dict(
@@ -186,9 +186,9 @@ def run_lock(folder, jobs):
 
 
 def audit_formula(case, est):
-    from scripts.narrowband_sr.search import predict_selected
-    from src.metrics.revisit._resolution_ceiling import _children
-    from src.metrics.revisit._resolution_formula import resolution_formula_bound
+    from playground.legacy.scripts.narrowband_sr.search import predict_selected
+    from src.metrics.predictability.resolution import _children
+    from src.metrics.predictability.formula_bound import resolution_formula_bound
 
     if est["formula_class"] is None:
         return None
