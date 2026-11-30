@@ -1,0 +1,86 @@
+{
+  "noise": {
+    "n": 16,
+    "usable": 16,
+    "status_counts": {
+      "ok": 16
+    },
+    "counts": {
+      "tail_condition": 16,
+      "covers_resolved": 16,
+      "covers_full": 16,
+      "covers_full_when_condition_holds": 16
+    },
+    "medians": {
+      "full_oracle": 0.0,
+      "fine_oracle": 0.0,
+      "last_gain": 0.0,
+      "unresolved_gain": 0.0,
+      "r2_estimate": 0.0003154620798619945,
+      "r2_resolved_upper": 0.01826491478944984,
+      "r2_upper": 0.03434590790062195,
+      "selected_depth": 0.0,
+      "fine_depth": 9.0,
+      "radius_rms": 1.414402404440438,
+      "root_predictive_r2": -0.00032318572467027185,
+      "selected_predictive_r2": -0.00032318572467027185,
+      "fine_predictive_r2": -0.11982460119556815
+    }
+  },
+  "one_cycle": {
+    "n": 16,
+    "usable": 16,
+    "status_counts": {
+      "ok": 16
+    },
+    "counts": {
+      "tail_condition": 16,
+      "covers_resolved": 16,
+      "covers_full": 16,
+      "covers_full_when_condition_holds": 16
+    },
+    "medians": {
+      "full_oracle": 0.8,
+      "fine_oracle": 0.7932497193788055,
+      "last_gain": 0.019550456738259447,
+      "unresolved_gain": 0.006750280621194538,
+      "r2_estimate": 0.7888398450472601,
+      "r2_resolved_upper": 0.7990944438612779,
+      "r2_upper": 0.8239533904159979,
+      "selected_depth": 8.0,
+      "fine_depth": 9.0,
+      "radius_rms": 0.09215059222733982,
+      "root_predictive_r2": -0.0002659914778402328,
+      "selected_predictive_r2": 0.7765987988160299,
+      "fine_predictive_r2": 0.7702733870053933
+    }
+  },
+  "128_cycles": {
+    "n": 16,
+    "usable": 16,
+    "status_counts": {
+      "ok": 16
+    },
+    "counts": {
+      "tail_condition": 0,
+      "covers_resolved": 15,
+      "covers_full": 0,
+      "covers_full_when_condition_holds": 0
+    },
+    "medians": {
+      "full_oracle": 0.8,
+      "fine_oracle": 0.0014860490398246665,
+      "last_gain": 0.0011026680141806248,
+      "unresolved_gain": 0.7985139509601753,
+      "r2_estimate": 0.0016250576239248415,
+      "r2_resolved_upper": 0.019056861841155796,
+      "r2_upper": 0.03421575122957768,
+      "selected_depth": 0.0,
+      "fine_depth": 9.0,
+      "radius_rms": 1.414402404440438,
+      "root_predictive_r2": -0.0007017889885758688,
+      "selected_predictive_r2": -0.0007017889885758688,
+      "fine_predictive_r2": -0.11320403817554259
+    }
+  }
+}

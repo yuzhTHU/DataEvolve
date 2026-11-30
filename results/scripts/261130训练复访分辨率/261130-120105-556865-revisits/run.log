@@ -1,0 +1,57 @@
+train nb32_h32
+train nb32_h8
+train shear_nb120
+train spatial_ewma8
+train spatial_raw
+train global_delay8
+train population_moments
+train spatial_dipole_xy
+train trailing_level_slope25
+simulation noise 113001
+simulation noise 113002
+simulation noise 113003
+simulation noise 113004
+simulation noise 113005
+simulation noise 113006
+simulation noise 113007
+simulation noise 113008
+simulation noise 113009
+simulation noise 113010
+simulation noise 113011
+simulation noise 113012
+simulation noise 113013
+simulation noise 113014
+simulation noise 113015
+simulation noise 113016
+simulation one_cycle 113001
+simulation one_cycle 113002
+simulation one_cycle 113003
+simulation one_cycle 113004
+simulation one_cycle 113005
+simulation one_cycle 113006
+simulation one_cycle 113007
+simulation one_cycle 113008
+simulation one_cycle 113009
+simulation one_cycle 113010
+simulation one_cycle 113011
+simulation one_cycle 113012
+simulation one_cycle 113013
+simulation one_cycle 113014
+simulation one_cycle 113015
+simulation one_cycle 113016
+simulation 128_cycles 113001
+simulation 128_cycles 113002
+simulation 128_cycles 113003
+simulation 128_cycles 113004
+simulation 128_cycles 113005
+simulation 128_cycles 113006
+simulation 128_cycles 113007
+simulation 128_cycles 113008
+simulation 128_cycles 113009
+simulation 128_cycles 113010
+simulation 128_cycles 113011
+simulation 128_cycles 113012
+simulation 128_cycles 113013
+simulation 128_cycles 113014
+simulation 128_cycles 113015
+simulation 128_cycles 113016

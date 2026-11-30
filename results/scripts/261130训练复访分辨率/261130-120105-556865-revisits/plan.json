@@ -1,0 +1,46 @@
+{
+  "cases": [
+    "nb32_h32",
+    "nb32_h8",
+    "shear_nb120",
+    "spatial_ewma8",
+    "spatial_raw",
+    "global_delay8",
+    "population_moments",
+    "spatial_dipole_xy",
+    "trailing_level_slope25"
+  ],
+  "input": "development.npz only: x_train, y_train. Paired increment origins [1024,17280).",
+  "synthetic": [
+    "noise",
+    "one_cycle",
+    "128_cycles"
+  ],
+  "seeds": [
+    113001,
+    113002,
+    113003,
+    113004,
+    113005,
+    113006,
+    113007,
+    113008,
+    113009,
+    113010,
+    113011,
+    113012,
+    113013,
+    113014,
+    113015,
+    113016
+  ],
+  "synthetic_frames": 16256,
+  "synthetic_model": "IID uniform [0,1]^2; IID additive N(0,1/8) per output. Signal (cos(2πkx1), sin(2πkx1)) for k=1 or 128, or zero.",
+  "synthetic_truth": "Analytic integration on exactly the frozen leaves. Report coverage separately for resolved and unrestricted truth and check whether unresolved gain <= last gain holds for each simulated partition.",
+  "scale_ablation": "Compare root, automatically selected and finest-supported depths on the same held training observations using fixed pilot-learned cell means.",
+  "timing_sensitivity": "Default block 256 throughout; compute 128 and 512 separately in each real case and never select among them by the test score.",
+  "validation": "Existing cases and scores were known in earlier research. The estimate stage does not open any validation, test or PySR score arrays.",
+  "script_sha256": "254c284265e313fadb196c722443f273b7ec402425a7149c40ac8265363a243f",
+  "metric_sha256": "27b6f48908b677b01fa6576324f179b1733f60720283f45921c45e0edfd0e488",
+  "formula_bound_sha256": "22c8281a5a383d2f9ed72744a66bb1361d86a6b3ca2d380d1155165f57bbdc32"
+}
