@@ -2,7 +2,7 @@
 
 [简体中文](README.zh.md)
 
-DataEvolve searches for preprocessing steps that make neural activity more predictable for downstream symbolic regression. It first scores the unmodified data. Intern-S2 then proposes combinations of operations such as smoothing and PCA, using Kaplan–Glass scores from earlier rounds to guide the search.
+DataEvolve searches for representations of neural activity whose current state predicts its next-frame increment. The default search ranks candidates by prediction R² on separate training blocks and estimates a revisit-based R² ceiling for each. PySR evaluates the winner on a reserved test segment.
 
 The search loads a `BrainNeuronData` recording from `data/processed`. Each step returns the transformed activity with aligned frame and node annotations. See the [data loading example](data/README.md).
 
@@ -11,12 +11,14 @@ The search loads a `BrainNeuronData` recording from `data/processed`. Each step 
 Set `INTERN_API_KEY` in the environment or in the project's `.env` file, then run the following command from the repository root.
 
 ```bash
-venv/bin/python scripts/261128搜索.py
+scripts/261128搜索.sh
 ```
 
-Each preprocessing step and each metric has an independent 60-second timeout by default. For example, `--operation-timeout 60 --metric-timeout 10` allows 60 seconds per step and 10 per metric per continuous segment. If a step times out, the search records its name and continues with the next candidate.
+The defaults use four reproducibly sampled nodes and the first 16,384 frames. The first 75% of frames form the training segment, followed by a 256-frame gap and a held-out test segment. Round zero compares the identity and node mean. Intern-S2 then proposes three candidates per round for three rounds. Use `--rounds 0` for a local baseline comparison including PySR. The default operations can be replayed causally in the same coordinates on a new segment. Narrowband filtering can itself induce predictable oscillations, so the scores describe the processed dynamics.
 
-Each run creates a directory under `results/scripts/261128搜索/`. `best.json` contains the steps of the highest-scoring pipeline, and `result.json` lists the candidates and their scores.
+Each run creates a directory under `results/scripts/261128搜索/`. `result.json` contains the candidates' training scores and ceilings. `best.json` contains the winner's steps. `best_metrics.json` freezes its training audit, then records the formulas, pooled test R² and ceiling minus test R². A positive gap means the discovered formulas scored below the ceiling. The conservative ceiling falls back to 1 unless the audit status is `supported`.
+
+PySR gets 30 search seconds per output, plus Julia startup and compilation. Use `--pysr-seconds` to change the budget, `--pysr-options '{"maxsize":40,"niterations":200}'` to change the search configuration, and `--pysr-python` to select a Python environment with PySR and Julia. Use `--no-pysr` for training-only search. Other evaluators remain available through `--evaluator`.
 
 ## Code structure
 

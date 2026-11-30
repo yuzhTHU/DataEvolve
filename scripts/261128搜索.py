@@ -1,4 +1,4 @@
-"""在一段连续的神经活动记录上搜索预处理方案。"""
+"""在训练段搜索可预测的一步增量，再用留出时段的 PySR 测试 R² 核对复访上界。"""
 
 import argparse
 import json
@@ -14,7 +14,8 @@ sys.path.insert(0, str(ROOT))
 
 from src.api import load_api
 from src.core import load_brain_neuron_data
-from src.evaluator import KaplanGlassEvaluator, LLMEvaluator, WeightedEvaluator
+from src.evaluator import (KaplanGlassEvaluator, LLMEvaluator, RevisitCeilingEvaluator,
+                           WeightedEvaluator, chronological_holdout, one_step_pairs)
 from src.metrics.runtime import DEFAULT_METRIC_TIMEOUT, timeout_seconds
 from src.operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, sample_node_indices
 from src.search import DataProcessorEvolver, build_processor
@@ -23,6 +24,11 @@ from src.search.pipeline import start_name
 from src.utils import write_json
 from src.utils.log_format import configure_logging
 from src.utils.progress import DEFAULT_PROGRESS_INTERVAL, progress_interval, report_progress
+
+
+# These operations define the same coordinates on a new recording and use only
+# current/past activity. In particular, a temporal filter starts afresh on each run.
+REVISIT_OPERATIONS = ("node_mean", "sample_nodes", "group_mean", "spatial_bins", "causal_narrowband")
 
 
 def count_or_all(value):
@@ -40,22 +46,28 @@ def get_parser():
     parser.add_argument("--sampling-rate", type=float, help="输入记录采样率（Hz），可覆盖数据集的默认值")
     parser.add_argument("--data-description", help="提供给搜索模型的记录说明")
     parser.add_argument("--start-frame", type=int, default=0, help="首帧的零基索引")
-    parser.add_argument("--frames", type=count_or_all, default='all', help="最多取多少连续帧，all 表示取至末尾")
-    parser.add_argument("--nodes", type=count_or_all, default='all', help="最多抽取多少节点，all 表示全部")
+    parser.add_argument("--frames", type=count_or_all, default=16384, help="最多取多少连续帧，all 表示取至末尾")
+    parser.add_argument("--nodes", type=count_or_all, default=4, help="最多抽取多少节点，all 表示全部")
     parser.add_argument("--seed", type=int, default=0, help="输入节点抽样的随机种子")
     parser.add_argument("--api", default="InternAPI", help="已注册的 API 类名")
     parser.add_argument("--model", default="intern-s2", help="候选生成模型")
     parser.add_argument("--thinking-mode", action="store_true", help="开启 Intern 模型的思考模式")
-    parser.add_argument("--rounds", type=int, default=50, help="生成候选的轮数，0 表示只评起点")
+    parser.add_argument("--rounds", type=int, default=3, help="模型提议候选的轮数，0 表示只比较起点")
     parser.add_argument("--candidates-per-round", type=int, default=3, help="每轮候选数")
     parser.add_argument("--top-k", type=int, default=3, help="反馈给模型的高分方案数")
     parser.add_argument("--start", help='起点步骤的 JSON 文本或 .json 文件，默认为原样输入')
     parser.add_argument("--start-callable", metavar="MODULE:FUNCTION", help="用指定 Python 函数作为起点，或重放 JSON 中的起点函数")
     operation_names = sorted(OPERATIONS)
-    parser.add_argument("--operations", nargs="+", choices=operation_names, default=operation_names,
-                        metavar="OP", help="允许模型组合的操作")
-    parser.add_argument("--evaluator", choices=["KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
-                        default="KaplanGlassEvaluator", help="评分器")
+    parser.add_argument("--operations", nargs="+", choices=operation_names, metavar="OP",
+                        help="允许模型组合的操作；复访搜索默认使用能在测试段按相同定义重放的因果操作")
+    parser.add_argument("--evaluator", choices=["RevisitCeilingEvaluator", "KaplanGlassEvaluator", "WeightedEvaluator", "LLMEvaluator"],
+                        default="RevisitCeilingEvaluator", help="复访搜索按训练段内跨块预测 R² 排序，同时估计可预测 R² 上界")
+    parser.add_argument("--revisit-block", type=int, default=256, help="复访块长，同时用作训练和测试之间的隔离帧数")
+    parser.add_argument("--pysr", action=argparse.BooleanOptionalAction, default=None,
+                        help="对最佳方案运行一次 PySR 留出测试，复访搜索默认开启")
+    parser.add_argument("--pysr-seconds", type=int, default=30, help="每个输出坐标的 PySR 搜索预算（秒，另计初始化）")
+    parser.add_argument("--pysr-options", type=json.loads, help="PySR 参数 JSON 对象，可覆盖运算符、表达式大小、迭代数等")
+    parser.add_argument("--pysr-python", help="已安装 PySR 的 Python 解释器路径")
     parser.add_argument("--operation-timeout", type=timeout_seconds, default=DEFAULT_OPERATION_TIMEOUT,
                         help="每个预处理步骤独立的时限（秒），超时后继续评估下一个候选")
     parser.add_argument("--metric-timeout", type=timeout_seconds, default=DEFAULT_METRIC_TIMEOUT,
@@ -99,6 +111,8 @@ def make_evaluator(args, data, api):
         raise ValueError("--weights 需要与 --evaluator WeightedEvaluator 一起使用")
     if args.review_weight is not None and args.evaluator != "LLMEvaluator":
         raise ValueError("--review-weight 需要与 --evaluator LLMEvaluator 一起使用")
+    if args.evaluator == "RevisitCeilingEvaluator":
+        return RevisitCeilingEvaluator(data, block=args.revisit_block, metric_timeout=args.metric_timeout)
     if args.evaluator == "WeightedEvaluator":
         metrics = scoring_metrics(args.bins)
         weights = {"kaplan_glass": 1.0} if args.weights is None else args.weights
@@ -157,19 +171,97 @@ def log_conclusion(pipeline, report):
     logging.info("最佳数据处理操作为 %s\n    %s", chain, conclusion)
 
 
+def report_revisit_winner(args, run_dir, progress, winner, search, test_data):
+    from src.search.pysr_validation import run_pysr_validation
+
+    ceiling = winner.details["ceiling"]
+    report = {"target": "z[t+1] - z[t] from z[t]", "steps": winner.steps,
+              "training": winner.details, "original_training": search.original.details if search.original else None,
+              "pysr": {"status": "pending" if args.pysr else "disabled"}}
+    path = run_dir / "best_metrics.json"
+    write_json(path, report)  # Freeze the winning audit before opening the test segment.
+    logging.info("最佳方案  |  训练内跨块预测 R² %.4f  |  筛查上界 %.4f  |  保守上界 %.4f  |  %s",
+                 winner.score, ceiling["screened_upper"], ceiling["conservative_upper"], ceiling["status"])
+    if not args.pysr:
+        return True
+
+    # Refitting PCA, clustering or standardization on a new recording changes
+    # the target coordinates. A centered smoother also observes future frames.
+    replayable = {*REVISIT_OPERATIONS, "state_slices"}
+    unsupported = [s["op"] for s in winner.steps if s["op"] not in replayable
+                   or (s["op"] == "sample_nodes" and s.get("seed", 0) is None)]
+    if unsupported:
+        reason = f"测试段没有已验证的同坐标因果重放实现：{', '.join(unsupported)}"
+        report["pysr"] = {"status": "unsupported_preprocessing", "reason": reason}
+    else:
+        try:
+            progress("在最佳方案上训练 PySR 并核对留出测试段")
+            train = search.evaluator.process(winner.processor, validate=False)
+            test = winner.processor(test_data)
+            if not train.node_info.equals(test.node_info):
+                raise ValueError("训练段和测试段的输出坐标不同")
+            x_train, y_train = one_step_pairs(train)
+            x_test, y_test = one_step_pairs(test)
+            report["pysr"] = run_pysr_validation(
+                x_train, y_train, x_test, y_test, output_dir=run_dir / "pysr", seconds=args.pysr_seconds,
+                options=args.pysr_options, python=args.pysr_python, seed=args.seed)
+        except KeyboardInterrupt:
+            report["pysr"] = {"status": "interrupted"}
+            write_json(path, report)
+            raise
+        except Exception as exc:
+            report["pysr"] = {"status": "failed", "reason": f"{type(exc).__name__}: {exc}"}
+    result = report["pysr"]
+    if result["status"] == "ok":
+        measured = result["test_r2"]
+        report["comparison"] = {"status": ceiling["status"], "pysr_test_r2": measured,
+                                "screened_upper_minus_test_r2": ceiling["screened_upper"] - measured,
+                                "conservative_upper_minus_test_r2": ceiling["conservative_upper"] - measured}
+        logging.info("PySR 留出测试 R² %.4f  |  筛查上界 − 测试 R² %+.4f  |  保守上界 − 测试 R² %+.4f",
+                     measured, ceiling["screened_upper"] - measured, ceiling["conservative_upper"] - measured)
+        if ceiling["status"] != "supported":
+            logging.info("本次复访诊断为 %s；保守上界已回退为 1，差值不能衡量外推精度。", ceiling["status"])
+    else:
+        logging.error("PySR 对照未完成  |  %s  |  %s", result["status"], result.get("reason", ""))
+    write_json(path, report)
+    return result["status"] == "ok"
+
+
 def run_search(args, run_dir, progress):
+    revisit = args.evaluator == "RevisitCeilingEvaluator"
+    if args.pysr is None:
+        args.pysr = revisit
+    if args.operations is None:
+        args.operations = list(REVISIT_OPERATIONS) if revisit else sorted(OPERATIONS)
     config = dict(vars(args))
     search = None
     status = "completed"
     try:
         write_json(run_dir / "config.json", config)
+        if args.pysr and not revisit:
+            raise ValueError("--pysr 需要与复访评分器一起使用，以保证搜索和上界评估使用相同的训练段")
+        if args.pysr and (args.pysr_seconds < 1 or
+                          (args.pysr_options is not None and not isinstance(args.pysr_options, dict))):
+            raise ValueError("--pysr-seconds 需为正整数，--pysr-options 需为 JSON 对象")
         data, config["input"] = load_segment(args)
         operations = {name: OPERATIONS[name] for name in args.operations}
         start, config["start_steps"] = load_start(args.start, args.start_callable, operations, args.operation_timeout)
-        write_json(run_dir / "config.json", config)
         start_frame, stop_frame = config["input"]["frames"]
         frame_count, node_count = data.shape
         logging.info(f"输入就绪  |  {frame_count:,} 帧 × {node_count:,} 节点  |  原始帧 [{start_frame:,}, {stop_frame:,})")
+        initial_candidates = []
+        if revisit:
+            data, test_data = chronological_holdout(data, train_fraction=.75, gap=args.revisit_block)
+            train_stop = start_frame + data.time_num
+            test_start = stop_frame - test_data.time_num
+            config["split"] = {"train_frames": [start_frame, train_stop], "gap_frames": [train_stop, test_start],
+                               "test_frames": [test_start, stop_frame], "intervals": "half-open"}
+            logging.info("按原始帧先切分  |  训练 [%d,%d)  |  隔离 %d 帧  |  留出测试 [%d,%d)",
+                         start_frame, train_stop, test_start - train_stop, test_start, stop_frame)
+            if start is None and node_count > 1 and "node_mean" in operations:
+                initial_candidates = [[{"op": "node_mean"}]]
+        config["initial_candidates"] = initial_candidates
+        write_json(run_dir / "config.json", config)
         progress("初始化评分器与搜索器")
         client_class = load_api(args.api)
         api = None
@@ -180,7 +272,8 @@ def run_search(args, run_dir, progress):
                                       bins=args.bins, diagnostic_frames=args.diagnostic_frames,
                                       diagnostic_variables=args.diagnostic_variables)
         logging.info("开始评估搜索起点")
-        search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round, top_k=args.top_k, progress=progress)
+        search.evolve(start=start, rounds=args.rounds, candidates_per_round=args.candidates_per_round,
+                      top_k=args.top_k, progress=progress, initial_candidates=initial_candidates)
     except KeyboardInterrupt:
         status = "interrupted"
         logging.warning("搜索已中断，保存已评估的候选")
@@ -210,11 +303,19 @@ def run_search(args, run_dir, progress):
             pipeline = " → ".join(step["op"] for step in best["steps"]) or "原样输入"
             logging.info("最佳方案  |  得分 %.6g  |  第 %d 轮\n    流程  %s\n    参数  best.json",
                          best["score"], best["round"], pipeline)
-            search.log_metric_comparison(winner)
+            if revisit:
+                if search.original is not None and math.isfinite(search.original.score):
+                    logging.info("训练内跨块预测 R²  |  原始 %.5f  |  最佳 %.5f  |  差值 %+.5f",
+                                 search.original.score, winner.score, winner.score - search.original.score)
+            else:
+                search.log_metric_comparison(winner)
         logging.info("搜索结果已保存  |  %s  |  有效方案 %d 个  |  问题记录 %d 条",
                      {"completed": "搜索完成", "interrupted": "已中断", "failed": "搜索失败"}[status], len(history), len(failures))
     if winner is not None and status != "interrupted":
         try:
+            if revisit:
+                success = report_revisit_winner(args, run_dir, progress, winner, search, test_data)
+                return 0 if success and status == "completed" else 1
             logging.info("正在重放最佳方案，计算 best_metrics.json")
             progress("重放最佳方案")
             output = search.evaluator.process(winner.processor, validate=False)

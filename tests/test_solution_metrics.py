@@ -4,12 +4,49 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from src.evaluator import LLMEvaluator, WeightedEvaluator
+from src.evaluator import LLMEvaluator, RevisitCeilingEvaluator, WeightedEvaluator
 from src.metrics import MetricTimeout
 from src.search import DataProcessorEvolver
 
 
 class SolutionMetricsTest(unittest.TestCase):
+    def test_all_initial_baselines_compete_with_identity_before_any_model_request(self):
+        data = np.arange(10.)[:, None]
+        objective = WeightedEvaluator(data, {"mean": np.mean}, metric_timeout=None)
+        weaker = [{"op": "shift", "offset": -1}]
+        stronger = [{"op": "shift", "offset": 2}]
+        api = Mock(spec=["ask"])
+        with patch("src.search.evolve.scalar_catalog", return_value={}):
+            search = DataProcessorEvolver(data, api, objective, operations={"shift": lambda x, offset: x + offset},
+                                          operation_timeout=None)
+            winner = search.evolve(initial_candidates=[weaker, stronger, []], rounds=0, candidates_per_round=1)
+        self.assertEqual([s.steps for s in search.history], [[], weaker, stronger])
+        self.assertEqual(winner.steps, stronger)
+        self.assertEqual(search.original.score, data.mean())
+        self.assertIn("already tried", search.failures[0]["error"])
+        api.ask.assert_not_called()
+        self.assertEqual(search.evolve(initial_candidates=[weaker], rounds=0).steps, [])
+        with self.assertRaisesRegex(ValueError, "default identity"):
+            search.evolve(start=weaker, initial_candidates=[stronger], rounds=0)
+
+    def test_revisit_feedback_shows_witness_and_abstention_without_unrelated_metrics(self):
+        data = np.arange(20.)[:, None]
+        evaluator = RevisitCeilingEvaluator(data)
+        ceiling = {"status": "inconclusive", "conditional_upper": 0.7,
+                   "screened_upper": 0.7, "conservative_upper": 1.0}
+        details = {"score": 0.2, "witness_r2": 0.2, "ceiling": ceiling}
+        api = Mock(spec=["ask"])
+        api.ask.return_value = '{"candidates":[[{"op":"node_mean"}]]}'
+        with patch.object(evaluator, "evaluate", return_value=(0.2, details)), \
+             patch("src.search.evolve.scalar_catalog", side_effect=AssertionError), \
+             self.assertLogs("src.search.evolve", level="INFO") as logs:
+            search = DataProcessorEvolver(data, api, evaluator)
+            search.evolve(rounds=1, candidates_per_round=1)
+        feedback = api.ask.call_args.args[0][1]["content"]
+        self.assertIn('"status": "inconclusive"', feedback)
+        self.assertIn("回退到 1", feedback)
+        self.assertIn("保守上界 1.0000（inconclusive）", logs.output[0])
+
     def test_round_winners_fill_only_missing_metrics_against_identity(self):
         data = np.full((8, 1), -4.)
         calls = []

@@ -13,7 +13,7 @@ from textwrap import shorten
 
 from ..api import BaseAPI
 from ..core import BrainNeuronData, Solution
-from ..evaluator import BaseEvaluator, KaplanGlassEvaluator
+from ..evaluator import BaseEvaluator, KaplanGlassEvaluator, RevisitCeilingEvaluator
 from ..metrics.runtime import metric_error
 from ..metrics.utils import integer
 from ..operations import DEFAULT_OPERATION_TIMEOUT, OPERATIONS, OperationTimeout
@@ -86,7 +86,7 @@ class DataProcessorEvolver:
         numeric = getattr(evaluator, "evaluator", evaluator)
         self.diagnostics = dict(bins=getattr(numeric, "bins", 4) if bins is None else bins,
                                 frames=diagnostic_frames, variables=diagnostic_variables)
-        self.catalog = scalar_catalog()
+        self.catalog = {} if isinstance(evaluator, RevisitCeilingEvaluator) else scalar_catalog()
         self.original = None
         self._tried = {}
 
@@ -187,6 +187,13 @@ class DataProcessorEvolver:
         if isinstance(self.evaluator, KaplanGlassEvaluator):
             header.append(f"Kaplan–Glass 每个坐标分 {self.evaluator.bins} 箱，每格至少需要 "
                           f"{self.evaluator.min_visits} 次完整非零穿越；若无格子满足，可减少输出维数。")
+        if isinstance(self.evaluator, RevisitCeilingEvaluator):
+            header.append("目标是从当前处理后的状态预测下一帧增量。每个候选只在训练段评估。"
+                          "score 是跨时段复访预测器实际达到的 witness_r2，越大越好。"
+                          "ceiling.status 和 conservative_upper 表示复访数据支持的条件上界；"
+                          "证据不足时 conservative_upper 会回退到 1。"
+                          "优先探索保留足够长连续记录的低维状态，可以先试 1–3 个有物理意义的变量。"
+                          "考虑比较不同的节点或空间分组，避免只靠强滤波制造容易预测的振荡。")
         weights = getattr(self.evaluator, "weights", None) or {}
         if weights.get("state_increment_r2", 0):
             header.append(f"weights: {json.dumps(weights, ensure_ascii=False)}")
@@ -211,11 +218,13 @@ class DataProcessorEvolver:
         return [{"role": "system", "content": "\n".join(system_lines)},
                 {"role": "user", "content": "\n".join(user_lines)}]
 
-    def evolve(self, *, start=None, rounds=5, candidates_per_round=3, top_k=3, progress=logger.debug) -> Solution:
-        """Score the start at round 0, then request candidates for each subsequent round.
+    def evolve(self, *, start=None, initial_candidates=(), rounds=5, candidates_per_round=3, top_k=3,
+               progress=logger.debug) -> Solution:
+        """Score the starts at round 0, then request candidates for each subsequent round.
 
         start accepts a JSON step list, JSON text, a .json file, or a callable h(data).
-        The default is the identity. Set rounds=0 to evaluate just the start.
+        With the default identity, initial_candidates can supply extra baseline step lists.
+        Set rounds=0 to score all starting pipelines without requesting proposals.
         history holds finite scores. failures holds rejected trials and their reasons.
         """
         rounds = integer(rounds, "rounds", 0)
@@ -226,7 +235,10 @@ class DataProcessorEvolver:
         self.failures.clear()
         self._tried.clear()
         leaders, feedback = [], []
-        candidates = [_start_steps(start, self.operations)]
+        initial_candidates = list(initial_candidates)
+        if start is not None and initial_candidates:
+            raise ValueError("initial_candidates can only accompany the default identity start")
+        candidates = [_start_steps(start, self.operations), *initial_candidates]
         callable_start = start if callable(start) else None
         for generation in range(rounds + 1):
             started = monotonic()
@@ -246,7 +258,7 @@ class DataProcessorEvolver:
                     feedback.append({"error": str(exc)})
 
             round_solutions = []
-            batch = candidates[:candidates_per_round]
+            batch = candidates if generation == 0 else candidates[:candidates_per_round]
             for index, steps in enumerate(batch, 1):
                 progress(f"{label} · 评估候选 {index}/{len(batch)}")
                 try:
@@ -280,7 +292,7 @@ class DataProcessorEvolver:
                 leaders.append(solution)
 
             if round_solutions:
-                progress(f"{label} · 补充原始输入与本轮最佳方案的指标")
+                round_best = max(round_solutions, key=lambda s: s.score)
                 if self.original is None:
                     identity = build_processor([], self.operations)
                     try:
@@ -288,12 +300,18 @@ class DataProcessorEvolver:
                     except Exception as exc:
                         logger.warning("原始输入评分失败：%s", exc)
                         self.original = Solution(0, [], -math.inf, {}, identity)
-                self._complete_metrics(self.original)
-                self._complete_metrics(max(round_solutions, key=lambda s: s.score))
+                if self.catalog:
+                    progress(f"{label} · 补充原始输入与本轮最佳方案的指标")
+                    self._complete_metrics(self.original)
+                    self._complete_metrics(round_best)
             leaders = sorted(leaders, key=lambda s: s.score, reverse=True)[:top_k]
             best_score = f"{leaders[0].score:.6g}" if leaders else "暂无"
             summary = (f"{label}结束  |  有效 {len(round_solutions)}/{len(batch)}"
                        f"  |  历史最高分 {best_score}  |  耗时 {monotonic() - started:.1f} 秒")
+            if round_solutions and isinstance(self.evaluator, RevisitCeilingEvaluator):
+                ceiling = round_best.details["ceiling"]
+                summary += (f"\n    本轮最佳  |  跨时段预测 R² {round_best.details['witness_r2']:.4f}"
+                            f"  |  保守上界 {ceiling['conservative_upper']:.4f}（{ceiling['status']}）")
             if feedback:
                 summary += f"\n    问题 {len(feedback)} 条，首条：{shorten(feedback[0]['error'], 160, placeholder='…')}"
             (logger.info if round_solutions else logger.warning)(summary)

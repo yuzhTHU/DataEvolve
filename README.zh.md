@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-DataEvolve 为神经活动数据搜索预处理方案，目标是找到更易预测、适合后续符号回归的动力学。搜索先给原始数据评分，再由 Intern-S2 组合平滑、PCA 等操作，根据每轮的 Kaplan–Glass 得分提出下一批候选。
+DataEvolve 为神经活动数据搜索预处理方案，目标是找到当前状态能预测下一帧增量的表示。默认搜索用训练段内的跨时段预测 R² 排序，同时估计每个候选的复访 R² 上界。最佳方案再交给 PySR，在预留的测试段上核对。
 
 搜索从 `data/processed` 加载 `BrainNeuronData`。每一步都返回处理后的活动矩阵及与其对齐的帧、节点元数据。用法见[数据加载示例](data/README.md)。
 
@@ -11,12 +11,14 @@ DataEvolve 为神经活动数据搜索预处理方案，目标是找到更易预
 在环境变量或项目根目录的 `.env` 中设置 `INTERN_API_KEY`，从项目根目录启动搜索。
 
 ```bash
-venv/bin/python scripts/261128搜索.py
+scripts/261128搜索.sh
 ```
 
-搜索和最佳方案报告默认给每个预处理步骤、每项指标各 60 秒。例如，`--operation-timeout 60 --metric-timeout 10` 给每步预处理 60 秒，每个连续片段的每项指标 10 秒。操作超时后，搜索记录操作名并继续下一个候选。
+默认从前 16,384 帧中使用种子 0 抽取的 4 个节点，取前 75% 为训练段，再跳过 256 帧留出测试段。第 0 轮比较原样输入与节点均值，之后由 Intern-S2 提议 3 轮、每轮 3 个候选。用 `--rounds 0` 可以在本地完成起点比较和 PySR 对照。默认候选操作能以相同坐标在新时段因果重放。窄带滤波本身可以产生易预测的振荡，因此分数描述的是**处理后**的动力学。
 
-每次运行在 `results/scripts/261128搜索/` 下新建目录。`best.json` 保存最佳方案的步骤，`result.json` 保存候选方案及其评分。
+每次运行在 `results/scripts/261128搜索/` 下新建目录。`result.json` 记录每个候选的跨时段预测 R² 和上界，`best.json` 保存最佳方案。`best_metrics.json` 先锁定训练结果，再记录每个增量坐标的公式、合并的测试 R² 以及“上界减测试 R²”。正差表示公式分数低于上界。若 `training.ceiling.status` 为 `supported`，可解读保守上界；其余状态的保守上界回退到 1。一次有限预算的 PySR 运行只能给出它实际找到的分数。
+
+默认每个输出坐标给 PySR 30 秒搜索时间，另计 Julia 启动和编译。`--pysr-seconds` 调整预算，`--pysr-options '{"maxsize":40,"niterations":200}'` 等参数可调整搜索空间。`--pysr-python` 可指定已有 PySR/Julia 环境的 Python。`--no-pysr` 只做训练段搜索。原有评分方式可用 `--evaluator KaplanGlassEvaluator` 等参数选择。
 
 ## 代码结构
 
