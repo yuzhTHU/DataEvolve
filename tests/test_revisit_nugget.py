@@ -43,6 +43,18 @@ class RevisitNuggetTest(unittest.TestCase):
         np.testing.assert_allclose(shifted["intercept"][shifted["support"]], offsets[shifted["support"]], atol=1e-12)
         self.assertAlmostEqual(shifted["noise"], offsets[shifted["support"]].mean())
 
+    def test_formal_smooth_counterexamples_with_supported_shells(self):
+        # A single anchor at zero and many separated visits to each radius.
+        partners = [1., -1., np.sqrt(2), -np.sqrt(2), 2., -2.]
+        x = np.r_[0., np.tile(partners, 128)]
+        for y, expected in [(x**2, -2.5), (x*(3-x**2), 1.5)]:
+            with self.subTest(expected=expected):
+                shells = gather_shells(x, y, block=8, n_anchors=1)
+                fit = fit_shells(shells)
+                self.assertTrue(fit["support"][0])
+                np.testing.assert_allclose(fit["predictor"][0]*shells.state_rms**2, [1, 2, 4])
+                self.assertAlmostEqual(fit["noise"], expected)
+
     def test_sparse_visits_and_reuse_of_frozen_shells(self):
         rng = np.random.default_rng(42)
         x = rng.normal(size=3072)
