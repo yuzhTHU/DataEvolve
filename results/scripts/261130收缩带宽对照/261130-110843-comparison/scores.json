@@ -1,0 +1,1474 @@
+[
+  {
+    "case": "stable",
+    "seed": 26113001,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -8.817991854059848e-05,
+        "estimate": 0.6875222344964296
+      },
+      "full": {
+        "prediction": 0.7779882224772438,
+        "estimate": 0.7956631076981606
+      },
+      "global": {
+        "prediction": 0.7779882224772438,
+        "estimate": 0.7956631076981606
+      },
+      "agreement": {
+        "prediction": 0.7707926902842724,
+        "estimate": 0.7941113241137077
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113002,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.0002573221848722884,
+        "estimate": 0.6662670179959085
+      },
+      "full": {
+        "prediction": 0.7719425126738138,
+        "estimate": 0.7842892710176537
+      },
+      "global": {
+        "prediction": 0.7719425126738138,
+        "estimate": 0.7842892710176537
+      },
+      "agreement": {
+        "prediction": 0.7653166409746834,
+        "estimate": 0.7828814127704466
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113003,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00028908650020831317,
+        "estimate": 0.6705349491614616
+      },
+      "full": {
+        "prediction": 0.7744319860788502,
+        "estimate": 0.7956865828194184
+      },
+      "global": {
+        "prediction": 0.7744319860788502,
+        "estimate": 0.7956865828194184
+      },
+      "agreement": {
+        "prediction": 0.7677539199336433,
+        "estimate": 0.7942231721405485
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113004,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00022571380922231654,
+        "estimate": 0.6809105452474362
+      },
+      "full": {
+        "prediction": 0.7803433767680359,
+        "estimate": 0.8005814939648863
+      },
+      "global": {
+        "prediction": 0.7803433767680359,
+        "estimate": 0.8005814939648863
+      },
+      "agreement": {
+        "prediction": 0.7738142339203596,
+        "estimate": 0.7989351620122451
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113005,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.0007047163346898255,
+        "estimate": 0.6895641973750892
+      },
+      "full": {
+        "prediction": 0.7772467966220499,
+        "estimate": 0.7971506958414896
+      },
+      "global": {
+        "prediction": 0.7772467966220499,
+        "estimate": 0.7971506958414896
+      },
+      "agreement": {
+        "prediction": 0.7706033517908618,
+        "estimate": 0.7968260977310613
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113006,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -6.133245892114836e-05,
+        "estimate": 0.6992162690304913
+      },
+      "full": {
+        "prediction": 0.7754004193108621,
+        "estimate": 0.8007809473405547
+      },
+      "global": {
+        "prediction": 0.7754004193108621,
+        "estimate": 0.8007809473405547
+      },
+      "agreement": {
+        "prediction": 0.7696142602120138,
+        "estimate": 0.7995923161739374
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113007,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00011591818611811355,
+        "estimate": 0.6853371397796606
+      },
+      "full": {
+        "prediction": 0.7791208679048534,
+        "estimate": 0.7953969961918002
+      },
+      "global": {
+        "prediction": 0.7791208679048534,
+        "estimate": 0.7953969961918002
+      },
+      "agreement": {
+        "prediction": 0.7727490555203355,
+        "estimate": 0.7950010271600301
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113008,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -9.920480118230657e-05,
+        "estimate": 0.703808198573393
+      },
+      "full": {
+        "prediction": 0.7785851508154589,
+        "estimate": 0.8019437552389342
+      },
+      "global": {
+        "prediction": 0.7785851508154589,
+        "estimate": 0.8019437552389342
+      },
+      "agreement": {
+        "prediction": 0.7711944868619559,
+        "estimate": 0.8017134270017032
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113009,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00047094404773528886,
+        "estimate": 0.6786847113067043
+      },
+      "full": {
+        "prediction": 0.7735682070793687,
+        "estimate": 0.7950105545135848
+      },
+      "global": {
+        "prediction": 0.7735682070793687,
+        "estimate": 0.7950105545135848
+      },
+      "agreement": {
+        "prediction": 0.7674784668626911,
+        "estimate": 0.7935681113220365
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113010,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00034676978637682154,
+        "estimate": 0.6769524571066401
+      },
+      "full": {
+        "prediction": 0.7763696135416827,
+        "estimate": 0.7885238539161805
+      },
+      "global": {
+        "prediction": 0.7763696135416827,
+        "estimate": 0.7885238539161805
+      },
+      "agreement": {
+        "prediction": 0.7697831380287142,
+        "estimate": 0.788258294675603
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113011,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00021841324096416592,
+        "estimate": 0.6842489951811395
+      },
+      "full": {
+        "prediction": 0.7745398192331412,
+        "estimate": 0.7930960930778008
+      },
+      "global": {
+        "prediction": 0.7745398192331412,
+        "estimate": 0.7930960930778008
+      },
+      "agreement": {
+        "prediction": 0.767172970635561,
+        "estimate": 0.7923703602795014
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113012,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -5.209515609339022e-06,
+        "estimate": 0.7062911894619258
+      },
+      "full": {
+        "prediction": 0.777961083633459,
+        "estimate": 0.8013709910841323
+      },
+      "global": {
+        "prediction": 0.777961083633459,
+        "estimate": 0.8013709910841323
+      },
+      "agreement": {
+        "prediction": 0.7722627118236705,
+        "estimate": 0.800450831956177
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113013,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.00017781492915358577,
+        "estimate": 0.6844773482822151
+      },
+      "full": {
+        "prediction": 0.7747549997734358,
+        "estimate": 0.7996228709443896
+      },
+      "global": {
+        "prediction": 0.7747549997734358,
+        "estimate": 0.7996228709443896
+      },
+      "agreement": {
+        "prediction": 0.7677296229384708,
+        "estimate": 0.7984246249754086
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113014,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.0005231648420727097,
+        "estimate": 0.6893458403259336
+      },
+      "full": {
+        "prediction": 0.7755578463404069,
+        "estimate": 0.7922283038730664
+      },
+      "global": {
+        "prediction": 0.7755578463404069,
+        "estimate": 0.7922283038730664
+      },
+      "agreement": {
+        "prediction": 0.7689617833120835,
+        "estimate": 0.7907486668929411
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113015,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.0003427339356967263,
+        "estimate": 0.7024374240151572
+      },
+      "full": {
+        "prediction": 0.7812643637270347,
+        "estimate": 0.8035228963262513
+      },
+      "global": {
+        "prediction": 0.7812643637270347,
+        "estimate": 0.8035228963262513
+      },
+      "agreement": {
+        "prediction": 0.7756163655195267,
+        "estimate": 0.8035417849344951
+      }
+    }
+  },
+  {
+    "case": "stable",
+    "seed": 26113016,
+    "truth": 0.8,
+    "scores": {
+      "mean": {
+        "prediction": -0.0003325444579409531,
+        "estimate": 0.6810698136721445
+      },
+      "full": {
+        "prediction": 0.7840597905219135,
+        "estimate": 0.7943149217603449
+      },
+      "global": {
+        "prediction": 0.7840597905219135,
+        "estimate": 0.7943149217603449
+      },
+      "agreement": {
+        "prediction": 0.7774420826905866,
+        "estimate": 0.7936798604672309
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113001,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.001064646683361703,
+        "estimate": 0.00554149294515871
+      },
+      "full": {
+        "prediction": -0.015166229199621073,
+        "estimate": -0.002036900871607683
+      },
+      "global": {
+        "prediction": -0.001064646683361703,
+        "estimate": 0.00554149294515871
+      },
+      "agreement": {
+        "prediction": -0.001064646683361703,
+        "estimate": 0.00554149294515871
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113002,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0001545986802984345,
+        "estimate": -0.023443900879283053
+      },
+      "full": {
+        "prediction": -0.02085865945227594,
+        "estimate": -0.03471759284337472
+      },
+      "global": {
+        "prediction": -0.0001545986802984345,
+        "estimate": -0.023443900879283053
+      },
+      "agreement": {
+        "prediction": -0.0001545986802984345,
+        "estimate": -0.023443900879283053
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113003,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.000970790466112037,
+        "estimate": 0.025741841839995505
+      },
+      "full": {
+        "prediction": -0.01961895124981372,
+        "estimate": 0.017624261261167007
+      },
+      "global": {
+        "prediction": -0.0010185368667170458,
+        "estimate": 0.025799590581636167
+      },
+      "agreement": {
+        "prediction": -0.000996213544635971,
+        "estimate": 0.02572783158818126
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113004,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.000879909944207169,
+        "estimate": 0.014068467072382962
+      },
+      "full": {
+        "prediction": -0.016191967217239478,
+        "estimate": 0.00677147629736885
+      },
+      "global": {
+        "prediction": -0.000879909944207169,
+        "estimate": 0.014068467072382962
+      },
+      "agreement": {
+        "prediction": -0.000879909944207169,
+        "estimate": 0.014068467072382962
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113005,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0029575762924054505,
+        "estimate": 0.002485660809432133
+      },
+      "full": {
+        "prediction": -0.018100799587615013,
+        "estimate": -0.00015483323229981139
+      },
+      "global": {
+        "prediction": -0.0029575762924054505,
+        "estimate": 0.002485660809432133
+      },
+      "agreement": {
+        "prediction": -0.0029575762924054505,
+        "estimate": 0.002485660809432133
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113006,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00043197348115908696,
+        "estimate": 0.03306695027204076
+      },
+      "full": {
+        "prediction": -0.022078351621711123,
+        "estimate": 0.02243024174063435
+      },
+      "global": {
+        "prediction": -0.0006860961544621347,
+        "estimate": 0.032947466343289045
+      },
+      "agreement": {
+        "prediction": -0.0004864697276185659,
+        "estimate": 0.033053209564837704
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113007,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0005262662404352803,
+        "estimate": -0.0019714822689056444
+      },
+      "full": {
+        "prediction": -0.014714803639862328,
+        "estimate": -0.008537054203930916
+      },
+      "global": {
+        "prediction": -0.0005262662404352803,
+        "estimate": -0.0019714822689056444
+      },
+      "agreement": {
+        "prediction": -0.0005262662404352803,
+        "estimate": -0.0019714822689056444
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113008,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0006056045224156481,
+        "estimate": 0.03055989798125125
+      },
+      "full": {
+        "prediction": -0.017105107335809056,
+        "estimate": 0.022798425718787207
+      },
+      "global": {
+        "prediction": -0.0006056045224156481,
+        "estimate": 0.03055989798125125
+      },
+      "agreement": {
+        "prediction": -0.0006056045224156481,
+        "estimate": 0.03055989798125125
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113009,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00026031047875196833,
+        "estimate": 0.018215758818883487
+      },
+      "full": {
+        "prediction": -0.016838352073921703,
+        "estimate": 0.01611187599006736
+      },
+      "global": {
+        "prediction": -0.00026031047875196833,
+        "estimate": 0.018215758818883487
+      },
+      "agreement": {
+        "prediction": -0.00026031047875196833,
+        "estimate": 0.018215758818883487
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113010,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0012640559994792078,
+        "estimate": -0.010013600279484391
+      },
+      "full": {
+        "prediction": -0.01398105647294079,
+        "estimate": -0.02348270083117665
+      },
+      "global": {
+        "prediction": -0.0012640559994792078,
+        "estimate": -0.010013600279484391
+      },
+      "agreement": {
+        "prediction": -0.0012640559994792078,
+        "estimate": -0.010013600279484391
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113011,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0008336977648069066,
+        "estimate": 2.6086368916655722e-05
+      },
+      "full": {
+        "prediction": -0.020205898245673648,
+        "estimate": -0.004649367784642644
+      },
+      "global": {
+        "prediction": -0.0008596905029287782,
+        "estimate": 7.21374409750064e-05
+      },
+      "agreement": {
+        "prediction": -0.0008320448978014205,
+        "estimate": 5.336329250604788e-05
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113012,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0010694615376285466,
+        "estimate": 0.030466714130558237
+      },
+      "full": {
+        "prediction": -0.01876351088047734,
+        "estimate": 0.01989288650869947
+      },
+      "global": {
+        "prediction": -0.0011284992589277731,
+        "estimate": 0.03037792934143313
+      },
+      "agreement": {
+        "prediction": -0.0010726298819381253,
+        "estimate": 0.030420075274569802
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113013,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.000437931628339161,
+        "estimate": 0.03923012933842107
+      },
+      "full": {
+        "prediction": -0.016980260307243977,
+        "estimate": 0.02761862423803918
+      },
+      "global": {
+        "prediction": -0.000437931628339161,
+        "estimate": 0.03923012933842107
+      },
+      "agreement": {
+        "prediction": -0.000437931628339161,
+        "estimate": 0.03923012933842107
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113014,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.002913176875685375,
+        "estimate": -0.007408301378554638
+      },
+      "full": {
+        "prediction": -0.02481898623342782,
+        "estimate": -0.019706105454657008
+      },
+      "global": {
+        "prediction": -0.0030325183351258556,
+        "estimate": -0.0075180593995372025
+      },
+      "agreement": {
+        "prediction": -0.002910493456481422,
+        "estimate": -0.007427276062650812
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113015,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0007695088945613993,
+        "estimate": 0.03656742553168246
+      },
+      "full": {
+        "prediction": -0.017180141117844716,
+        "estimate": 0.02439933685751361
+      },
+      "global": {
+        "prediction": -0.0007729704049852515,
+        "estimate": 0.03653688574381009
+      },
+      "agreement": {
+        "prediction": -0.0007723049340493393,
+        "estimate": 0.0365733946416561
+      }
+    }
+  },
+  {
+    "case": "noise",
+    "seed": 26113016,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0006019463563089467,
+        "estimate": -0.019196942644544635
+      },
+      "full": {
+        "prediction": -0.015425083732474532,
+        "estimate": -0.030086416124893933
+      },
+      "global": {
+        "prediction": -0.0006019463563089467,
+        "estimate": -0.019196942644544635
+      },
+      "agreement": {
+        "prediction": -0.0006019463563089467,
+        "estimate": -0.019196942644544635
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113001,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -3.128006775465764e-05,
+        "estimate": 0.31264793304092353
+      },
+      "full": {
+        "prediction": 0.38862884061359804,
+        "estimate": 0.3607137086277564
+      },
+      "global": {
+        "prediction": 0.38862884061359804,
+        "estimate": 0.3607137086277564
+      },
+      "agreement": {
+        "prediction": 0.38971983110934705,
+        "estimate": 0.3607541022847781
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113002,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -8.45475011805874e-05,
+        "estimate": 0.33235830506298936
+      },
+      "full": {
+        "prediction": 0.38059580546636873,
+        "estimate": 0.3865309653944675
+      },
+      "global": {
+        "prediction": 0.38059580546636873,
+        "estimate": 0.3865309653944675
+      },
+      "agreement": {
+        "prediction": 0.38582321750083914,
+        "estimate": 0.38288502628840704
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113003,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.0005090593591503545,
+        "estimate": 0.32255170076519735
+      },
+      "full": {
+        "prediction": 0.38925989028923924,
+        "estimate": 0.3904868938291445
+      },
+      "global": {
+        "prediction": 0.38925989028923924,
+        "estimate": 0.3904868938291445
+      },
+      "agreement": {
+        "prediction": 0.388666131307452,
+        "estimate": 0.39394982557816927
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113004,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.0001422981597087869,
+        "estimate": 0.3579963103304322
+      },
+      "full": {
+        "prediction": 0.3860288530999041,
+        "estimate": 0.4056687043434455
+      },
+      "global": {
+        "prediction": 0.3860288530999041,
+        "estimate": 0.4056687043434455
+      },
+      "agreement": {
+        "prediction": 0.39158776591107625,
+        "estimate": 0.41081456338991185
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113005,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.00046855522662792026,
+        "estimate": 0.31024055777297377
+      },
+      "full": {
+        "prediction": 0.3734413001506005,
+        "estimate": 0.3466846301659562
+      },
+      "global": {
+        "prediction": 0.3734413001506005,
+        "estimate": 0.3466846301659562
+      },
+      "agreement": {
+        "prediction": 0.378931089762777,
+        "estimate": 0.35212472425920815
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113006,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -7.234768389396962e-05,
+        "estimate": 0.3743883050664796
+      },
+      "full": {
+        "prediction": 0.42639228181840394,
+        "estimate": 0.4241487158867532
+      },
+      "global": {
+        "prediction": 0.42593717601280257,
+        "estimate": 0.42410853819203886
+      },
+      "agreement": {
+        "prediction": 0.4081083610198222,
+        "estimate": 0.41944552257421996
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113007,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -6.223254986892357e-06,
+        "estimate": 0.3607579533653865
+      },
+      "full": {
+        "prediction": 0.39493021615199086,
+        "estimate": 0.4026134246735875
+      },
+      "global": {
+        "prediction": 0.39369521262045426,
+        "estimate": 0.40259807192504293
+      },
+      "agreement": {
+        "prediction": 0.39383798750377497,
+        "estimate": 0.4048058125263868
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113008,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.00030333565033702214,
+        "estimate": 0.34599210529641444
+      },
+      "full": {
+        "prediction": 0.3809127925892696,
+        "estimate": 0.38697445801107255
+      },
+      "global": {
+        "prediction": 0.3809127925892696,
+        "estimate": 0.38697445801107255
+      },
+      "agreement": {
+        "prediction": 0.38569579263405485,
+        "estimate": 0.3899037005805882
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113009,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -1.1065414687871922e-05,
+        "estimate": 0.33197716041436753
+      },
+      "full": {
+        "prediction": 0.3540118995919398,
+        "estimate": 0.3818277418896957
+      },
+      "global": {
+        "prediction": 0.3540118995919398,
+        "estimate": 0.3818277418896957
+      },
+      "agreement": {
+        "prediction": 0.37871804137059384,
+        "estimate": 0.38667329968668973
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113010,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.0007410144873518654,
+        "estimate": 0.3019215766678899
+      },
+      "full": {
+        "prediction": 0.3856733154433184,
+        "estimate": 0.3526665720754901
+      },
+      "global": {
+        "prediction": 0.3856733154433184,
+        "estimate": 0.3526665720754901
+      },
+      "agreement": {
+        "prediction": 0.3856399185635109,
+        "estimate": 0.355666332616529
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113011,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.0003413775250926676,
+        "estimate": 0.33861401899915533
+      },
+      "full": {
+        "prediction": 0.3561261746401435,
+        "estimate": 0.3913858306126615
+      },
+      "global": {
+        "prediction": 0.3561261746401435,
+        "estimate": 0.3913858306126615
+      },
+      "agreement": {
+        "prediction": 0.3817329867280119,
+        "estimate": 0.3965472683439093
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113012,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.00017954710816159292,
+        "estimate": 0.3070450308343413
+      },
+      "full": {
+        "prediction": 0.36369760267464213,
+        "estimate": 0.34867267204831576
+      },
+      "global": {
+        "prediction": 0.3624133703502812,
+        "estimate": 0.3488363979132716
+      },
+      "agreement": {
+        "prediction": 0.37682288250651486,
+        "estimate": 0.3580448203857136
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113013,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.0011621006418915947,
+        "estimate": 0.359742620917752
+      },
+      "full": {
+        "prediction": 0.3594938248584798,
+        "estimate": 0.4082457344552084
+      },
+      "global": {
+        "prediction": 0.3594938248584798,
+        "estimate": 0.4082457344552084
+      },
+      "agreement": {
+        "prediction": 0.37850273714823635,
+        "estimate": 0.4097966808283837
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113014,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.0008874632806423755,
+        "estimate": 0.29225638393793296
+      },
+      "full": {
+        "prediction": 0.3862377352596228,
+        "estimate": 0.34349944177064795
+      },
+      "global": {
+        "prediction": 0.3862377352596228,
+        "estimate": 0.34349944177064795
+      },
+      "agreement": {
+        "prediction": 0.3852936156854134,
+        "estimate": 0.3432103103225336
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113015,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.00020189304454487633,
+        "estimate": 0.3313013563035593
+      },
+      "full": {
+        "prediction": 0.4011539604865282,
+        "estimate": 0.3709514417837122
+      },
+      "global": {
+        "prediction": 0.3911366087309266,
+        "estimate": 0.3707575009542686
+      },
+      "agreement": {
+        "prediction": 0.3742040653379014,
+        "estimate": 0.37176126968335
+      }
+    }
+  },
+  {
+    "case": "mixed",
+    "seed": 26113016,
+    "truth": 0.4,
+    "scores": {
+      "mean": {
+        "prediction": -0.00014733408708322848,
+        "estimate": 0.32185207150253203
+      },
+      "full": {
+        "prediction": 0.3870053046990479,
+        "estimate": 0.3716446783673877
+      },
+      "global": {
+        "prediction": 0.3870053046990479,
+        "estimate": 0.3716446783673877
+      },
+      "agreement": {
+        "prediction": 0.39498128177874026,
+        "estimate": 0.3783155972855877
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113001,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0008608422942433247,
+        "estimate": 0.696667748721902
+      },
+      "full": {
+        "prediction": -1.9416150218534707,
+        "estimate": 0.44034608253663143
+      },
+      "global": {
+        "prediction": -1.9416150218534707,
+        "estimate": 0.44034608253663143
+      },
+      "agreement": {
+        "prediction": -1.8734012098524677,
+        "estimate": 0.4460313195215797
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113002,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -2.979769077993133e-05,
+        "estimate": 0.6664444472737023
+      },
+      "full": {
+        "prediction": -1.924680255147094,
+        "estimate": 0.37421867388866925
+      },
+      "global": {
+        "prediction": -1.924680255147094,
+        "estimate": 0.37421867388866925
+      },
+      "agreement": {
+        "prediction": -1.856927644281472,
+        "estimate": 0.38325267740034397
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113003,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00016411867416321613,
+        "estimate": 0.6742743362677188
+      },
+      "full": {
+        "prediction": -1.9380732925874855,
+        "estimate": 0.36657760212878654
+      },
+      "global": {
+        "prediction": -1.9380732925874855,
+        "estimate": 0.36657760212878654
+      },
+      "agreement": {
+        "prediction": -1.86871469372326,
+        "estimate": 0.3732587701018122
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113004,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00012745111361422978,
+        "estimate": 0.6749629308833776
+      },
+      "full": {
+        "prediction": -1.9427847689986213,
+        "estimate": 0.36740840183001455
+      },
+      "global": {
+        "prediction": -1.9427847689986213,
+        "estimate": 0.36740840183001455
+      },
+      "agreement": {
+        "prediction": -1.8776816443750648,
+        "estimate": 0.373830620883532
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113005,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0008912401378340373,
+        "estimate": 0.6846057969387207
+      },
+      "full": {
+        "prediction": -1.9411971783216764,
+        "estimate": 0.40516741292620717
+      },
+      "global": {
+        "prediction": -1.9411971783216764,
+        "estimate": 0.40516741292620717
+      },
+      "agreement": {
+        "prediction": -1.8687610541705024,
+        "estimate": 0.41330913835100447
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113006,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0001616198059546381,
+        "estimate": 0.6938728578365123
+      },
+      "full": {
+        "prediction": -1.9418686446078706,
+        "estimate": 0.4272219613880639
+      },
+      "global": {
+        "prediction": -1.9418686446078706,
+        "estimate": 0.4272219613880639
+      },
+      "agreement": {
+        "prediction": -1.874927488902539,
+        "estimate": 0.4331683434675445
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113007,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0005352739250550353,
+        "estimate": 0.6824184071653578
+      },
+      "full": {
+        "prediction": -1.9430163221690546,
+        "estimate": 0.4003128001185654
+      },
+      "global": {
+        "prediction": -1.9430163221690546,
+        "estimate": 0.4003128001185654
+      },
+      "agreement": {
+        "prediction": -1.8733718579398504,
+        "estimate": 0.40793392232107073
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113008,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00010833575409097129,
+        "estimate": 0.6986313535646858
+      },
+      "full": {
+        "prediction": -1.9508808447955501,
+        "estimate": 0.43917328608949524
+      },
+      "global": {
+        "prediction": -1.9508808447955501,
+        "estimate": 0.43917328608949524
+      },
+      "agreement": {
+        "prediction": -1.8796262120619676,
+        "estimate": 0.4422681102285143
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113009,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00042907439288097926,
+        "estimate": 0.6824513796037988
+      },
+      "full": {
+        "prediction": -1.935714811297756,
+        "estimate": 0.4054836516495167
+      },
+      "global": {
+        "prediction": -1.935714811297756,
+        "estimate": 0.4054836516495167
+      },
+      "agreement": {
+        "prediction": -1.869998609940871,
+        "estimate": 0.41159253524112505
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113010,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0007215491680230279,
+        "estimate": 0.6763770113416749
+      },
+      "full": {
+        "prediction": -1.9370473498667597,
+        "estimate": 0.39583053337838725
+      },
+      "global": {
+        "prediction": -1.9370473498667597,
+        "estimate": 0.39583053337838725
+      },
+      "agreement": {
+        "prediction": -1.8687586009320323,
+        "estimate": 0.40295464052565566
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113011,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.000987635135647924,
+        "estimate": 0.6785134418809307
+      },
+      "full": {
+        "prediction": -1.9335165787611892,
+        "estimate": 0.3977718082533439
+      },
+      "global": {
+        "prediction": -1.9335165787611892,
+        "estimate": 0.3977718082533439
+      },
+      "agreement": {
+        "prediction": -1.859624193224473,
+        "estimate": 0.4047812402164822
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113012,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00048693514143183236,
+        "estimate": 0.701188759757267
+      },
+      "full": {
+        "prediction": -1.9435375832585207,
+        "estimate": 0.4526869077098993
+      },
+      "global": {
+        "prediction": -1.9435375832585207,
+        "estimate": 0.4526869077098993
+      },
+      "agreement": {
+        "prediction": -1.8786891938623356,
+        "estimate": 0.45567244857225697
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113013,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00019118152534258748,
+        "estimate": 0.6885366064227532
+      },
+      "full": {
+        "prediction": -1.9327727313778773,
+        "estimate": 0.40583192699247805
+      },
+      "global": {
+        "prediction": -1.9327727313778773,
+        "estimate": 0.40583192699247805
+      },
+      "agreement": {
+        "prediction": -1.8640133211389598,
+        "estimate": 0.41050305009909793
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113014,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0018665969824598339,
+        "estimate": 0.6758510331557745
+      },
+      "full": {
+        "prediction": -1.935369069399178,
+        "estimate": 0.399080631181836
+      },
+      "global": {
+        "prediction": -1.935369069399178,
+        "estimate": 0.399080631181836
+      },
+      "agreement": {
+        "prediction": -1.8699525923759053,
+        "estimate": 0.4042135077775444
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113015,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.00010611129016990795,
+        "estimate": 0.6982814047696838
+      },
+      "full": {
+        "prediction": -1.9519057702702844,
+        "estimate": 0.44167405682068883
+      },
+      "global": {
+        "prediction": -1.9519057702702844,
+        "estimate": 0.44167405682068883
+      },
+      "agreement": {
+        "prediction": -1.8872330802459842,
+        "estimate": 0.4461055741801355
+      }
+    }
+  },
+  {
+    "case": "half_reversal",
+    "seed": 26113016,
+    "truth": 0.0,
+    "scores": {
+      "mean": {
+        "prediction": -0.0015356324168098734,
+        "estimate": 0.6849246131175251
+      },
+      "full": {
+        "prediction": -1.9591032037298022,
+        "estimate": 0.40932663814253456
+      },
+      "global": {
+        "prediction": -1.9591032037298022,
+        "estimate": 0.40932663814253456
+      },
+      "agreement": {
+        "prediction": -1.8889949313289511,
+        "estimate": 0.4175642236101178
+      }
+    }
+  }
+]

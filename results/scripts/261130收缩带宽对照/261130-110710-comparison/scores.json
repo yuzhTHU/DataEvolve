@@ -1,0 +1,596 @@
+[
+  {
+    "case": "nb32_h32",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -5.434301300066835e-07,
+        "estimate": 0.9675086279771611
+      },
+      "full": {
+        "prediction": 0.925028943303507,
+        "estimate": 0.9676522026546773
+      },
+      "global": {
+        "prediction": 0.926204284850484,
+        "estimate": 0.9677604006290681
+      },
+      "agreement": {
+        "prediction": 0.9256155413631869,
+        "estimate": 0.96737635201286
+      }
+    }
+  },
+  {
+    "case": "nb32_h32",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -5.434301300066835e-07,
+        "estimate": 0.9675086279771611
+      },
+      "full": {
+        "prediction": 0.9259771842460668,
+        "estimate": 0.9688143881781639
+      },
+      "global": {
+        "prediction": 0.9270389505865276,
+        "estimate": 0.9688367332746898
+      },
+      "agreement": {
+        "prediction": 0.9265806959358895,
+        "estimate": 0.9685799159700952
+      }
+    }
+  },
+  {
+    "case": "nb32_h32",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -5.434301300066835e-07,
+        "estimate": 0.9675086279771611
+      },
+      "full": {
+        "prediction": 0.9261421059864859,
+        "estimate": 0.9688691595123327
+      },
+      "global": {
+        "prediction": 0.9271633029611217,
+        "estimate": 0.9688827379218331
+      },
+      "agreement": {
+        "prediction": 0.9267290914759405,
+        "estimate": 0.968653286369878
+      }
+    }
+  },
+  {
+    "case": "nb32_h8",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -2.6284293963563243e-07,
+        "estimate": 0.6830950206786007
+      },
+      "full": {
+        "prediction": 0.06299481358936021,
+        "estimate": 0.6454564971761172
+      },
+      "global": {
+        "prediction": 0.1736043394571437,
+        "estimate": 0.6539145513013832
+      },
+      "agreement": {
+        "prediction": 0.21926214957272772,
+        "estimate": 0.6343797481018001
+      }
+    }
+  },
+  {
+    "case": "nb32_h8",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -2.6284293963563243e-07,
+        "estimate": 0.6830950206786007
+      },
+      "full": {
+        "prediction": 0.1081703303295285,
+        "estimate": 0.654650067468191
+      },
+      "global": {
+        "prediction": 0.19850858219885648,
+        "estimate": 0.6588744590401132
+      },
+      "agreement": {
+        "prediction": 0.2146615543508622,
+        "estimate": 0.6306905485698145
+      }
+    }
+  },
+  {
+    "case": "nb32_h8",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -2.6284293963563243e-07,
+        "estimate": 0.6830950206786007
+      },
+      "full": {
+        "prediction": 0.1254114437805689,
+        "estimate": 0.6553931377392515
+      },
+      "global": {
+        "prediction": 0.20999877972349912,
+        "estimate": 0.6594080386662109
+      },
+      "agreement": {
+        "prediction": 0.2147243193571089,
+        "estimate": 0.6318545051731955
+      }
+    }
+  },
+  {
+    "case": "shear_nb120",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -9.579642951340617e-06,
+        "estimate": 0.7061259260925139
+      },
+      "full": {
+        "prediction": 0.8641622363510495,
+        "estimate": 0.9683038525483569
+      },
+      "global": {
+        "prediction": 0.8634874194309389,
+        "estimate": 0.9699648706026806
+      },
+      "agreement": {
+        "prediction": 0.6677207134660783,
+        "estimate": 0.9210482243533662
+      }
+    }
+  },
+  {
+    "case": "shear_nb120",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -9.579642951340617e-06,
+        "estimate": 0.7061259260925139
+      },
+      "full": {
+        "prediction": 0.8486987684967638,
+        "estimate": 0.9663754395961285
+      },
+      "global": {
+        "prediction": 0.8477054933502588,
+        "estimate": 0.9676036628640916
+      },
+      "agreement": {
+        "prediction": 0.6645596803546784,
+        "estimate": 0.9188994459299433
+      }
+    }
+  },
+  {
+    "case": "shear_nb120",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -9.579642951340617e-06,
+        "estimate": 0.7061259260925139
+      },
+      "full": {
+        "prediction": 0.8434001484306303,
+        "estimate": 0.965887246988778
+      },
+      "global": {
+        "prediction": 0.8422101704781353,
+        "estimate": 0.966982494361291
+      },
+      "agreement": {
+        "prediction": 0.6620840595572238,
+        "estimate": 0.9171434591944776
+      }
+    }
+  },
+  {
+    "case": "spatial_ewma8",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -5.093186618965184e-05,
+        "estimate": -0.059292299405729
+      },
+      "full": {
+        "prediction": -3.7385572628298043,
+        "estimate": -1.1417167587767891
+      },
+      "global": {
+        "prediction": -0.006486935706674135,
+        "estimate": -0.06250164375637302
+      },
+      "agreement": {
+        "prediction": -0.000268644360344128,
+        "estimate": -0.059728878647805184
+      }
+    }
+  },
+  {
+    "case": "spatial_ewma8",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -5.093186618965184e-05,
+        "estimate": -0.059292299405729
+      },
+      "full": {
+        "prediction": -3.5546947516423666,
+        "estimate": -0.7939837932928933
+      },
+      "global": {
+        "prediction": -0.04506096609391963,
+        "estimate": -0.07380707949225962
+      },
+      "agreement": {
+        "prediction": -0.0006010969917542575,
+        "estimate": -0.06023656662441379
+      }
+    }
+  },
+  {
+    "case": "spatial_ewma8",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -5.093186618965184e-05,
+        "estimate": -0.059292299405729
+      },
+      "full": {
+        "prediction": -3.6590857601722115,
+        "estimate": -0.7908086405451511
+      },
+      "global": {
+        "prediction": -0.06917438806604514,
+        "estimate": -0.08045054064007906
+      },
+      "agreement": {
+        "prediction": -0.0006445216917951857,
+        "estimate": -0.060341448949357224
+      }
+    }
+  },
+  {
+    "case": "spatial_raw",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -8.153809387678734e-07,
+        "estimate": -0.03814607380105173
+      },
+      "full": {
+        "prediction": -5.604989671902917,
+        "estimate": -0.5355795873355549
+      },
+      "global": {
+        "prediction": -0.568196456917681,
+        "estimate": -0.10010249755615996
+      },
+      "agreement": {
+        "prediction": 0.0006509936263171534,
+        "estimate": -0.04048396426849554
+      }
+    }
+  },
+  {
+    "case": "spatial_raw",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -8.153809387678734e-07,
+        "estimate": -0.03814607380105173
+      },
+      "full": {
+        "prediction": -2.397549244318083,
+        "estimate": -0.1304457326539401
+      },
+      "global": {
+        "prediction": -0.6665617183004653,
+        "estimate": -0.07214871051618155
+      },
+      "agreement": {
+        "prediction": 0.0006743734514560451,
+        "estimate": -0.04336750079293128
+      }
+    }
+  },
+  {
+    "case": "spatial_raw",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -8.153809387678734e-07,
+        "estimate": -0.03814607380105173
+      },
+      "full": {
+        "prediction": -1.8237631264731098,
+        "estimate": -0.10162640093086606
+      },
+      "global": {
+        "prediction": -0.5872443697680014,
+        "estimate": -0.06586423514658368
+      },
+      "agreement": {
+        "prediction": 0.0005696243998429829,
+        "estimate": -0.044065535624062235
+      }
+    }
+  },
+  {
+    "case": "global_delay8",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -6.655443387515447e-07,
+        "estimate": 0.04222014680958264
+      },
+      "full": {
+        "prediction": -0.7196516510622994,
+        "estimate": -0.024284067603672854
+      },
+      "global": {
+        "prediction": -0.09281007439321431,
+        "estimate": 0.03268234599358344
+      },
+      "agreement": {
+        "prediction": 0.00455657049547209,
+        "estimate": 0.044653513396390676
+      }
+    }
+  },
+  {
+    "case": "global_delay8",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -6.655443387515447e-07,
+        "estimate": 0.04222014680958264
+      },
+      "full": {
+        "prediction": -0.26235607878236067,
+        "estimate": 0.01761468105027164
+      },
+      "global": {
+        "prediction": -0.08857390532570819,
+        "estimate": 0.031698183956497705
+      },
+      "agreement": {
+        "prediction": 0.008116872074823034,
+        "estimate": 0.04465325320912583
+      }
+    }
+  },
+  {
+    "case": "global_delay8",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -6.655443387515447e-07,
+        "estimate": 0.04222014680958264
+      },
+      "full": {
+        "prediction": -0.1731016816046287,
+        "estimate": 0.021068621831814016
+      },
+      "global": {
+        "prediction": -0.06118555966775774,
+        "estimate": 0.03217356089701706
+      },
+      "agreement": {
+        "prediction": 0.00880790267115572,
+        "estimate": 0.04293111148801909
+      }
+    }
+  },
+  {
+    "case": "population_moments",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -2.876031672816026e-07,
+        "estimate": -0.0671192603747035
+      },
+      "full": {
+        "prediction": -8.849979827495916,
+        "estimate": -0.2288928704418074
+      },
+      "global": {
+        "prediction": -0.24938063015604195,
+        "estimate": -0.08474118777132222
+      },
+      "agreement": {
+        "prediction": 0.0007488874569698822,
+        "estimate": -0.06608148674464043
+      }
+    }
+  },
+  {
+    "case": "population_moments",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -2.876031672816026e-07,
+        "estimate": -0.0671192603747035
+      },
+      "full": {
+        "prediction": -6.190531242423693,
+        "estimate": -0.13108745308584568
+      },
+      "global": {
+        "prediction": -0.5492089738279873,
+        "estimate": -0.08623468928814626
+      },
+      "agreement": {
+        "prediction": 0.00070126774160717,
+        "estimate": -0.0695044731257739
+      }
+    }
+  },
+  {
+    "case": "population_moments",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -2.876031672816026e-07,
+        "estimate": -0.0671192603747035
+      },
+      "full": {
+        "prediction": -4.101750211140337,
+        "estimate": -0.11591333180303565
+      },
+      "global": {
+        "prediction": -0.4557938610021288,
+        "estimate": -0.08284898017495479
+      },
+      "agreement": {
+        "prediction": 0.0008338240011074305,
+        "estimate": -0.07022819512060763
+      }
+    }
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -1.2424496582674749e-06,
+        "estimate": 0.0294645221383526
+      },
+      "full": {
+        "prediction": -0.21533998665928977,
+        "estimate": -0.025984713284993077
+      },
+      "global": {
+        "prediction": 0.002744999570218787,
+        "estimate": 0.024085088499349316
+      },
+      "agreement": {
+        "prediction": 0.004241566137702657,
+        "estimate": 0.027166777104757567
+      }
+    }
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -1.2424496582674749e-06,
+        "estimate": 0.0294645221383526
+      },
+      "full": {
+        "prediction": -0.11254068201222212,
+        "estimate": 0.017768893543117614
+      },
+      "global": {
+        "prediction": -0.007573915731693637,
+        "estimate": 0.02605326501233096
+      },
+      "agreement": {
+        "prediction": -0.003201996902315374,
+        "estimate": 0.02406317244293521
+      }
+    }
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -1.2424496582674749e-06,
+        "estimate": 0.0294645221383526
+      },
+      "full": {
+        "prediction": -0.10730471231924632,
+        "estimate": 0.020269809938010308
+      },
+      "global": {
+        "prediction": -0.01387144859056022,
+        "estimate": 0.02635622217815692
+      },
+      "agreement": {
+        "prediction": -0.003951615143632736,
+        "estimate": 0.024492318533574253
+      }
+    }
+  },
+  {
+    "case": "trailing_level_slope25",
+    "factor": 0.5,
+    "scores": {
+      "mean": {
+        "prediction": -1.0104461916737861e-05,
+        "estimate": 0.10152318755086398
+      },
+      "full": {
+        "prediction": -2.3039689723612824,
+        "estimate": 0.08507931975854666
+      },
+      "global": {
+        "prediction": -0.22652780825575225,
+        "estimate": 0.08236886605632221
+      },
+      "agreement": {
+        "prediction": -0.0011364157203090919,
+        "estimate": 0.09427133727233261
+      }
+    }
+  },
+  {
+    "case": "trailing_level_slope25",
+    "factor": 1.0,
+    "scores": {
+      "mean": {
+        "prediction": -1.0104461916737861e-05,
+        "estimate": 0.10152318755086398
+      },
+      "full": {
+        "prediction": -1.2593854937028564,
+        "estimate": 0.05837162918187544
+      },
+      "global": {
+        "prediction": -0.16479527672858363,
+        "estimate": 0.07430166063442323
+      },
+      "agreement": {
+        "prediction": 0.0015220897394343513,
+        "estimate": 0.09427985383991921
+      }
+    }
+  },
+  {
+    "case": "trailing_level_slope25",
+    "factor": 2.0,
+    "scores": {
+      "mean": {
+        "prediction": -1.0104461916737861e-05,
+        "estimate": 0.10152318755086398
+      },
+      "full": {
+        "prediction": -1.062065107510187,
+        "estimate": 0.04298292704910256
+      },
+      "global": {
+        "prediction": -0.1442062604864207,
+        "estimate": 0.06996412884420988
+      },
+      "agreement": {
+        "prediction": 0.0023791537062626267,
+        "estimate": 0.09364085234547326
+      }
+    }
+  }
+]

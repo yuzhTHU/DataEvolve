@@ -1,0 +1,34 @@
+{
+  "cases": [
+    "stable",
+    "noise",
+    "mixed",
+    "half_reversal"
+  ],
+  "seeds": [
+    26113001,
+    26113002,
+    26113003,
+    26113004,
+    26113005,
+    26113006,
+    26113007,
+    26113008,
+    26113009,
+    26113010,
+    26113011,
+    26113012,
+    26113013,
+    26113014,
+    26113015,
+    26113016
+  ],
+  "factor": 1,
+  "arms": [
+    "mean",
+    "full",
+    "global",
+    "agreement"
+  ],
+  "statistic": "paired absolute error versus known oracle R2 at frozen default bandwidth"
+}

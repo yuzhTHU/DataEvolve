@@ -1,0 +1,26 @@
+{
+  "widths": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "arms": [
+    "mean",
+    "full",
+    "global",
+    "agreement"
+  ],
+  "cases": [
+    "nb32_h32",
+    "nb32_h8",
+    "shear_nb120",
+    "spatial_ewma8",
+    "spatial_raw",
+    "global_delay8",
+    "population_moments",
+    "spatial_dipole_xy",
+    "trailing_level_slope25"
+  ],
+  "vary": "Gaussian bandwidth only at fixed k and geometric support; refit all skill weights",
+  "outputs": "cross-half prediction R2 and shell-based estimate; per-case max-minus-min across widths"
+}
