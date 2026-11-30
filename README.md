@@ -14,7 +14,7 @@ Set `INTERN_API_KEY` in the environment or in the project's `.env` file, then ru
 scripts/261128搜索.sh
 ```
 
-The defaults use four reproducibly sampled nodes and the first 16,384 frames. The first 75% of frames form the training segment, followed by a 256-frame gap and a held-out test segment. Round zero compares the identity and node mean. Intern-S2 then proposes three candidates per round for three rounds. Use `--rounds 0` for a local baseline comparison including PySR. The default operations can be replayed causally in the same coordinates on a new segment. Narrowband filtering can itself induce predictable oscillations, so the scores describe the processed dynamics.
+The defaults use four reproducibly sampled nodes and the first 16,384 frames. The first 75% of frames form the training segment, followed by a 256-frame gap and a held-out test segment. Round zero compares the identity and node mean. Intern-S2 then proposes three candidates per round for 50 rounds. Use `--rounds 3` for a short search or `--rounds 0` for a local baseline comparison including PySR. The default operations can be replayed causally in the same coordinates on a new segment. Narrowband filtering can itself induce predictable oscillations, so the scores describe the processed dynamics.
 
 Each run creates a directory under `results/scripts/261128搜索/`. `result.json` contains the candidates' training scores and ceilings. `best.json` contains the winner's steps. `best_metrics.json` freezes its training audit, then records the formulas, pooled test R² and ceiling minus test R². A positive gap means the discovered formulas scored below the ceiling. The conservative ceiling falls back to 1 unless the audit status is `supported`.
 
