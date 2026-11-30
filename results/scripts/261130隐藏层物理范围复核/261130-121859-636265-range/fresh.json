@@ -1,0 +1,657 @@
+{
+  "rows": [
+    {
+      "case": "noise",
+      "seed": 113033,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.029256980501749838,
+      "projected": {
+        "forecast": 0.012566047927050517,
+        "reveal_low": 0.009800340331619029,
+        "miss": false,
+        "upper": 0.029256980501749838
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113034,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.029017517020040285,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.001753832858542137,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113035,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.039509942449514515,
+      "projected": {
+        "forecast": 0.0013655300964054984,
+        "reveal_low": 0.005820566793129256,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113036,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.040227827367746986,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0006862755209171567,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113037,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.026475985241347706,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0030401309329323167,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113038,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.03715999124189606,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.03715999124189606
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113039,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.07618399803801809,
+      "projected": {
+        "forecast": 0.012052564842758628,
+        "reveal_low": 0.009847117971039987,
+        "miss": false,
+        "upper": 0.07618399803801809
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113040,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.05106556306571993,
+      "projected": {
+        "forecast": 0.0007538505558558617,
+        "reveal_low": 0.0031472319148247996,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113041,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.04973416929653353,
+      "projected": {
+        "forecast": 0.011579637538813081,
+        "reveal_low": 0.003543608743652782,
+        "miss": false,
+        "upper": 0.04973416929653353
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113042,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.03756393032384687,
+      "projected": {
+        "forecast": 0.008462852195327386,
+        "reveal_low": 0.006605879055763375,
+        "miss": false,
+        "upper": 0.03756393032384687
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113043,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.045072173207068696,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.045072173207068696
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113044,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.022889096405916323,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.022889096405916323
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113045,
+      "true_full": 0.0,
+      "raw_miss": true,
+      "base": 0.020280043473869202,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.020280043473869202
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113046,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.02283756928061151,
+      "projected": {
+        "forecast": 0.004971565041958836,
+        "reveal_low": 0.0017164705588617046,
+        "miss": false,
+        "upper": 0.02283756928061151
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113047,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.05237338351197599,
+      "projected": {
+        "forecast": 0.0020822160232780718,
+        "reveal_low": 0.0016816136281456728,
+        "miss": false,
+        "upper": 0.05237338351197599
+      }
+    },
+    {
+      "case": "noise",
+      "seed": 113048,
+      "true_full": 0.0,
+      "raw_miss": false,
+      "base": 0.01031170070687577,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.01031170070687577
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113033,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8273018463377907,
+      "projected": {
+        "forecast": 0.8768664792447947,
+        "reveal_low": 0.7900053704303173,
+        "miss": false,
+        "upper": 0.8273018463377907
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113034,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8265301669116258,
+      "projected": {
+        "forecast": 0.8715579562911875,
+        "reveal_low": 0.7857730231411498,
+        "miss": false,
+        "upper": 0.8265301669116258
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113035,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8289837222226502,
+      "projected": {
+        "forecast": 0.8754779232989304,
+        "reveal_low": 0.787714915574393,
+        "miss": false,
+        "upper": 0.8289837222226502
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113036,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8265234417324673,
+      "projected": {
+        "forecast": 0.8733989072793219,
+        "reveal_low": 0.7967426197960725,
+        "miss": false,
+        "upper": 0.8265234417324673
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113037,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.826579712347916,
+      "projected": {
+        "forecast": 0.8697439156200234,
+        "reveal_low": 0.7887556825086507,
+        "miss": false,
+        "upper": 0.826579712347916
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113038,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8182573514696445,
+      "projected": {
+        "forecast": 0.855412094631985,
+        "reveal_low": 0.7946495125917988,
+        "miss": false,
+        "upper": 0.8182573514696445
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113039,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8307369550152967,
+      "projected": {
+        "forecast": 0.8557587901052113,
+        "reveal_low": 0.7962719367174551,
+        "miss": false,
+        "upper": 0.8307369550152967
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113040,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8271637860567114,
+      "projected": {
+        "forecast": 0.8453264510607358,
+        "reveal_low": 0.7966458780532827,
+        "miss": false,
+        "upper": 0.8271637860567114
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113041,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.814828888909441,
+      "projected": {
+        "forecast": 0.8325332385925355,
+        "reveal_low": 0.7903095689079846,
+        "miss": false,
+        "upper": 0.814828888909441
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113042,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8321132324610714,
+      "projected": {
+        "forecast": 0.8657083957270094,
+        "reveal_low": 0.792691789404741,
+        "miss": false,
+        "upper": 0.8321132324610714
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113043,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8175652585488787,
+      "projected": {
+        "forecast": 0.8421711772897224,
+        "reveal_low": 0.7907176398060319,
+        "miss": false,
+        "upper": 0.8175652585488787
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113044,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8262510835180435,
+      "projected": {
+        "forecast": 0.8670859594899427,
+        "reveal_low": 0.7869698575577321,
+        "miss": false,
+        "upper": 0.8262510835180435
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113045,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8259787846552934,
+      "projected": {
+        "forecast": 0.8614440249574524,
+        "reveal_low": 0.7853385546067799,
+        "miss": false,
+        "upper": 0.8259787846552934
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113046,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8223704078122208,
+      "projected": {
+        "forecast": 0.8748352395758767,
+        "reveal_low": 0.7887741450723131,
+        "miss": false,
+        "upper": 0.8223704078122208
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113047,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8223155834784234,
+      "projected": {
+        "forecast": 0.8642860739765967,
+        "reveal_low": 0.7932132812155839,
+        "miss": false,
+        "upper": 0.8223155834784234
+      }
+    },
+    {
+      "case": "one_cycle",
+      "seed": 113048,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.8211844533845439,
+      "projected": {
+        "forecast": 0.8634674225850753,
+        "reveal_low": 0.7843783431388481,
+        "miss": false,
+        "upper": 0.8211844533845439
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113033,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.03520891834591962,
+      "projected": {
+        "forecast": 0.005251700314959917,
+        "reveal_low": 0.00810233669561733,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113034,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.018340864916843044,
+      "projected": {
+        "forecast": 0.0056752315503644235,
+        "reveal_low": 9.728572429057447e-05,
+        "miss": false,
+        "upper": 0.018340864916843044
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113035,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.04037345978329612,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.006841411598023095,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113036,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.06022609902089268,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.010856960205497201,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113037,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.021716314209479767,
+      "projected": {
+        "forecast": 0.0005700430567477932,
+        "reveal_low": 0.0003251390205466498,
+        "miss": false,
+        "upper": 0.021716314209479767
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113038,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.05411129857122143,
+      "projected": {
+        "forecast": 0.0023008791009772045,
+        "reveal_low": 0.01416718741876588,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113039,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.03003458883757066,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.03003458883757066
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113040,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.04660674575966741,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.000390195521838943,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113041,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.0373363916988574,
+      "projected": {
+        "forecast": 0.007506252954582515,
+        "reveal_low": 0.004859159513867839,
+        "miss": false,
+        "upper": 0.0373363916988574
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113042,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.03306434805081014,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.003440361004994341,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113043,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.0353378247521496,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.0353378247521496
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113044,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.02843117217864051,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0030264035282218105,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113045,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.013257388828397516,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.013257388828397516
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113046,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.027999173623160643,
+      "projected": {
+        "forecast": 0.0029762899026500866,
+        "reveal_low": 0.0018014679194903183,
+        "miss": false,
+        "upper": 0.027999173623160643
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113047,
+      "true_full": 0.8,
+      "raw_miss": true,
+      "base": 0.043331526049656635,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.043331526049656635
+      }
+    },
+    {
+      "case": "128_cycles",
+      "seed": 113048,
+      "true_full": 0.8,
+      "raw_miss": false,
+      "base": 0.02460054645321771,
+      "projected": {
+        "forecast": 0.0062215072551661255,
+        "reveal_low": 0.000686534111682291,
+        "miss": false,
+        "upper": 0.02460054645321771
+      }
+    }
+  ],
+  "summary": {
+    "noise": {
+      "n": 16,
+      "truth": 0.0,
+      "raw_alerts": 8,
+      "projected_alerts": 5,
+      "covers": 16,
+      "median_upper": 0.047403171251801116,
+      "median_base": 0.03736196078287146
+    },
+    "one_cycle": {
+      "n": 16,
+      "truth": 0.8,
+      "raw_alerts": 0,
+      "projected_alerts": 0,
+      "covers": 16,
+      "median_upper": 0.8263872626252554,
+      "median_base": 0.8263872626252554
+    },
+    "128_cycles": {
+      "n": 16,
+      "truth": 0.8,
+      "raw_alerts": 9,
+      "projected_alerts": 7,
+      "covers": 7,
+      "median_upper": 0.04033395887425702,
+      "median_base": 0.03413663319836488
+    }
+  }
+}

@@ -1,0 +1,157 @@
+[
+  {
+    "case": "nb32_h32",
+    "status": "ok",
+    "original_upper": 1.0,
+    "screened_upper": 1.0,
+    "witness": {
+      "method": "local_affine",
+      "columns": [
+        0,
+        1
+      ],
+      "blocks": 8
+    },
+    "detected": false,
+    "witness_r2": 0.9241102028049235,
+    "base_extrapolation": 1.0059632871729671,
+    "margin": -0.08185308436804349,
+    "margin_se": 0.014877611009270222,
+    "margin_lower": -0.10805717143478724
+  },
+  {
+    "case": "nb32_h8",
+    "status": "ok",
+    "original_upper": 0.7567953454733435,
+    "screened_upper": 0.7567953454733435,
+    "witness": {
+      "method": "local_mean",
+      "columns": [
+        0,
+        1
+      ],
+      "blocks": 8
+    },
+    "detected": false,
+    "witness_r2": -0.148134023520202,
+    "base_extrapolation": 0.6354524893740441,
+    "margin": -0.7835865128942461,
+    "margin_se": 0.24101414941427032,
+    "margin_lower": -1.2080871771227644
+  },
+  {
+    "case": "shear_nb120",
+    "status": "ok",
+    "original_upper": 0.8449257478697205,
+    "screened_upper": 1.0,
+    "witness": {
+      "method": "local_affine",
+      "columns": [
+        0,
+        1
+      ],
+      "blocks": 8
+    },
+    "detected": true,
+    "witness_r2": 0.677316167663968,
+    "base_extrapolation": 0.419431471101509,
+    "margin": 0.257884696562459,
+    "margin_se": 0.08071744172683547,
+    "margin_lower": 0.11571624831516455
+  },
+  {
+    "case": "spatial_ewma8",
+    "status": "ok",
+    "original_upper": 0.42084143619691533,
+    "screened_upper": 0.42084143619691533,
+    "witness": {
+      "method": "constant"
+    },
+    "detected": false,
+    "witness_r2": 0.0002575220670938405,
+    "base_extrapolation": 0.13338630612444868,
+    "margin": -0.1331287840573549,
+    "margin_se": 0.1638806502098045,
+    "margin_lower": -0.42177343432926306
+  },
+  {
+    "case": "spatial_raw",
+    "status": "ok",
+    "original_upper": 0.10154049631017702,
+    "screened_upper": 0.10154049631017702,
+    "witness": {
+      "method": "constant"
+    },
+    "detected": false,
+    "witness_r2": 3.598266543836104e-06,
+    "base_extrapolation": 0.04158843829779091,
+    "margin": -0.04158484003124691,
+    "margin_se": 0.034038448776612794,
+    "margin_lower": -0.10153710486754947
+  },
+  {
+    "case": "global_delay8",
+    "status": "ok",
+    "original_upper": 0.1862323186643526,
+    "screened_upper": 0.1862323186643526,
+    "witness": {
+      "method": "constant"
+    },
+    "detected": false,
+    "witness_r2": 1.2643478843443745e-05,
+    "base_extrapolation": -0.006484004149336808,
+    "margin": 0.006496647628180013,
+    "margin_se": 0.10942912354206069,
+    "margin_lower": -0.18624197681541424
+  },
+  {
+    "case": "population_moments",
+    "status": "ok",
+    "original_upper": 0.20751420012901933,
+    "screened_upper": 0.20751420012901933,
+    "witness": {
+      "method": "constant"
+    },
+    "detected": false,
+    "witness_r2": 1.3030751892517678e-05,
+    "base_extrapolation": -0.023939728162730933,
+    "margin": 0.023952758914623302,
+    "margin_se": 0.131433154738806,
+    "margin_lower": -0.20754178870370538
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "status": "ok",
+    "original_upper": 0.062429178556840756,
+    "screened_upper": 0.062429178556840756,
+    "witness": {
+      "method": "constant"
+    },
+    "detected": false,
+    "witness_r2": -1.4108712682592284e-05,
+    "base_extrapolation": 0.031883413248546266,
+    "margin": -0.03189752196122879,
+    "margin_se": 0.017357932007310194,
+    "margin_lower": -0.062470223541795634
+  },
+  {
+    "case": "trailing_level_slope25",
+    "status": "ok",
+    "original_upper": 0.33698216801162784,
+    "screened_upper": 0.33698216801162784,
+    "witness": {
+      "method": "local_mean",
+      "columns": [
+        0,
+        1
+      ],
+      "blocks": 8
+    },
+    "detected": false,
+    "witness_r2": -0.7909308880295727,
+    "base_extrapolation": 0.19042015031139392,
+    "margin": -0.9813510383409666,
+    "margin_se": 0.18151813419551147,
+    "margin_lower": -1.3010607679264679
+  }
+]

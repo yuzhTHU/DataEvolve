@@ -1,0 +1,163 @@
+{
+  "cases": [
+    {
+      "case": "nb32_h32",
+      "base": 1.0,
+      "raw_alert": false,
+      "projected": {
+        "forecast": 1.0,
+        "reveal_low": 0.9382288252259914,
+        "miss": false,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "nb32_h8",
+      "base": 0.7567953454733435,
+      "raw_alert": false,
+      "projected": {
+        "forecast": 0.5834483890328725,
+        "reveal_low": 0.5523945746632671,
+        "miss": false,
+        "upper": 0.7567953454733435
+      }
+    },
+    {
+      "case": "shear_nb120",
+      "base": 0.8449257478697205,
+      "raw_alert": true,
+      "projected": {
+        "forecast": 0.2505535186401401,
+        "reveal_low": 0.2815892700737437,
+        "miss": true,
+        "upper": 1.0
+      }
+    },
+    {
+      "case": "spatial_ewma8",
+      "base": 0.42084143619691533,
+      "raw_alert": false,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.42084143619691533
+      }
+    },
+    {
+      "case": "spatial_raw",
+      "base": 0.1015404963101769,
+      "raw_alert": true,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.1015404963101769
+      }
+    },
+    {
+      "case": "global_delay8",
+      "base": 0.18623231866435283,
+      "raw_alert": true,
+      "projected": {
+        "forecast": 0.0,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.18623231866435283
+      }
+    },
+    {
+      "case": "population_moments",
+      "base": 0.20751420012901955,
+      "raw_alert": false,
+      "projected": {
+        "forecast": 0.020307247315804244,
+        "reveal_low": 0.0,
+        "miss": false,
+        "upper": 0.20751420012901955
+      }
+    },
+    {
+      "case": "spatial_dipole_xy",
+      "base": 0.062429178556840645,
+      "raw_alert": false,
+      "projected": {
+        "forecast": 0.056152606907074576,
+        "reveal_low": 0.035084569991861936,
+        "miss": false,
+        "upper": 0.062429178556840645
+      }
+    },
+    {
+      "case": "trailing_level_slope25",
+      "base": 0.33698216801162784,
+      "raw_alert": false,
+      "projected": {
+        "forecast": 0.12663670199201782,
+        "reveal_low": 0.10526329152442448,
+        "miss": false,
+        "upper": 0.33698216801162784
+      }
+    }
+  ],
+  "simulations": {
+    "original": {
+      "noise": {
+        "n": 16,
+        "truth": 0.0,
+        "raw_alerts": 5,
+        "projected_alerts": 3,
+        "covers": 16,
+        "median_upper": 0.03674967838932309,
+        "median_base": 0.03434590790062189
+      },
+      "one_cycle": {
+        "n": 16,
+        "truth": 0.8,
+        "raw_alerts": 0,
+        "projected_alerts": 0,
+        "covers": 16,
+        "median_upper": 0.8239533904159979,
+        "median_base": 0.8239533904159979
+      },
+      "128_cycles": {
+        "n": 16,
+        "truth": 0.8,
+        "raw_alerts": 10,
+        "projected_alerts": 9,
+        "covers": 9,
+        "median_upper": 1.0,
+        "median_base": 0.034215751229577734
+      }
+    },
+    "fresh": {
+      "noise": {
+        "n": 16,
+        "truth": 0.0,
+        "raw_alerts": 7,
+        "projected_alerts": 6,
+        "covers": 16,
+        "median_upper": 0.030243227040688908,
+        "median_base": 0.027574308322111336
+      },
+      "one_cycle": {
+        "n": 16,
+        "truth": 0.8,
+        "raw_alerts": 0,
+        "projected_alerts": 0,
+        "covers": 16,
+        "median_upper": 0.8258549335852241,
+        "median_base": 0.8258549335852241
+      },
+      "128_cycles": {
+        "n": 16,
+        "truth": 0.8,
+        "raw_alerts": 9,
+        "projected_alerts": 7,
+        "covers": 7,
+        "median_upper": 0.03593443025786969,
+        "median_base": 0.027588098775122395
+      }
+    }
+  }
+}

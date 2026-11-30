@@ -1,0 +1,37 @@
+{
+  "started_at": "2026-11-30T12:18:59.641782+08:00",
+  "old_lock_sha256": "b31f4fe4166f343f0cc7cf271621cbcdda07d7ea38f96d00ee5d4c46d4c37119",
+  "derivation": "After the nine-case and first two simulation cohorts were revealed, two negative extrapolation-vs-reveal comparisons suggested the physical range. This new point rule is exploratory on those cohorts.",
+  "rule": "Clip both the unadjusted forecast point and the favorable reveal lower imputation to [0,1]. Return 1 if revealed point exceeds forecast; retain base otherwise. No confidence certification is attached. Do not modify the previous primary audit.",
+  "prospective_simulation_seeds": [
+    113033,
+    113034,
+    113035,
+    113036,
+    113037,
+    113038,
+    113039,
+    113040,
+    113041,
+    113042,
+    113043,
+    113044,
+    113045,
+    113046,
+    113047,
+    113048
+  ],
+  "mechanisms": [
+    "noise",
+    "one_cycle",
+    "128_cycles"
+  ],
+  "source_sha256": "cb93275d82d3c69e3372d6b15d9c8de84f1eb97fe9a760df16db73f194fa4791",
+  "dependencies": {
+    "scripts/261130复访隐藏层回测.py": "75008a4e1aa5026c1f07dc54eb32f50f2a3fae05aef008dd91b65d885caeb253",
+    "src/metrics/revisit/_resolution_audit.py": "26670e65e755423a081afc5956005f53c5b1bbb7b0c6f42232fb9d493a3e5421",
+    "src/metrics/revisit/_resolution_ceiling.py": "27b6f48908b677b01fa6576324f179b1733f60720283f45921c45e0edfd0e488",
+    "src/metrics/revisit/_resolution_formula.py": "22c8281a5a383d2f9ed72744a66bb1361d86a6b3ca2d380d1155165f57bbdc32",
+    "scripts/261130训练复访分辨率.py": "254c284265e313fadb196c722443f273b7ec402425a7149c40ac8265363a243f"
+  }
+}

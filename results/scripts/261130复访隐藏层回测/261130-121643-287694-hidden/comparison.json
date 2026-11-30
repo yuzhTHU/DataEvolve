@@ -1,0 +1,425 @@
+{
+  "compared_at": "2026-11-30T12:17:04.808410+08:00",
+  "lock_sha256": "b31f4fe4166f343f0cc7cf271621cbcdda07d7ea38f96d00ee5d4c46d4c37119",
+  "benchmark_file": "results/scripts/261130训练复访分辨率/261130-120105-556865-revisits/archived_comparison.json",
+  "benchmark_sha256": "4498e9e4edbb4c9c8b900d6105378272c0348fa2c86bba879128a047664d8327",
+  "benchmark": "Prior PySR +,-,* maxsize 15 formulas, selected using historical validation. A realized lower witness for these outputs, not an oracle or a claim about other searches.",
+  "cases": [
+    {
+      "case": "nb32_h32",
+      "status": "supported",
+      "point_miss": false,
+      "hidden": {
+        "forecast_point": 1.0279638554310386,
+        "forecast_upper": 1.0,
+        "hidden_bracket": [
+          0.9382288252259914,
+          0.9382288252259914
+        ],
+        "delta_bracket": [
+          -0.08973503020504725,
+          -0.08973503020504725
+        ],
+        "delta_lower": -0.10162576555729452,
+        "delta_upper": -0.07784429485279998,
+        "status": "supported",
+        "point_miss": false,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "coarse_depth": 3,
+        "middle_depth": 5,
+        "hidden_depth": 7
+      },
+      "pysr_same_training_rows": 0.9543483328682117,
+      "pysr_test": 0.9108824526928474,
+      "policies": {
+        "base_upper": 1.0,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 1.0,
+        "rejection_guarded_upper": 1.0
+      }
+    },
+    {
+      "case": "nb32_h8",
+      "status": "supported",
+      "point_miss": false,
+      "hidden": {
+        "forecast_point": 0.5834483890328725,
+        "forecast_upper": 0.702977552516682,
+        "hidden_bracket": [
+          0.5523945746632671,
+          0.5527383009061029
+        ],
+        "delta_bracket": [
+          -0.031053814369605415,
+          -0.030710088126769675
+        ],
+        "delta_lower": -0.04702927724353215,
+        "delta_upper": -0.015559335596700316,
+        "status": "supported",
+        "point_miss": false,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          0.9989583333333333
+        ],
+        "coarse_depth": 3,
+        "middle_depth": 5,
+        "hidden_depth": 7
+      },
+      "pysr_same_training_rows": 0.6229976694806811,
+      "pysr_test": 0.38018785650179443,
+      "policies": {
+        "base_upper": 0.7567953454733435,
+        "guarded_upper": 0.7567953454733435,
+        "point_guarded_upper": 0.7567953454733435,
+        "rejection_guarded_upper": 0.7567953454733435
+      }
+    },
+    {
+      "case": "shear_nb120",
+      "status": "inconclusive",
+      "point_miss": true,
+      "hidden": {
+        "forecast_point": 0.2505535186401401,
+        "forecast_upper": 0.4704456525101789,
+        "hidden_bracket": [
+          0.2815892700737437,
+          0.2815892700737437
+        ],
+        "delta_bracket": [
+          0.031035751433603598,
+          0.031035751433603598
+        ],
+        "delta_lower": -0.04851462381060119,
+        "delta_upper": 0.11058612667780839,
+        "status": "inconclusive",
+        "point_miss": true,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "coarse_depth": 1,
+        "middle_depth": 3,
+        "hidden_depth": 5
+      },
+      "pysr_same_training_rows": 0.9807522160348556,
+      "pysr_test": 0.9812405129615631,
+      "policies": {
+        "base_upper": 0.8449257478697205,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 1.0,
+        "rejection_guarded_upper": 0.8449257478697205
+      }
+    },
+    {
+      "case": "spatial_ewma8",
+      "status": "inconclusive",
+      "point_miss": false,
+      "hidden": {
+        "forecast_point": -0.007337796900342308,
+        "forecast_upper": 0.32337645798485526,
+        "hidden_bracket": [
+          -0.011644029643243847,
+          0.06326770129931736
+        ],
+        "delta_bracket": [
+          -0.004306232742901539,
+          0.09028287647082933
+        ],
+        "delta_lower": -0.3339394311917101,
+        "delta_upper": 0.23921996268066356,
+        "status": "inconclusive",
+        "point_miss": false,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          0.98828125,
+          0.9557291666666666
+        ],
+        "coarse_depth": 2,
+        "middle_depth": 4,
+        "hidden_depth": 6
+      },
+      "pysr_same_training_rows": -0.0028512508121829594,
+      "pysr_test": -0.010621380148196913,
+      "policies": {
+        "base_upper": 0.42084143619691533,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 0.42084143619691533,
+        "rejection_guarded_upper": 0.42084143619691533
+      }
+    },
+    {
+      "case": "spatial_raw",
+      "status": "inconclusive",
+      "point_miss": true,
+      "hidden": {
+        "forecast_point": -0.013226202355521632,
+        "forecast_upper": 0.11769584741257422,
+        "hidden_bracket": [
+          -0.002407775033755888,
+          0.015606413558593712
+        ],
+        "delta_bracket": [
+          0.010818427321765745,
+          0.028832615914115345
+        ],
+        "delta_lower": -0.11976354232661587,
+        "delta_upper": 0.08055499480155753,
+        "status": "inconclusive",
+        "point_miss": true,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          0.97890625
+        ],
+        "coarse_depth": 3,
+        "middle_depth": 5,
+        "hidden_depth": 7
+      },
+      "pysr_same_training_rows": 0.015333178137229675,
+      "pysr_test": 0.0063373057787613485,
+      "policies": {
+        "base_upper": 0.1015404963101769,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 1.0,
+        "rejection_guarded_upper": 0.1015404963101769
+      }
+    },
+    {
+      "case": "global_delay8",
+      "status": "inconclusive",
+      "point_miss": true,
+      "hidden": {
+        "forecast_point": -0.04907025440492219,
+        "forecast_upper": 0.2092395638379998,
+        "hidden_bracket": [
+          -0.026635436085895137,
+          -0.016855137967903167
+        ],
+        "delta_bracket": [
+          0.02243481831902705,
+          0.03221511643701902
+        ],
+        "delta_lower": -0.12060343998908138,
+        "delta_upper": 0.08207661258069435,
+        "status": "inconclusive",
+        "point_miss": true,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          0.9856770833333334
+        ],
+        "coarse_depth": 3,
+        "middle_depth": 5,
+        "hidden_depth": 7
+      },
+      "pysr_same_training_rows": 0.05683174716676598,
+      "pysr_test": 0.049809175529624716,
+      "policies": {
+        "base_upper": 0.18623231866435283,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 1.0,
+        "rejection_guarded_upper": 0.18623231866435283
+      }
+    },
+    {
+      "case": "population_moments",
+      "status": "inconclusive",
+      "point_miss": false,
+      "hidden": {
+        "forecast_point": 0.020307247315804244,
+        "forecast_upper": 0.056311001038302395,
+        "hidden_bracket": [
+          -0.011068507556643237,
+          -0.005241866517252003
+        ],
+        "delta_bracket": [
+          -0.03137575487244748,
+          -0.025549113833056247
+        ],
+        "delta_lower": -0.12169177471093462,
+        "delta_upper": 0.09869301754209987,
+        "status": "inconclusive",
+        "point_miss": false,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          0.9934895833333334
+        ],
+        "coarse_depth": 2,
+        "middle_depth": 4,
+        "hidden_depth": 6
+      },
+      "pysr_same_training_rows": 0.011896706233337495,
+      "pysr_test": 0.015561708494475579,
+      "policies": {
+        "base_upper": 0.20751420012901955,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 0.20751420012901955,
+        "rejection_guarded_upper": 0.20751420012901955
+      }
+    },
+    {
+      "case": "spatial_dipole_xy",
+      "status": "supported",
+      "point_miss": false,
+      "hidden": {
+        "forecast_point": 0.056152606907074576,
+        "forecast_upper": 0.07958975756456248,
+        "hidden_bracket": [
+          0.035084569991861936,
+          0.03532951158456943
+        ],
+        "delta_bracket": [
+          -0.02106803691521264,
+          -0.020823095322505147
+        ],
+        "delta_lower": -0.03172971833426536,
+        "delta_upper": -0.00702167923391569,
+        "status": "supported",
+        "point_miss": false,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          0.9994791666666667
+        ],
+        "coarse_depth": 2,
+        "middle_depth": 4,
+        "hidden_depth": 6
+      },
+      "pysr_same_training_rows": 0.040088161564971414,
+      "pysr_test": 0.017287928915833195,
+      "policies": {
+        "base_upper": 0.062429178556840645,
+        "guarded_upper": 0.062429178556840645,
+        "point_guarded_upper": 0.062429178556840645,
+        "rejection_guarded_upper": 0.062429178556840645
+      }
+    },
+    {
+      "case": "trailing_level_slope25",
+      "status": "inconclusive",
+      "point_miss": false,
+      "hidden": {
+        "forecast_point": 0.12663670199201782,
+        "forecast_upper": 0.19812782144768398,
+        "hidden_bracket": [
+          0.10526329152442448,
+          0.1466139355610817
+        ],
+        "delta_bracket": [
+          -0.021373410467593335,
+          0.01997723356906389
+        ],
+        "delta_lower": -0.05736502221639919,
+        "delta_upper": 0.11828828812175647,
+        "status": "inconclusive",
+        "point_miss": false,
+        "nominal_miss": false,
+        "revisit_coverage": [
+          1.0,
+          1.0,
+          0.9796875
+        ],
+        "coarse_depth": 2,
+        "middle_depth": 4,
+        "hidden_depth": 6
+      },
+      "pysr_same_training_rows": 0.12616389621359136,
+      "pysr_test": 0.12070953206903856,
+      "policies": {
+        "base_upper": 0.33698216801162784,
+        "guarded_upper": 1.0,
+        "point_guarded_upper": 0.33698216801162784,
+        "rejection_guarded_upper": 0.33698216801162784
+      }
+    }
+  ],
+  "summary": {
+    "base_upper": {
+      "nontrivial": 8,
+      "median_upper": 0.33698216801162784,
+      "mean_reduction_from_trivial": 0.5647487898653336,
+      "retained_original_other": 8,
+      "median_increase_other": 0.0,
+      "mean_increase_other": 0.0,
+      "pysr_same_training_rows": {
+        "above": 8,
+        "median_gap": 0.12940057149758685,
+        "median_gap_other": 0.1315991237451246
+      },
+      "pysr_test": {
+        "above": 8,
+        "median_gap": 0.13642314313472811,
+        "median_gap_other": 0.16418781738463606
+      }
+    },
+    "guarded_upper": {
+      "nontrivial": 2,
+      "median_upper": 1.0,
+      "mean_reduction_from_trivial": 0.13119727510775733,
+      "retained_original_other": 3,
+      "median_increase_other": 0.6210881978957284,
+      "mean_increase_other": 0.4683611725859884,
+      "pysr_same_training_rows": {
+        "above": 9,
+        "median_gap": 0.8738361037864086,
+        "median_gap_other": 0.9085021783098213
+      },
+      "pysr_test": {
+        "above": 9,
+        "median_gap": 0.8792904679309614,
+        "median_gap_other": 0.9147406462006684
+      }
+    },
+    "point_guarded_upper": {
+      "nontrivial": 5,
+      "median_upper": 0.7567953454733435,
+      "mean_reduction_from_trivial": 0.3572708524035837,
+      "retained_original_other": 6,
+      "median_increase_other": 0.0,
+      "mean_increase_other": 0.21402839812818378,
+      "pysr_same_training_rows": {
+        "above": 9,
+        "median_gap": 0.19561749389568206,
+        "median_gap_other": 0.20321788284685927
+      },
+      "pysr_test": {
+        "above": 9,
+        "median_gap": 0.21627263594258928,
+        "median_gap_other": 0.29644006245706916
+      }
+    },
+    "rejection_guarded_upper": {
+      "nontrivial": 8,
+      "median_upper": 0.33698216801162784,
+      "mean_reduction_from_trivial": 0.5647487898653336,
+      "retained_original_other": 8,
+      "median_increase_other": 0.0,
+      "mean_increase_other": 0.0,
+      "pysr_same_training_rows": {
+        "above": 8,
+        "median_gap": 0.12940057149758685,
+        "median_gap_other": 0.1315991237451246
+      },
+      "pysr_test": {
+        "above": 8,
+        "median_gap": 0.13642314313472811,
+        "median_gap_other": 0.16418781738463606
+      }
+    }
+  }
+}

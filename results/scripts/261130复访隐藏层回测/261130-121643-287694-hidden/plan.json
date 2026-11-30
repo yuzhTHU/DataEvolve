@@ -1,0 +1,73 @@
+{
+  "started_at": "2026-11-30T12:16:43.288843+08:00",
+  "cases": [
+    "nb32_h32",
+    "nb32_h8",
+    "shear_nb120",
+    "spatial_ewma8",
+    "spatial_raw",
+    "global_delay8",
+    "population_moments",
+    "spatial_dipole_xy",
+    "trailing_level_slope25"
+  ],
+  "input": "Only x_train/y_train (16256 ordered rows) for each real case. No historical score, formula, validation or test data before the lock.",
+  "block": 256,
+  "confidence": 0.95,
+  "substantive_layer": "p binary refinements; p nonconstant pilot coordinates",
+  "primary_test": "Only deepest complete triple A,B,C spaced by p, with one-sided paired delete-time-block uncertainty on D=S_C−2 S_B+S_A. Earlier triples descriptive. The coarse extrapolation uses only A,B, then C is exposed for comparison.",
+  "primary_policy": "Keep previous conditional U only with affirmative evidence of hidden coverage (supported); otherwise report 1. No claim of full-state coverage follows from passing.",
+  "sensitivity_policies": "Ungated U, fallback to 1 on point miss, fallback to 1 only on a statistically contradicted hidden forecast, all fixed in advance.",
+  "simulations": {
+    "original": [
+      113001,
+      113002,
+      113003,
+      113004,
+      113005,
+      113006,
+      113007,
+      113008,
+      113009,
+      113010,
+      113011,
+      113012,
+      113013,
+      113014,
+      113015,
+      113016
+    ],
+    "fresh": [
+      113017,
+      113018,
+      113019,
+      113020,
+      113021,
+      113022,
+      113023,
+      113024,
+      113025,
+      113026,
+      113027,
+      113028,
+      113029,
+      113030,
+      113031,
+      113032
+    ]
+  },
+  "mechanisms": [
+    "noise",
+    "one_cycle",
+    "128_cycles"
+  ],
+  "known_truth": "Record ideal hidden D and full tail assumption separately, by direct cell integration. Report nominal statistical statuses, coverage and tightness per mechanism/seed cohort.",
+  "retrospective": "The nine historical benchmarks and older simulations have already been discussed. New seeds test replication. The archived PySR settings only define attainable benchmarks.",
+  "sha256": {
+    "scripts/261130复访隐藏层回测.py": "75008a4e1aa5026c1f07dc54eb32f50f2a3fae05aef008dd91b65d885caeb253",
+    "src/metrics/revisit/_resolution_audit.py": "26670e65e755423a081afc5956005f53c5b1bbb7b0c6f42232fb9d493a3e5421",
+    "src/metrics/revisit/_resolution_ceiling.py": "27b6f48908b677b01fa6576324f179b1733f60720283f45921c45e0edfd0e488",
+    "src/metrics/revisit/_resolution_formula.py": "22c8281a5a383d2f9ed72744a66bb1361d86a6b3ca2d380d1155165f57bbdc32",
+    "scripts/261130训练复访分辨率.py": "254c284265e313fadb196c722443f273b7ec402425a7149c40ac8265363a243f"
+  }
+}

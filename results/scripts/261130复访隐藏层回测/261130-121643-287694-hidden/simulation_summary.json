@@ -1,0 +1,247 @@
+{
+  "original": {
+    "noise": {
+      "n": 16,
+      "true_full": 0.0,
+      "full_shape_violations": 0,
+      "hidden_ideal_violations": 0,
+      "median_exact_hidden_excess": 0.0,
+      "median_exact_full_excess": 0.0,
+      "statuses": {
+        "inconclusive": 15,
+        "supported": 1
+      },
+      "point_misses": 5,
+      "nominal_hidden_misses": 0,
+      "shape_violations_passing": 0,
+      "policies": {
+        "base_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.03434590790062189,
+          "mean_upper": 0.03414675826036319
+        },
+        "guarded_upper": {
+          "covers": 16,
+          "nontrivial": 1,
+          "median_upper": 1.0,
+          "mean_upper": 0.9384598820195065
+        },
+        "point_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 11,
+          "median_upper": 0.03674967838932309,
+          "mean_upper": 0.3315216889808432
+        },
+        "rejection_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.03434590790062189,
+          "mean_upper": 0.03414675826036319
+        }
+      }
+    },
+    "one_cycle": {
+      "n": 16,
+      "true_full": 0.8,
+      "full_shape_violations": 0,
+      "hidden_ideal_violations": 0,
+      "median_exact_hidden_excess": -0.06142073479854793,
+      "median_exact_full_excess": -0.012930152908805892,
+      "statuses": {
+        "supported": 16
+      },
+      "point_misses": 0,
+      "nominal_hidden_misses": 0,
+      "shape_violations_passing": 0,
+      "policies": {
+        "base_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8239533904159979,
+          "mean_upper": 0.8241405984778201
+        },
+        "guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8239533904159979,
+          "mean_upper": 0.8241405984778201
+        },
+        "point_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8239533904159979,
+          "mean_upper": 0.8241405984778201
+        },
+        "rejection_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8239533904159979,
+          "mean_upper": 0.8241405984778201
+        }
+      }
+    },
+    "128_cycles": {
+      "n": 16,
+      "true_full": 0.8,
+      "full_shape_violations": 16,
+      "hidden_ideal_violations": 16,
+      "median_exact_hidden_excess": 0.0008117368302923034,
+      "median_exact_full_excess": 0.7974117920461339,
+      "statuses": {
+        "inconclusive": 16
+      },
+      "point_misses": 10,
+      "nominal_hidden_misses": 0,
+      "shape_violations_passing": 0,
+      "policies": {
+        "base_upper": {
+          "covers": 0,
+          "nontrivial": 16,
+          "median_upper": 0.034215751229577734,
+          "mean_upper": 0.035532632097661845
+        },
+        "guarded_upper": {
+          "covers": 16,
+          "nontrivial": 0,
+          "median_upper": 1.0,
+          "mean_upper": 1.0
+        },
+        "point_guarded_upper": {
+          "covers": 10,
+          "nontrivial": 6,
+          "median_upper": 1.0,
+          "mean_upper": 0.6345056885936631
+        },
+        "rejection_guarded_upper": {
+          "covers": 0,
+          "nontrivial": 16,
+          "median_upper": 0.034215751229577734,
+          "mean_upper": 0.035532632097661845
+        }
+      }
+    }
+  },
+  "fresh": {
+    "noise": {
+      "n": 16,
+      "true_full": 0.0,
+      "full_shape_violations": 0,
+      "hidden_ideal_violations": 0,
+      "median_exact_hidden_excess": 0.0,
+      "median_exact_full_excess": 0.0,
+      "statuses": {
+        "inconclusive": 16
+      },
+      "point_misses": 7,
+      "nominal_hidden_misses": 0,
+      "shape_violations_passing": 0,
+      "policies": {
+        "base_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.027574308322111336,
+          "mean_upper": 0.030789800026391378
+        },
+        "guarded_upper": {
+          "covers": 16,
+          "nontrivial": 0,
+          "median_upper": 1.0,
+          "mean_upper": 1.0
+        },
+        "point_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 9,
+          "median_upper": 0.036166182834406695,
+          "mean_upper": 0.4511063029055124
+        },
+        "rejection_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.027574308322111336,
+          "mean_upper": 0.030789800026391378
+        }
+      }
+    },
+    "one_cycle": {
+      "n": 16,
+      "true_full": 0.8,
+      "full_shape_violations": 0,
+      "hidden_ideal_violations": 0,
+      "median_exact_hidden_excess": -0.08032513153749304,
+      "median_exact_full_excess": -0.01869798194631833,
+      "statuses": {
+        "supported": 16
+      },
+      "point_misses": 0,
+      "nominal_hidden_misses": 0,
+      "shape_violations_passing": 0,
+      "policies": {
+        "base_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8258549335852241,
+          "mean_upper": 0.8268189711845972
+        },
+        "guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8258549335852241,
+          "mean_upper": 0.8268189711845972
+        },
+        "point_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8258549335852241,
+          "mean_upper": 0.8268189711845972
+        },
+        "rejection_guarded_upper": {
+          "covers": 16,
+          "nontrivial": 16,
+          "median_upper": 0.8258549335852241,
+          "mean_upper": 0.8268189711845972
+        }
+      }
+    },
+    "128_cycles": {
+      "n": 16,
+      "true_full": 0.8,
+      "full_shape_violations": 16,
+      "hidden_ideal_violations": 16,
+      "median_exact_hidden_excess": 0.0004345522101367172,
+      "median_exact_full_excess": 0.7987267320505714,
+      "statuses": {
+        "inconclusive": 16
+      },
+      "point_misses": 9,
+      "nominal_hidden_misses": 0,
+      "shape_violations_passing": 0,
+      "policies": {
+        "base_upper": {
+          "covers": 0,
+          "nontrivial": 16,
+          "median_upper": 0.027588098775122395,
+          "mean_upper": 0.03224049225473205
+        },
+        "guarded_upper": {
+          "covers": 16,
+          "nontrivial": 0,
+          "median_upper": 1.0,
+          "mean_upper": 1.0
+        },
+        "point_guarded_upper": {
+          "covers": 9,
+          "nontrivial": 7,
+          "median_upper": 1.0,
+          "mean_upper": 0.5741624047252454
+        },
+        "rejection_guarded_upper": {
+          "covers": 0,
+          "nontrivial": 16,
+          "median_upper": 0.027588098775122395,
+          "mean_upper": 0.03224049225473205
+        }
+      }
+    }
+  }
+}

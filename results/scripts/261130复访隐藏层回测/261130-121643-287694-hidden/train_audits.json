@@ -1,0 +1,932 @@
+[
+  {
+    "case": "nb32_h32",
+    "input_sha256": {
+      "x_train": "7c0c9217f2c6edc1230f9abb06c145af93549d746027e987d8d38036bda121d1",
+      "y_train": "34b0474bab7859a4687bdfd3301e913d495d65ddb033503eb84878f9cbcbdb19"
+    },
+    "audit": {
+      "status": "supported",
+      "base_upper": 1.0,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 1.0,
+      "rejection_guarded_upper": 1.0,
+      "hidden_depth": 7,
+      "point_miss": false,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 1.2175113742558095,
+          "forecast_upper": 1.0,
+          "hidden_bracket": [
+            0.8091838351911707,
+            0.8091838351911707
+          ],
+          "delta_bracket": [
+            -0.4083275390646388,
+            -0.4083275390646388
+          ],
+          "delta_lower": -0.45067618556961714,
+          "delta_upper": -0.3659788925596605,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 1.115433128186558,
+          "forecast_upper": 1.0,
+          "hidden_bracket": [
+            0.8704943632790157,
+            0.8704943632790157
+          ],
+          "delta_bracket": [
+            -0.24493876490754218,
+            -0.24493876490754218
+          ],
+          "delta_lower": -0.27121192796069726,
+          "delta_upper": -0.21866560185438708,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": 1.0096119832544366,
+          "forecast_upper": 1.0,
+          "hidden_bracket": [
+            0.9121537541214609,
+            0.9121537541214609
+          ],
+          "delta_bracket": [
+            -0.09745822913297564,
+            -0.09745822913297564
+          ],
+          "delta_lower": -0.11416518348640892,
+          "delta_upper": -0.08075127477954236,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        },
+        {
+          "forecast_point": 1.0279638554310386,
+          "forecast_upper": 1.0,
+          "hidden_bracket": [
+            0.9382288252259914,
+            0.9382288252259914
+          ],
+          "delta_bracket": [
+            -0.08973503020504725,
+            -0.08973503020504725
+          ],
+          "delta_lower": -0.10162576555729452,
+          "delta_upper": -0.07784429485279998,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 3,
+          "middle_depth": 5,
+          "hidden_depth": 7
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "nb32_h8",
+    "input_sha256": {
+      "x_train": "8a74c13544073b6ae8190998204389385020e079c1a90a2ccddd57e2bbbc09e6",
+      "y_train": "c280850f9db378b21d69f870346823cf4be22fb8a6301909cf7082175518893c"
+    },
+    "audit": {
+      "status": "supported",
+      "base_upper": 0.7567953454733435,
+      "guarded_upper": 0.7567953454733435,
+      "point_guarded_upper": 0.7567953454733435,
+      "rejection_guarded_upper": 0.7567953454733435,
+      "hidden_depth": 7,
+      "point_miss": false,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 0.6083203136018575,
+          "forecast_upper": 0.7654457619765148,
+          "hidden_bracket": [
+            0.43558479730880173,
+            0.43558479730880173
+          ],
+          "delta_bracket": [
+            -0.17273551629305572,
+            -0.17273551629305572
+          ],
+          "delta_lower": -0.24957840587356528,
+          "delta_upper": -0.09589262671254616,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.5176448149887651,
+          "forecast_upper": 0.6419177415650381,
+          "hidden_bracket": [
+            0.47002411243816167,
+            0.47002411243816167
+          ],
+          "delta_bracket": [
+            -0.047620702550603466,
+            -0.047620702550603466
+          ],
+          "delta_lower": -0.0891389135518112,
+          "delta_upper": -0.006102491549395732,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": 0.5670094378166748,
+          "forecast_upper": 0.6798174703175346,
+          "hidden_bracket": [
+            0.519536230142696,
+            0.519536230142696
+          ],
+          "delta_bracket": [
+            -0.04747320767397878,
+            -0.04747320767397878
+          ],
+          "delta_lower": -0.06332750524404111,
+          "delta_upper": -0.031618910103916445,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        },
+        {
+          "forecast_point": 0.5834483890328725,
+          "forecast_upper": 0.702977552516682,
+          "hidden_bracket": [
+            0.5523945746632671,
+            0.5527383009061029
+          ],
+          "delta_bracket": [
+            -0.031053814369605415,
+            -0.030710088126769675
+          ],
+          "delta_lower": -0.04702927724353215,
+          "delta_upper": -0.015559335596700316,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9989583333333333
+          ],
+          "coarse_depth": 3,
+          "middle_depth": 5,
+          "hidden_depth": 7
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "shear_nb120",
+    "input_sha256": {
+      "x_train": "34a2a377d38c32ac7b32d65e6aafda9e5518cee47bd8b9c5cabe0c231e8f1538",
+      "y_train": "6e7df2c1dd42c69690dd9e55fb620daf7424188e478325399822d93dbf12edbf"
+    },
+    "audit": {
+      "status": "inconclusive",
+      "base_upper": 0.8449257478697205,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 1.0,
+      "rejection_guarded_upper": 0.8449257478697205,
+      "hidden_depth": 5,
+      "point_miss": true,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 0.23984754682428544,
+          "forecast_upper": 0.5003133443641976,
+          "hidden_bracket": [
+            0.18308393836260484,
+            0.18308393836260484
+          ],
+          "delta_bracket": [
+            -0.056763608461680604,
+            -0.056763608461680604
+          ],
+          "delta_lower": -0.14886602842524888,
+          "delta_upper": 0.03533881150188767,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.2505535186401401,
+          "forecast_upper": 0.4704456525101789,
+          "hidden_bracket": [
+            0.2815892700737437,
+            0.2815892700737437
+          ],
+          "delta_bracket": [
+            0.031035751433603598,
+            0.031035751433603598
+          ],
+          "delta_lower": -0.04851462381060119,
+          "delta_upper": 0.11058612667780839,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "spatial_ewma8",
+    "input_sha256": {
+      "x_train": "39dde61fd42da6a57b3a6e23da4060c94be0d0524d4845776b4d212da8db7392",
+      "y_train": "ce2a8b2039ac26364d319de05cdaca5c54d31ea58c28877533a749a5682c83fc"
+    },
+    "audit": {
+      "status": "inconclusive",
+      "base_upper": 0.42084143619691533,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 0.42084143619691533,
+      "rejection_guarded_upper": 0.42084143619691533,
+      "hidden_depth": 6,
+      "point_miss": false,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 0.026626736239767745,
+          "forecast_upper": 0.09753065734095694,
+          "hidden_bracket": [
+            -0.006850903525813967,
+            0.0029877856097707545
+          ],
+          "delta_bracket": [
+            -0.03347763976558171,
+            -0.02363895062999699
+          ],
+          "delta_lower": -0.09371462926681326,
+          "delta_upper": 0.11910204403045102,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.98828125
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.0060275914069550796,
+          "forecast_upper": 0.105583372393226,
+          "hidden_bracket": [
+            -0.007321334578502148,
+            0.053615087743573264
+          ],
+          "delta_bracket": [
+            -0.013348925985457227,
+            0.05274320648965636
+          ],
+          "delta_lower": -0.10827599353102357,
+          "delta_upper": 0.12333186416132137,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            0.996875,
+            0.9627604166666667
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": -0.007337796900342308,
+          "forecast_upper": 0.32337645798485526,
+          "hidden_bracket": [
+            -0.011644029643243847,
+            0.06326770129931736
+          ],
+          "delta_bracket": [
+            -0.004306232742901539,
+            0.09028287647082933
+          ],
+          "delta_lower": -0.3339394311917101,
+          "delta_upper": 0.23921996268066356,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            0.98828125,
+            0.9557291666666666
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "spatial_raw",
+    "input_sha256": {
+      "x_train": "c3579d874601f42cdcb3d0cb31f84b292da31f97adf8c16492fae228ae8cf702",
+      "y_train": "ab88c7ce9747ad16353c67adf6ec750ab9dad67bd9146c2b82ed265ed1a914a7"
+    },
+    "audit": {
+      "status": "inconclusive",
+      "base_upper": 0.1015404963101769,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 1.0,
+      "rejection_guarded_upper": 0.1015404963101769,
+      "hidden_depth": 7,
+      "point_miss": true,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": -0.013087456708303469,
+          "forecast_upper": 0.04115695408247915,
+          "hidden_bracket": [
+            -0.01578204855243648,
+            -0.01578204855243648
+          ],
+          "delta_bracket": [
+            -0.0026945918441330097,
+            -0.0026945918441330097
+          ],
+          "delta_lower": -0.04663069324812844,
+          "delta_upper": 0.07010166801437866,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": -0.013220466850657475,
+          "forecast_upper": 0.06901986866000263,
+          "hidden_bracket": [
+            -0.010375611180603483,
+            -0.010375611180603483
+          ],
+          "delta_bracket": [
+            0.0028448556700539918,
+            0.0028448556700539918
+          ],
+          "delta_lower": -0.046094173529186384,
+          "delta_upper": 0.06190300942723587,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": -0.02502036875072111,
+          "forecast_upper": 0.15476800737362253,
+          "hidden_bracket": [
+            -0.007547302786117482,
+            -0.002544530629768227
+          ],
+          "delta_bracket": [
+            0.01747306596460363,
+            0.022475838120952885
+          ],
+          "delta_lower": -0.12406552782360616,
+          "delta_upper": 0.07511396393937567,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9942708333333333
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        },
+        {
+          "forecast_point": -0.013226202355521632,
+          "forecast_upper": 0.11769584741257422,
+          "hidden_bracket": [
+            -0.002407775033755888,
+            0.015606413558593712
+          ],
+          "delta_bracket": [
+            0.010818427321765745,
+            0.028832615914115345
+          ],
+          "delta_lower": -0.11976354232661587,
+          "delta_upper": 0.08055499480155753,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.97890625
+          ],
+          "coarse_depth": 3,
+          "middle_depth": 5,
+          "hidden_depth": 7
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "global_delay8",
+    "input_sha256": {
+      "x_train": "4653785589a9361a0c9583ce51d72b642d9f36050e7685a9152270e937174aa2",
+      "y_train": "673667c654bd07a346e0bee95108262d578544b45a33d664f736a703fb670c61"
+    },
+    "audit": {
+      "status": "inconclusive",
+      "base_upper": 0.18623231866435283,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 1.0,
+      "rejection_guarded_upper": 0.18623231866435283,
+      "hidden_depth": 7,
+      "point_miss": true,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": -0.024632916435223917,
+          "forecast_upper": 0.03835385246569159,
+          "hidden_bracket": [
+            -0.007951551792048317,
+            -0.007951551792048317
+          ],
+          "delta_bracket": [
+            0.0166813646431756,
+            0.0166813646431756
+          ],
+          "delta_lower": -0.003298409397906859,
+          "delta_upper": 0.03666113868425806,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.004224538279755219,
+          "forecast_upper": 0.03662439611829913,
+          "hidden_bracket": [
+            -0.027226271786469525,
+            -0.027226271786469525
+          ],
+          "delta_bracket": [
+            -0.031450810066224744,
+            -0.031450810066224744
+          ],
+          "delta_lower": -0.11551472257729721,
+          "delta_upper": 0.08201119782313307,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": -0.0035866453664845643,
+          "forecast_upper": 0.059593168525719664,
+          "hidden_bracket": [
+            -0.04929767867674162,
+            -0.04929767867674162
+          ],
+          "delta_bracket": [
+            -0.045711033310257054,
+            -0.045711033310257054
+          ],
+          "delta_lower": -0.1587183261633377,
+          "delta_upper": 0.1059928867618847,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        },
+        {
+          "forecast_point": -0.04907025440492219,
+          "forecast_upper": 0.2092395638379998,
+          "hidden_bracket": [
+            -0.026635436085895137,
+            -0.016855137967903167
+          ],
+          "delta_bracket": [
+            0.02243481831902705,
+            0.03221511643701902
+          ],
+          "delta_lower": -0.12060343998908138,
+          "delta_upper": 0.08207661258069435,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9856770833333334
+          ],
+          "coarse_depth": 3,
+          "middle_depth": 5,
+          "hidden_depth": 7
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "population_moments",
+    "input_sha256": {
+      "x_train": "95252a6c12a3478cd889c8f0f3683e462383a72c17d2b2666b19707d80180ab3",
+      "y_train": "023d86c552cd34dcd52f4e5fe21819eaedab064647bbd54e6d0cfddde726b9a2"
+    },
+    "audit": {
+      "status": "inconclusive",
+      "base_upper": 0.20751420012901955,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 0.20751420012901955,
+      "rejection_guarded_upper": 0.20751420012901955,
+      "hidden_depth": 6,
+      "point_miss": false,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 0.013209485881299443,
+          "forecast_upper": 0.04619785472333196,
+          "hidden_bracket": [
+            0.013455995128226927,
+            0.013455995128226927
+          ],
+          "delta_bracket": [
+            0.0002465092469274843,
+            0.0002465092469274843
+          ],
+          "delta_lower": -0.017526238536713406,
+          "delta_upper": 0.018019257030568375,
+          "status": "inconclusive",
+          "point_miss": true,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.010294724900955954,
+          "forecast_upper": 0.03904440008020987,
+          "hidden_bracket": [
+            -0.015020254871083383,
+            -0.012371842141528644
+          ],
+          "delta_bracket": [
+            -0.025314979772039337,
+            -0.022666567042484598
+          ],
+          "delta_lower": -0.09173699616672006,
+          "delta_upper": 0.07948623382036137,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9966145833333333
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": 0.020307247315804244,
+          "forecast_upper": 0.056311001038302395,
+          "hidden_bracket": [
+            -0.011068507556643237,
+            -0.005241866517252003
+          ],
+          "delta_bracket": [
+            -0.03137575487244748,
+            -0.025549113833056247
+          ],
+          "delta_lower": -0.12169177471093462,
+          "delta_upper": 0.09869301754209987,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9934895833333334
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "spatial_dipole_xy",
+    "input_sha256": {
+      "x_train": "20a49b55b5b70fa89efa6ce5be1e5d7cb572c232b57539df53bba19d3b2563db",
+      "y_train": "ca687d2ac0623cc08a7627e71ceaf305cace03b3679fd030477fd0dcb45b61e1"
+    },
+    "audit": {
+      "status": "supported",
+      "base_upper": 0.062429178556840645,
+      "guarded_upper": 0.062429178556840645,
+      "point_guarded_upper": 0.062429178556840645,
+      "rejection_guarded_upper": 0.062429178556840645,
+      "hidden_depth": 6,
+      "point_miss": false,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 0.04279722586822132,
+          "forecast_upper": 0.06702256541433352,
+          "hidden_bracket": [
+            0.03877560992059259,
+            0.03877560992059259
+          ],
+          "delta_bracket": [
+            -0.004021615947628732,
+            -0.004021615947628732
+          ],
+          "delta_lower": -0.018332615718321156,
+          "delta_upper": 0.010289383823063693,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.05320242145978049,
+          "forecast_upper": 0.07608968361285828,
+          "hidden_bracket": [
+            0.041142273929990814,
+            0.041142273929990814
+          ],
+          "delta_bracket": [
+            -0.012060147529789678,
+            -0.012060147529789678
+          ],
+          "delta_lower": -0.024477451168483804,
+          "delta_upper": 0.0004264560952039684,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": 0.056152606907074576,
+          "forecast_upper": 0.07958975756456248,
+          "hidden_bracket": [
+            0.035084569991861936,
+            0.03532951158456943
+          ],
+          "delta_bracket": [
+            -0.02106803691521264,
+            -0.020823095322505147
+          ],
+          "delta_lower": -0.03172971833426536,
+          "delta_upper": -0.00702167923391569,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9994791666666667
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        }
+      ],
+      "confidence": 0.95
+    }
+  },
+  {
+    "case": "trailing_level_slope25",
+    "input_sha256": {
+      "x_train": "e937884125126fff09acf6ba138b474e06315ad32bedec536c4c4bd5426fff22",
+      "y_train": "7a4361461bd26f935be00a3ba161c26cf8440318dad7eba490a09ceb8df5f99e"
+    },
+    "audit": {
+      "status": "inconclusive",
+      "base_upper": 0.33698216801162784,
+      "guarded_upper": 1.0,
+      "point_guarded_upper": 0.33698216801162784,
+      "rejection_guarded_upper": 0.33698216801162784,
+      "hidden_depth": 6,
+      "point_miss": false,
+      "nominal_miss": false,
+      "tests": [
+        {
+          "forecast_point": 0.15795747925904247,
+          "forecast_upper": 0.21877032901274723,
+          "hidden_bracket": [
+            0.1028077208107695,
+            0.1028077208107695
+          ],
+          "delta_bracket": [
+            -0.05514975844827297,
+            -0.05514975844827297
+          ],
+          "delta_lower": -0.09353395083632672,
+          "delta_upper": -0.02487089911472355,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "coarse_depth": 0,
+          "middle_depth": 2,
+          "hidden_depth": 4
+        },
+        {
+          "forecast_point": 0.19230174409706213,
+          "forecast_upper": 0.22578484486483155,
+          "hidden_bracket": [
+            0.0959268665501074,
+            0.12498263761063444
+          ],
+          "delta_bracket": [
+            -0.09637487754695473,
+            -0.0673191064864277
+          ],
+          "delta_lower": -0.11894633427145873,
+          "delta_upper": -0.014072803856901135,
+          "status": "supported",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.98984375
+          ],
+          "coarse_depth": 1,
+          "middle_depth": 3,
+          "hidden_depth": 5
+        },
+        {
+          "forecast_point": 0.12663670199201782,
+          "forecast_upper": 0.19812782144768398,
+          "hidden_bracket": [
+            0.10526329152442448,
+            0.1466139355610817
+          ],
+          "delta_bracket": [
+            -0.021373410467593335,
+            0.01997723356906389
+          ],
+          "delta_lower": -0.05736502221639919,
+          "delta_upper": 0.11828828812175647,
+          "status": "inconclusive",
+          "point_miss": false,
+          "nominal_miss": false,
+          "revisit_coverage": [
+            1.0,
+            1.0,
+            0.9796875
+          ],
+          "coarse_depth": 2,
+          "middle_depth": 4,
+          "hidden_depth": 6
+        }
+      ],
+      "confidence": 0.95
+    }
+  }
+]
