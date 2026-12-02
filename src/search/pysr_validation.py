@@ -64,7 +64,7 @@ def _write_control_inputs(work, controls, state_dim, response_dim):
 
 def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds=30,
                         options=None, seed=0, python=None, controls=(), block=256, confidence=.95, run_lengths=None,
-                        formula_degree=3):
+                        formula_degree=3, link="identity"):
     """Run the installed PySR interpreter. Only this parent process receives test targets."""
     from ..metrics.predictability.explicit import simple_formula_witnesses, pooled_r2, score_formula_floor
 
@@ -85,6 +85,10 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
         if (len(x) != len(y) or len(query) != len(target) or x.shape[1] != query.shape[1]
                 or y.shape[1] != target.shape[1]):
             raise ValueError("Incompatible train/test state or response shapes")
+        if link not in ("identity", "logit"):
+            raise ValueError(f"Unknown prediction link {link!r}")
+        if link == "logit" and (not np.isin(y, (0., 1.)).all() or not np.isin(target, (0., 1.)).all()):
+            raise ValueError("A logit response must contain only 0 and 1")
         if not np.isfinite(seconds) or seconds <= 0:
             raise ValueError("seconds must be positive and finite")
         try:
@@ -99,13 +103,18 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
                       model_selection="best", precision=64, batching=True,
                       parallelism="serial", progress=False, verbosity=0)
         config.update(options or {})
+        if link == "logit":
+            config["elementwise_loss"] = (
+                "logloss(score, y) = max(score, zero(score)) - score*y + log1p(exp(-abs(score)))")
         config.setdefault("deterministic", config["parallelism"] == "serial")
         config["timeout_in_seconds"] = seconds
         result.update(python=python, options=config, train_rows=len(x), test_rows=len(query), seed=seed)
+        if link != "identity":
+            result["link"] = link
         with tempfile.TemporaryDirectory(dir=output_dir) as temp:
             work = Path(temp)
             np.savez(work / "inputs.npz", x=x, y=y, query=query)
-            (work / "config.json").write_text(json.dumps(dict(options=config, seed=seed)))
+            (work / "config.json").write_text(json.dumps(dict(options=config, seed=seed, link=link)))
             try:
                 control_targets = _write_control_inputs(work, controls, x.shape[1], y.shape[1])
             except Exception as exc:
@@ -151,10 +160,12 @@ def run_pysr_validation(x_train, y_train, x_test, y_test, *, output_dir, seconds
     return result
 
 
-def _predict(models, query):
+def _predict(models, query, link="identity"):
     predictions = []
     for center, scale, model in models:
         prediction = np.full(len(query), center) if model is None else center + scale * model.predict(query)
+        if model is not None and link == "logit":
+            prediction = np.exp(-np.logaddexp(0., -prediction))
         predictions.append(prediction)
     return np.column_stack(predictions)
 
@@ -165,6 +176,7 @@ def _worker(work):
 
     settings = json.loads((work / "config.json").read_text())
     options = settings["options"]
+    link = settings.get("link", "identity")
     effective = {}
     equations = []
     with np.load(work / "inputs.npz") as data:
@@ -177,7 +189,7 @@ def _worker(work):
                 center, scale = float(col[0]), 0.
                 equation = {"expression": str(center), "complexity": 1}
             else:
-                center, scale = float(col.mean()), float(col.std())
+                center, scale = (0., 1.) if link == "logit" else (float(col.mean()), float(col.std()))
                 model = pysr.PySRRegressor(**dict(options, random_state=settings["seed"] + j,
                                                   output_directory=str(work.parent / "hall"), run_id=f"output{j}"))
                 if not effective:
@@ -186,19 +198,22 @@ def _worker(work):
                                  ("maxsize", "niterations", "populations", "population_size", "model_selection")}
                 model.fit(x, (col-center)/scale, variable_names=names)
                 best = model.get_best()
-                equation = {"expression": str(center + scale * model.sympy()),
+                expression = str(center + scale * model.sympy())
+                equation = {"expression": expression,
                             "standardized_expression": str(best["equation"]), "complexity": int(best["complexity"])}
+                if link == "logit":
+                    equation.update(logit_expression=expression, expression=f"1 / (1 + exp(-({expression})))")
             models.append((center, scale, model))
             equations.append(dict(equation, output=j, target_center=center, target_scale=scale))
         (work / "equations.json").write_text(json.dumps(dict(
             equations=equations, effective_search=effective, pysr_version=pysr.__version__, julia_version=str(jl.VERSION),
             symbolic_regression_version=str(jl.seval("pkgversion(SymbolicRegression)")))))
         # Materialize held-out inputs only after all equations are frozen.
-        np.save(work / "prediction.npy", _predict(models, data["query"]))
+        np.save(work / "prediction.npy", _predict(models, data["query"], link))
     if (work / "control_inputs.npz").is_file():
         try:
             with np.load(work / "control_inputs.npz") as queries:
-                predictions = {name: _predict(models, queries[name]) for name in queries.files}
+                predictions = {name: _predict(models, queries[name], link) for name in queries.files}
             np.savez(work / "control_predictions.npz", **predictions)
         except Exception as exc:
             (work / "control_error.txt").write_text(str(exc))

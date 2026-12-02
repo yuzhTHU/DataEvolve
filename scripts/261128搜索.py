@@ -77,6 +77,10 @@ class SearchArgumentParser(argparse.ArgumentParser):
                 self.error("--review-weight 需要搭配 --evaluator LLMEvaluator")
             if not 0 <= options.review_weight <= 1:
                 self.error("--review-weight 的取值范围为 0 至 1")
+        if options.supervised_pairs is not None and options.pysr is False:
+            self.error("--supervised-pairs 需要启用符号回归")
+        if options.supervised_link != "identity" and options.supervised_pairs is None:
+            self.error("--supervised-link 需要搭配 --supervised-pairs")
         return options
 
 
@@ -107,6 +111,11 @@ Intern-S2 从环境变量或项目根目录的 .env 读取 INTERN_API_KEY。""")
                         help="用 PySR 在留出段验证最佳方案；复访评分默认开启，--no-pysr 跳过留出验证")
     common.add_argument("--output-root", type=Path, default=ROOT / "results/scripts" / Path(__file__).stem, metavar="目录",
                         help="每次运行在此新建子目录（默认项目内 results/scripts/261128搜索）")
+
+    common.add_argument("--supervised-pairs", type=Path, metavar="NPZ",
+                        help="对已划分的 x_train, y_train, x_test, y_test 直接做 PySR，保留指定响应")
+    common.add_argument("--supervised-link", choices=("identity", "logit"), default="identity",
+                        help="logit 对二元目标使用交叉熵，输出事件概率")
 
     setup = parser.add_argument_group("数据与搜索设置")
     setup.add_argument("--start-frame", type=int, default=0, metavar="N", help="首帧的零基索引（默认 %(default)s）")
@@ -212,6 +221,36 @@ def load_start(spec, callable_path, operations, operation_timeout=DEFAULT_OPERAT
     return start, steps
 
 
+def run_supervised_pairs(args, run_dir, progress):
+    """Fit an explicit response on a caller-frozen train/test split."""
+    from src.search.pysr_validation import run_pysr_validation
+
+    path = args.supervised_pairs.resolve()
+    write_json(run_dir / "config.json", {"supervised_pairs": str(path), "pysr_seconds": args.pysr_seconds,
+                                        "pysr_options": args.pysr_options, "seed": args.seed,
+                                        "link": args.supervised_link})
+    try:
+        with np.load(path, allow_pickle=False) as data:
+            train_x, train_y = data["x_train"], data["y_train"]
+            test_x, test_y = data["x_test"], data["y_test"]
+            lengths = data["test_run_lengths"] if "test_run_lengths" in data else None
+        progress("用 PySR 搜索指定响应的预测式")
+        logging.info("指定响应符号回归 · 训练 %s 行，留出 %s 行", len(train_x), len(test_x))
+        result = run_pysr_validation(
+            train_x, train_y, test_x, test_y, output_dir=run_dir / "pysr",
+            seconds=args.pysr_seconds, options=args.pysr_options, seed=args.seed,
+            python=args.pysr_python, block=args.revisit_block, formula_degree=args.formula_degree,
+            run_lengths=lengths, link=args.supervised_link)
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        result = {"status": "failed", "reason": f"{type(exc).__name__}: {exc}"}
+    write_json(run_dir / "best_metrics.json", result)
+    if result["status"] != "ok":
+        logging.error("指定响应的符号回归失败 · %s", result.get("reason"))
+        return 1
+    logging.info("留出 R² %.5g · %s", result["test_r2"], run_dir / "best_metrics.json")
+    return 0
+
+
 def main(args):
     run_dir = args.output_root.resolve() / datetime.now().strftime("%y%m%d-%H%M%S-%f-search")
     try:
@@ -226,6 +265,8 @@ def main(args):
 
     try:
         with report_progress("加载输入数据", interval=args.progress_interval) as progress:
+            if args.supervised_pairs is not None:
+                return run_supervised_pairs(args, run_dir, progress)
             return run_search(args, run_dir, progress)
     except OSError:
         logging.exception("无法写入运行结果 · %s", run_dir)

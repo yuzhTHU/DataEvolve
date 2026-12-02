@@ -16,6 +16,8 @@ print(floor["population_lower"])  # 块数不足或不确定性无法估计时�
 
 比较 `witnesses.affine` 与 `witnesses.chebyshev2`、`witnesses.chebyshev3` 的 `empirical_r2`，即可看出在同一留出段加曲率和交互项有没有收益。`formula_degree` 是最高总次数，可设为 1、2 或默认的 3。两个多项式用训练取值范围缩放输入，按总次数展开切比雪夫基，再做最小二乘拟合。训练样本过少、设计矩阵秩不足或超过计算预算时，相应阶数缺席，`empirical_r2` 为 `None`。总体下限仍按预先声明的公式数校正。
 
+要判断高分在多大程度上依赖原始时序，可以用 `scripts/261201白噪声可预测性对照.sh --search-run <运行目录>` 对胜出流程做白噪声对照。在原始输入处生成替代数据，再重算训练复访、近邻增量和留出公式分数。`comparison.json` 并列给出真实分数、白噪声中位数及实测范围。[实验结果及白噪声的理论基准](../../notes/261201白噪声经过同一流程后有多可预测.md)
+
 ```python
 import numpy as np
 from src.metrics import kaplan_glass, prediction_errors, spectral_entropy, surrogate_test, wayland
